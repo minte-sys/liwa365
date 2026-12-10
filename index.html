@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liwa365 · Liwa Runs</title>
+<meta name="description" content="Liwa365 turns Liwa festival visitors into year-round customers: winter interest becomes summer-harvest demand, and orders are pooled into city runs only when the numbers work.">
+<meta name="theme-color" content="#1f5c4a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <div><h1>Liwa365</h1><p>Seasonal demand and pooled delivery planning for Liwa producers</p></div>
+    <div class="modes" role="group" aria-label="Data mode">
+      <button type="button" data-mode="demo" id="m-demo">Demo</button>
+      <button type="button" data-mode="pilot" id="m-pilot">Pilot</button>
+    </div>
+  </div>
+</header>
+<div class="modebar" id="modebar" role="status" aria-live="polite"></div>
+
+<main id="main">
+  <div class="banner" id="errBanner" role="alert" hidden></div>
+
+  <!-- VISITOR -->
+  <section id="v-visitor" aria-labelledby="h-vis">
+    <h2 id="h-vis" class="vh">Visitor</h2>
+    <div class="card intro">
+      <p><b>Met a Liwa farm or family business at the festival?</b> Add your interest to a <b>Liwa Run</b> to your city. A run only goes ahead if the producer approves it once enough orders cover the trip, and you reconfirm. You pay on pickup. Fresh rutab ripens in summer, so you can also register interest in the <b>July harvest</b> now.</p>
+      <p class="fine">No name or phone number is collected. Your reservations are remembered on this device only.</p>
+    </div>
+    <div class="subtabs" role="tablist">
+      <button type="button" role="tab" id="t-runs" aria-selected="true">City runs</button>
+      <button type="button" role="tab" id="t-pledge" aria-selected="false">Summer harvest</button>
+      <button type="button" role="tab" id="t-mine" aria-selected="false">My reservations</button>
+    </div>
+
+    <div id="p-runs" role="tabpanel">
+      <div id="runList"></div>
+      <div id="runDetail" hidden>
+        <button type="button" class="back" id="runBack">← All runs</button>
+        <div class="card" id="runHead"></div>
+        <div class="card">
+          <h3>Choose products</h3>
+          <p class="muted">One reservation can mix products from several producers on the same run.</p>
+          <div id="prodList"></div>
+          <div class="sum"><span>Total to pay on pickup</span><span id="total">AED 0</span></div>
+        </div>
+        <div class="block" id="resBlock" role="alert"></div>
+        <button type="button" class="btn primary" id="btnReserve">Submit reservation</button>
+        <div class="card ok" id="resDone" hidden></div>
+      </div>
+    </div>
+
+    <div id="p-pledge" role="tabpanel" hidden>
+      <div class="card">
+        <h3>Register interest in the July harvest</h3>
+        <p class="muted">Non-binding and anonymous. It helps producers see demand by city before the harvest. It is <b>not</b> an order; prices and availability can change, and you will be asked to confirm later. No reminders are sent: save this page to come back.</p>
+        <label class="lbl" for="plProduct">Product</label><select id="plProduct"></select>
+        <label class="lbl" for="plQty">Boxes</label>
+        <select id="plQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+        <label class="lbl" for="plCity">Your city</label>
+        <select id="plCity"><option>Abu Dhabi</option><option>Al Ain</option><option>Dubai</option><option>Sharjah / Northern Emirates</option><option>Ruwais / Madinat Zayed</option></select>
+        <div class="block" id="plBlock" role="alert"></div>
+        <button type="button" class="btn date" id="btnPledge">Register interest</button>
+        <p class="muted" id="plDone" role="status"></p>
+      </div>
+      <div class="card"><h3>Interest so far</h3><div id="plStats"></div></div>
+    </div>
+
+    <div id="p-mine" role="tabpanel" hidden>
+      <div class="card"><h3>On this device</h3><ul class="list" id="mineList"></ul>
+        <p class="fine">If you clear your browser data you can no longer cancel from this device.</p></div>
+    </div>
+  </section>
+
+  <!-- PRODUCER -->
+  <section id="v-producer" hidden aria-labelledby="h-prod">
+    <h2 id="h-prod" class="vh">Producer and organiser</h2>
+    <div class="card">
+      <label class="lbl" for="pRun">Run</label><select id="pRun"></select>
+      <div id="stage"></div>
+    </div>
+    <div class="card">
+      <h3>Is this run viable?</h3>
+      <p class="muted">Contribution = price − production cost − packaging − handling, after expected no-shows. Revenue is not profit.</p>
+      <div id="viability"></div>
+      <details class="edit"><summary>Edit trip costs</summary>
+        <div class="grid2">
+          <label>One-way distance (km)<input type="number" step="1" id="f-oneWayKm"></label>
+          <label>Vehicle cost per km (AED)<input type="number" step="0.05" id="f-costPerKm"></label>
+          <label>Other fixed costs (AED)<input type="number" step="1" id="f-otherFixed"></label>
+          <label>Handling per order (AED)<input type="number" step="0.5" id="f-handling"></label>
+          <label>Safety margin (%)<input type="number" step="1" id="f-safetyPct"></label>
+          <label>No-show / cancellation (%)<input type="number" step="1" id="f-noShowPct"></label>
+          <label>Courier price per order (AED, optional)<input type="number" step="1" id="f-courierPerOrder"></label>
+          <label>Detour if already driving there (km)<input type="number" step="1" id="f-detourKm"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="f-producerTravelling"> The producer already drives to this city (only the detour is costed)</label>
+        <div class="block" id="costBlock" role="alert"></div>
+        <button type="button" class="btn ghost" id="btnSaveCosts">Save trip costs</button>
+      </details>
+      <p class="fine">Distances are approximate road distances from Liwa; check them before relying on the result. Example figures in demo mode are invented.</p>
+    </div>
+    <div class="card">
+      <h3>Packing list</h3>
+      <p class="muted">Submitted and reconfirmed reservations only (cancelled ones are left out).</p>
+      <div id="packing"></div>
+      <button type="button" class="btn ghost small" id="btnPackCsv">Download packing list (CSV)</button>
+    </div>
+    <div class="card">
+      <h3>Summer harvest planning</h3>
+      <p class="muted">Purchase <b>interest</b>, not sales. Use a cautious conversion rate: in December nobody knows July prices, yields or who will still want a box.</p>
+      <label class="lbl" for="conv">Assumed share of interest that becomes real orders (%)</label>
+      <input type="number" id="conv" value="40" min="0" max="100" step="5">
+      <div id="harvest"></div>
+    </div>
+    <div class="card" id="setupCard">
+      <h3>Pilot setup</h3>
+      <div id="setup"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="v-about" hidden aria-labelledby="h-about">
+    <div class="card">
+      <h2 id="h-about">How Liwa365 works</h2>
+      <ol>
+        <li><b>Winter:</b> festival visitors reserve products for a city run, or register interest in the summer harvest.</li>
+        <li><b>Planning:</b> the producer sees, per city, whether the orders cover the real cost of the trip (fuel, time, packaging, no-shows).</li>
+        <li><b>Approval:</b> only when the numbers work and the producer confirms stock, customers are asked to reconfirm. The organiser approves only if the reconfirmed orders still cover the trip, even if some people do not turn up, and the app checks this again before scheduling. If people cancel later, the run goes back to review.</li>
+        <li><b>Delivery:</b> one trip, one pickup point, pay on pickup.</li>
+      </ol>
+      <h3>What this prototype does not do</h3>
+      <ul>
+        <li>No payments, no delivery fleet, no warehouse.</li>
+        <li>No automatic WhatsApp or SMS messages. “Share via WhatsApp” only opens WhatsApp with a message you can send yourself.</li>
+        <li>Pilot mode shares data across phones only after the Supabase setup in <code>docs/supabase-setup.md</code>.</li>
+      </ul>
+      <p class="fine">Open source, MIT licence. <a href="https://github.com/minte-sys/liwa365/blob/main/docs/PLAN.md">Plan</a> · <a href="https://github.com/minte-sys/liwa365">Source</a></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button type="button" data-go="visitor" id="n-visitor">Visitor</button>
+  <button type="button" data-go="producer" id="n-producer">Producer</button>
+  <button type="button" data-go="about" id="n-about">About</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="data/demo.js"></script>
+<script src="js/finance.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
