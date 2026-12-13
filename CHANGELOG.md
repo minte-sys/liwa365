@@ -1,0 +1,78 @@
+# Changelog
+
+## 0.5.0 (13 Dec 2026) · "Next level": shared demand, Intelligence, Smart Rescue
+
+### Added
+- **Fulfilment options** in the single finance engine: dedicated trip, existing producer journey (only when confirmed), courier (only with a real quote). Old results are unchanged.
+- **Smart Rescue**: side-by-side comparison of every entered option plus "wait", with revenue, variable costs, contribution, fulfilment cost, safety margin, what is left, cost per order and orders still needed; one-tap switch. A switch after reconfirmation sends the run back to producer review and resets reconfirmations.
+- **Liwa Intelligence**: transparent rule-based recommendations with reasons, assumptions and missing information; next best action on the Overview tab.
+- **Producer console tabs**: Overview, Intelligence, Finance, Operations, Harvest.
+- **Fair Share** (private): equal, by contribution, by quantity, by weight, manual; totals always reconcile to the fils; negatives highlighted.
+- **"What should Liwa bring to your city?"**: anonymous interest by city, category or product, quantity, window and optional price expectation; aggregated for producers; organisers can propose a run from it.
+- **Pack, Seal & Join**: after a reservation is really saved, the box closes, a seal shows the producer count and reference, the van advances; the target milestone says approval and reconfirmation are still needed. Skippable and reduced-motion safe.
+- **Producer profiles** (`#producer=<id>`), save producers on this phone, **Festival QR cards** (print or SVG download, vendored MIT QR library), aggregate visit counts only.
+- **Living Oasis**: one palm per producer, growing with real participation; empty pilot handled; no real trees implied.
+- **Guided onboarding** for an empty pilot with progress, inline errors and save-and-resume.
+- Discover: supporting line, city selector with its run near the top, wish teaser, "how it works" behind an expander.
+- Supabase v0.5: new columns and functions (`create_wish`, `log_visit`, `organiser_set_fulfilment`, `organiser_save_run/product/producer`), mode-aware `run_viability`; 35 new SQL checks.
+- Tests: `tests/rescue.test.js` (15), `tests/v05-acceptance.mjs` (32). Docs: `docs/algorithms.md`, `docs/two-phone-test.md`, rewritten `docs/supabase-setup.md`.
+
+### Changed
+- Box shows one token per product with ×N labels and producer stamps; removing items no longer animates; sticky summary on mobile.
+- References must be entered in full (8 characters).
+- Harvest prices read "estimated AED X, confirmed at harvest". The harvest success message clears after withdrawing.
+- Copy-link button next to share; proposed runs and fictional pickups are labelled; journey explains it shows financial progress, not a vehicle location, and tells returning visitors when progress went down.
+- Supabase requests send new publishable keys only in the `apikey` header (legacy anon JWTs also as Bearer).
+
+## 0.4.0 — 13 Dec 2026 (visitor experience redesign)
+Same business rules, new experience. `js/finance.js`, `js/data.js`, `supabase/` and `data/demo.js` are unchanged.
+### Added
+- **Unlock the Liwa Journey.** Each run is an illustrated road from the Liwa oasis to the city. The van's position is the run's expected contribution ÷ break-even target from `LF.analyseRun` (or the shared database's public progress). At 100 % it stops at a locked gate: producer review, customer reconfirmation and scheduling move it on, and the city lights up only when scheduled. Honest states: collecting interest, approaching financial viability (75 %+), estimated target reached, awaiting producer review, awaiting customer reconfirmation, approved, scheduled, completed, cancelled. Invite via WhatsApp or the system share sheet, with a `#run=` link that opens that run.
+- **Build your Liwa Box.** An illustrated box fills as you add products; live item count, **distinct producer count (by producer ID)**, estimate total (same `LF.orderFigures` as the producer side); products grouped by producer; steppers disabled when a run is closed.
+- **From Palm to Home.** A palm illustrated through five seasons, a calendar-based "Now" marker (clearly labelled as general, not a farm report), tap-to-preview stages, and "Your harvest journeys" listing this phone's pledges with references.
+- **Community participation receipt** after reserving: code, items, distinct producers, potential purchase value (stated as not income until completed), the run's new progress, WhatsApp share, invite, tentative calendar.
+- **Discover** home page: headline, tagline, how a shared run works, upcoming runs, harvest teaser, producers as monograms (no photos), link to how it works.
+- **My Box**: reservations with mini progress and a highlighted reconfirm prompt; look up any reservation or pledge by its 8-character reference (read-only).
+- **Producer decision panel**: verdict, bullet bar to the target, "before it can proceed" from `LF.canTransition`, six KPIs. Producer console has its own dark header, separate from the visitor app.
+- Design system (docs/design-system.md), self-hosted OFL fonts (Manrope, Playfair Display), original SVG artwork (js/art.js), new icon.
+- `js/journey.js`: presentation rules only; no money maths of its own.
+- Tests: 14 unit (tests/journey.test.js), 27 browser (tests/redesign-acceptance.mjs). 12 screenshots in docs/screenshots/.
+### Changed
+- Navigation: Discover · Runs · Harvest · My Box (bottom), producers in the header. All element IDs used by the logic and the original tests were kept.
+- Producer percentage uses the same rounding as visitors (rounded down), so the two never disagree.
+### Not changed
+- Break-even maths, lifecycle gates, demo/pilot separation, anonymous tokens, database schema and access rules.
+
+## 0.3.0 — 10 Dec 2026 (engineering audit fixes)
+### Fixed
+- An approved run could be scheduled after cancellations made it unviable. Scheduling now re-checks reconfirmed orders; every cancel, reconfirm or cost change re-checks the run and moves it back with a note.
+- Missing analysis is never treated as viable.
+- Harvest handling cost now applies only to orders expected to convert, not to all pledges.
+- `validateProduct(null)` and other validators no longer throw; numeric inputs are checked.
+- Missing courier quote no longer implies pooled delivery is cheaper.
+- `finance.md` worked example corrected (6 × 180 = 1,080).
+### Added
+- Two no-show scenarios: cancelled before preparation (A) and no-show after preparation (B, used for approval and scheduling).
+- Shared database: costs, trip inputs, reservation items and token hashes hidden from public reads; money rules and re-check enforced in SQL with row locks; PIN lockout; owner-only `set_organiser_pin`; no PIN in the seed file.
+- Reservation and pledge recovery after a lost network response (ID and token saved before sending); one active reservation per run per phone; duplicate harvest-interest blocking; shared refresh.
+- Packing list split into submitted vs reconfirmed; per-producer contribution table; 5-level harvest ladder.
+- Tests: 23 unit, 30 browser (29 pass, 1 not run), 50 SQL checks.
+
+## 0.2.0 — 9 Dec 2026 (Check-in 2 revision)
+### Changed
+- Repositioned as **seasonal demand aggregation and fulfilment planning**, keeping the original problem (producers lose festival customers) and community.
+- Run viability now uses a **contribution-margin break-even** (unit cost, packaging, handling, trip cost, safety margin, no-shows) instead of a simple order threshold; courier comparison added; invalid and negative values handled.
+- Runs follow a **lifecycle** with producer stock confirmation and customer reconfirmation; only reconfirmed orders count for approval.
+- Reservations are **anonymous** (no name or phone); pledges are non-binding and withdrawable.
+- "Confirm on WhatsApp" → **"Share reservation via WhatsApp"**; calendar entries **TENTATIVE** until scheduled.
+- Harvest planning separates **interest** from a **planning estimate**.
+- Demo and pilot data separated, with a visible mode bar.
+
+### Added
+- Supabase schema with RLS, RPC-only writes, hashed tokens, bcrypt organiser PIN; seed example; 23 SQL security checks.
+- Packing list and CSV; pilot setup forms; reset demo.
+- 15 unit tests, 22 browser tests (21 pass, 1 not run).
+- Docs: finance, Supabase setup, operations, architecture, testing, limitations, sustainability, existing solutions, plan, evidence log.
+
+## 0.1.0 — 9 Dec 2026 (first Check-in 2 draft)
+- Single-page "Liwa Runs" prototype with threshold progress bars, pledges and WhatsApp confirmation.
