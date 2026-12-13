@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 (13 Dec 2026) · "Ask Liwa" helper and read-aloud
+- Added `js/assist.js`: a rule-based helper (no AI service, no network calls) that answers from live public app data and this phone's own reservations, never costs; English answers, some Arabic keywords understood.
+- Added Listen buttons (phone's built-in speech) on runs, producer stories, harvest stages, the seal screen and helper answers; optional voice typing after a consent notice.
+- Off switches: `?assistant=off`, `?audio=off`, `window.LIWA_FEATURES`, or delete one script line. See `docs/assistant.md`.
+- Tests: `tests/assist-acceptance.mjs` (17).
+
 ## 0.5.0 (13 Dec 2026) · "Next level": shared demand, Intelligence, Smart Rescue
 
 ### Added

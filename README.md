@@ -9,7 +9,7 @@ Liwa Festival visitors meet dates, honey and craft producers once a year, then g
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
 - **Try it:** https://minte-sys.github.io/liwa365/ (opens in **Demo** mode with fictional producers)
-- **Status (13 Dec 2026, v0.5):** working prototype with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles and QR cards; 52 unit tests, 88 browser tests and 85 database checks passed when run on 13 Dec; 1 cross-device test not run. **No real producer or visitor has used it yet. The shared database is a tested template, not deployed.**
+- **Status (13 Dec 2026, v0.5):** working prototype with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles and QR cards; 52 unit tests, 105 browser tests and 85 database checks passed when run on 13 Dec; 1 cross-device test not run. **No real producer or visitor has used it yet. The shared database is a tested template, not deployed.**
 
 ---
 
@@ -53,6 +53,7 @@ Producers use a separate console (header button) that leads with the decision: *
 | **Fair Share** (private) | Splits the shared cost equally, by contribution, quantity, weight or a manual agreement; totals reconcile to the fils; negatives highlighted | No method is "fair" by default; producers agree |
 | **What should Liwa bring to your city?** | Visitors register anonymous interest by city and category without a run; producers see totals and can propose a run | Interest is not a reservation |
 | **Pack, Seal & Join** | After the reservation is really saved: the box is sealed with the reference and producer count, the van moves, the gate milestone explains approval is still needed | Skippable, reduced-motion safe |
+| **Ask Liwa + Listen** (v0.5.1) | A rule-based helper answers from the app's own data (runs, prices, your reservation, harvest) and phones read pages aloud; optional voice typing | No AI service; never shows costs; easy off switch ([docs/assistant.md](docs/assistant.md)) |
 | **Producer profiles, QR cards, Living Oasis** | Festival QR card → profile → save the producer; palms grow with real participation | Demo profiles are fictional; no update feed yet |
 
 Fictional demo story (all numbers invented): Abu Dhabi has 6 reservations; a dedicated trip needs AED 413.6 but they contribute 285.3. Smart Rescue shows the producer's confirmed journey costs 80 and leaves 205.3 after fulfilment, so the run can go ahead if the producer switches, reviews and customers reconfirm.
@@ -110,6 +111,7 @@ Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
 - `node tests/browser-acceptance.mjs` (original suite) → 29 passed, 0 failed, 1 not run (needs a real Supabase project).
 - `node tests/redesign-acceptance.mjs` (journey, box, harvest, receipt, privacy, layout) → 27 passed, 0 failed.
 - `node tests/v05-acceptance.mjs` (Intelligence, Smart Rescue, Fair Share, wishes, proposed runs, seal success and failure, reduced motion, profiles, QR decoding, Oasis, onboarding, privacy, 320–1280 px) → 32 passed, 0 failed.
+- `node tests/assist-acceptance.mjs` (helper and audio) → 17 passed, 0 failed.
 - `supabase/test-schema.sql` on local PostgreSQL 16 → 85 passed, 0 failed (not a real Supabase project).
 Details: [docs/testing.md](docs/testing.md). Two-phone test plan: [docs/two-phone-test.md](docs/two-phone-test.md).
 

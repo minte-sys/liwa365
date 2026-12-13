@@ -195,7 +195,7 @@
       ${Art.route(run, j, { key: 'h-' + run.id, big: true })}
       <div class="j-figs"><div><b>${j.pct}%</b><span>of the estimated target</span></div><div><b>${j.orders}</b><span>reservation${j.orders === 1 ? '' : 's'} so far</span></div>
         <div><b>${j.needsProducer ? 'Needed' : 'Done'}</b><span>producer approval</span></div><div><b>${j.needsReconfirm ? 'Needed' : 'Done'}</b><span>customer reconfirmation</span></div></div>
-      <p class="next">${esc(LJ.nextStepText(j))}</p>
+      <p class="next">${esc(LJ.nextStepText(j))} <button type="button" class="speak" data-speak="${esc(`Liwa to ${run.city}. ${j.pct} percent of the estimated target. ${j.label}. ${LJ.nextStepText(j)}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button></p>
       <p class="fine">The van shows <b>financial progress</b> toward the estimated cost of the trip. It is not a vehicle location.${j.pct >= 100 && j.needsProducer ? ' 100% means the estimated target only: producer approval, stock and your reconfirmation are still needed.' : ''}${run.proposed ? ' Proposed date: not confirmed.' : ''}</p>
       <ol class="milestones" aria-label="Milestones">${j.milestones.map(m => `<li class="${m.done ? 'done' : ''}">${m.done ? Art.icon('i-check') : Art.icon('i-lock')}<span>${esc(m.label)}</span></li>`).join('')}</ol>
       <p class="fine">Pickup: ${esc(run.pickup)}. Submitting is not a purchase. The run only goes ahead after producer approval and your reconfirmation. Percentages are estimates from the producer's costs, which stay private.</p>
@@ -288,7 +288,7 @@
     $('sealStep').textContent = `Pack · Seal · Join · reference ${code}`;
     $('sealJoin').innerHTML = `<p><b>${sum.items} item${sum.items === 1 ? '' : 's'} from ${sum.producers} producer${sum.producers === 1 ? '' : 's'}</b>, saved as reservation <b class="code">${esc(code)}</b>.</p>
       ${Art.route(run, jNow, { key: 'seal-' + run.id, from: jBefore.markerT })}
-      <p class="join-msg">Your reservation has brought Liwa a little closer to your city.</p>
+      <p class="join-msg">Your reservation has brought Liwa a little closer to your city.</p><button type="button" class="speak" data-speak="${esc(`Your box is sealed. Reservation ${code.split('').join(' ')}. Your reservation has brought Liwa a little closer to your city. ${unlocked ? 'The estimated target is reached, but this is not a confirmed delivery yet.' : ''}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button>
       <p class="fine">${jBefore.pct}% → ${jNow.pct}% of the estimated target.</p>
       ${unlocked ? `<p class="milestone"><b>The estimated target is reached.</b> This is not a confirmed delivery yet: the producer must review and confirm stock, then everyone reconfirms and the organiser approves.</p>` : ''}`;
     ov.hidden = false; ov.classList.toggle('still', reduce); ov.classList.remove('done'); void ov.offsetWidth; ov.classList.add('play');
@@ -351,7 +351,7 @@
     const photo = pr.photoUrl && /^https:\/\//.test(pr.photoUrl) ? `<img class="pphoto" src="${esc(pr.photoUrl)}" alt="Photo approved by ${esc(pr.name)}">` : Art.monogram(pr.name);
     $('profile').innerHTML = `<article class="card profile">
       <div class="prof-head">${photo}<div><p class="kicker">${esc(LF.CATEGORIES[pr.category] || 'Liwa producer')}</p><h2 class="display">${esc(pr.name)}</h2><p class="muted">${esc(pr.place || 'Liwa')}</p></div></div>
-      <p class="story">${pr.story ? esc(pr.story) : '<span class="muted">This producer has not added their story yet.</span>'}</p>
+      <p class="story">${pr.story ? esc(pr.story) : '<span class="muted">This producer has not added their story yet.</span>'}</p>${pr.story ? `<button type="button" class="speak" data-speak="${esc(pr.name + '. ' + pr.story)}" aria-label="Listen to the story">${Art.icon('i-sound')}<span>Listen</span></button>` : ''}
       ${pr.seasons ? `<p class="fine"><b>Seasons:</b> ${esc(pr.seasons)}</p>` : ''}
       <div class="run-actions"><button type="button" class="btn ${saved ? 'ghost' : 'primary'} small" data-save-producer="${esc(id)}" aria-pressed="${saved}">${saved ? 'Saved on this phone' : 'Save this producer'}</button>
         <button type="button" class="btn ghost small" data-copy="${esc(profileUrl(id, 'link'))}">${Art.icon('i-link')} Copy link</button></div>
@@ -464,7 +464,7 @@
     $('seasonNow').innerHTML = `Today, ${esc(t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}: by the calendar, <b>${esc(LJ.HARVEST_STAGES[idx].name)}</b>. Estimated rutab harvest window: roughly late June to August, depending on variety and farm.${previewStage != null && previewStage !== idx ? ` <span class="tag">Previewing: ${esc(LJ.HARVEST_STAGES[show].name)}</span>` : ''}`;
     $('timeline').innerHTML = LJ.HARVEST_STAGES.map((s, i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}${i === show ? ' shown' : ''}">
       <button type="button" data-stage="${i}" aria-pressed="${i === show}"><span class="dot" aria-hidden="true">${i < idx ? Art.icon('i-check') : i + 1}</span><span><b>${esc(s.name)}</b> <span class="when">${esc(s.when)}</span><br><span class="tt">${esc(s.title)}</span>${i === idx ? ' <span class="tag now">Now</span>' : ''}</span></button>
-      ${i === show ? `<p>${esc(s.text)}</p>` : ''}</li>`).join('');
+      ${i === show ? `<p>${esc(s.text)} <button type="button" class="speak" data-speak="${esc(`${s.name}. ${s.title}. ${s.text}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button></p>` : ''}</li>`).join('');
     const mineP = mine.all().filter(m => m.type === 'pledge');
     $('myHarvest').innerHTML = mineP.length ? `<ul class="list">${mineP.map(m => {
       const p = db.pledges.find(x => x.id === m.id), st = p ? p.status : 'unknown';
@@ -980,7 +980,7 @@
       if (t.dataset.withdraw) act('withdraw', t.dataset.withdraw);
     });
   }
-  window.__lw = { get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
+  window.__lw = { sub, openRun, openProducer, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
   document.body.insertAdjacentHTML('afterbegin', Art.SYMBOLS);
   $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = Art.hero();
   bind(); go('visitor'); sub('discover');
