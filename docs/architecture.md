@@ -74,3 +74,6 @@ Writes go only through `SECURITY DEFINER` functions: `create_reservation`, `canc
 | Costs hidden from public reads | Producers' margins are private business information |
 | No payment, no names | Lower risk; producers already take cash or transfer at pickup |
 | Calendar entries TENTATIVE until scheduled | A reservation is not a confirmed delivery |
+
+## Visitor layer (added 13 Dec 2026)
+`js/journey.js` turns `LF.analyseRun` results and run status into visitor states (journey position, gate, milestones), box summaries (distinct producers by ID, total via `LF.orderFigures`) and harvest calendar stages. It holds no money formulas of its own. `js/art.js` draws the SVG artwork from those values. Load order: config → demo data → finance → journey → art → data → app.

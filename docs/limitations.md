@@ -26,3 +26,11 @@ Status words used across these docs: **Implemented and tested** · **Implemented
 ## Operations
 - **Food safety, packing and transport** are the producers' responsibility; the app does not certify anything.
 - **Payment** happens at pickup, outside the app.
+
+## Redesign (13 Dec 2026)
+- The journey percentage is an **estimate** from the producer's entered costs; visitors see only the percentage and reservation count. In shared mode it comes from the database's public progress.
+- The harvest timeline is a **general UAE date-palm calendar**, not a farm report. There is no producer update or notification feature.
+- Product pictures are illustrations chosen from the product name; real product photos need the producer's permission and are not included.
+- No offline mode or service worker (there was none before either).
+- Interface is English only; Arabic fonts are fallbacks only.
+- Layout tested in headless Chrome at 320–1280 px, not on real phones or with a screen reader.

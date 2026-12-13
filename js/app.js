@@ -6,6 +6,7 @@
   const aed = v => 'AED ' + (Math.round(v * 100) / 100).toLocaleString('en-GB', { maximumFractionDigits: 2 });
   const fmtDay = d => { try { return new Date(d + 'T12:00:00+04:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; } };
   const MODE_KEY = 'liwa365_mode';
+  const Art = window.LiwaArt, LJ = window.LJ;
 
   let mode = LiwaData.safeStore.get(MODE_KEY) === 'pilot' ? 'pilot' : 'demo';
   let api = null, db = null, mine = null;
@@ -34,7 +35,7 @@
     bar.textContent = m === 'demo' ? 'DEMO MODE · fictional producers, prices and orders · not real demand'
       : api.shared ? 'PILOT MODE · real test data · shared database' : 'PILOT MODE · real test data · saved on this device only (shared database not set up)';
     openRunId = null; cart = {}; organiserPin = ''; pledgePendingId = null;
-    $('runDetail').hidden = true; $('runList').hidden = false; $('resDone').hidden = true; block('resBlock', null); $('plDone').textContent = '';
+    $('runDetail').hidden = true; $('runList').hidden = false; $('runsIntro').hidden = false; $('resDone').hidden = true; previewStage = null; block('resBlock', null); $('plDone').textContent = '';
     await reload();
   }
   async function reload() {
@@ -66,70 +67,125 @@
     }
   }
   function renderAll() {
-    renderRuns(); if (openRunId) renderRunDetail(); renderPledgeForm(); renderPledgeStats(); renderMine();
+    renderDiscover(); renderRuns(); if (openRunId) renderRunDetail(); renderPledgeForm(); renderPledgeStats(); renderHarvestJourney(); renderMine();
     if (!$('v-producer').hidden) renderProducer();
+    placeRoutes();
   }
 
   /* ---------------- navigation ---------------- */
+  const PANELS = ['discover', 'runs', 'pledge', 'mine'];
+  let curPanel = 'discover';
   function go(v) {
-    ['visitor', 'producer', 'about'].forEach(x => { $('v-' + x).hidden = x !== v; $('n-' + x).setAttribute('aria-current', x === v ? 'page' : 'false'); });
+    ['visitor', 'producer', 'about'].forEach(x => { $('v-' + x).hidden = x !== v; const n = $('n-' + x); if (n) n.setAttribute('aria-current', x === v ? 'page' : 'false'); });
+    document.body.dataset.view = v;
+    $('visNav').hidden = v === 'producer';
     if (v === 'producer') renderProducer();
+    if (v === 'visitor') placeRoutes();
     window.scrollTo(0, 0);
   }
   function sub(t) {
-    ['runs', 'pledge', 'mine'].forEach(x => { $('p-' + x).hidden = x !== t; $('t-' + x).setAttribute('aria-selected', x === t); });
+    if ($('v-visitor').hidden) go('visitor');
+    curPanel = t;
+    PANELS.forEach(x => { $('p-' + x).hidden = x !== t; $('t-' + x).setAttribute('aria-current', x === t ? 'page' : 'false'); });
     if (t === 'mine') renderMine();
+    if (t === 'pledge') renderHarvestJourney();
+    placeRoutes();
   }
+  /** Put every visible van on its road (measured after layout). */
+  function placeRoutes() { requestAnimationFrame(() => document.querySelectorAll('svg.route').forEach(svg => { if (svg.getClientRects().length) Art.placeRoute(svg); })); }
 
-  /* ---------------- visitor: runs ---------------- */
-  function stageLabel(run, a) {
-    if (run.status === 'collecting' && a.breakEven) return 'Estimated break-even reached · awaiting producer review';
-    if (run.statusNote && run.status === 'producer_review') return 'Back in producer review';
-    return LF.STAGE_TEXT[run.status];
+  /* ---------------- visitor: discover ---------------- */
+  const visibleRuns = () => db.runs.filter(r => r.status !== 'cancelled' || resOf(r.id).length);
+  function renderDiscover() {
+    const runs = visibleRuns().filter(r => !['completed', 'cancelled'].includes(r.status)).slice(0, 3);
+    $('discRuns').innerHTML = runs.length ? runs.map(r => runCard(r, true)).join('')
+      : `<div class="empty-state">${Art.icon('i-route')}<p><b>No runs yet.</b></p><p class="muted">${mode === 'pilot' ? 'A producer or organiser adds real runs in the producer console first.' : 'Switch to Demo to see how runs work.'}</p></div>`;
+    const idx = LJ.harvestStageIndex(today().getMonth() + 1), st = LJ.HARVEST_STAGES[idx];
+    $('teaserArt').innerHTML = Art.seasonPalm(idx);
+    $('teaserKicker').textContent = `Now, by the calendar: ${st.name} · ${st.title}`;
+    $('prodNote').textContent = mode === 'demo' ? 'Demo producers are fictional placeholders, drawn as monograms. Real producers appear only in pilot mode, with their permission.'
+      : db.producers.length ? 'Producers who agreed to take part in the pilot.' : '';
+    $('discProducers').innerHTML = db.producers.length ? db.producers.map(pr => {
+      const ps = db.products.filter(p => p.producerId === pr.id);
+      return `<div class="producer">${Art.monogram(pr.name)}<div><b>${esc(pr.name)}</b><span class="fine">${esc(pr.place || '')}</span>
+        <div class="tags">${ps.map(p => `<span class="tag ${p.season === 'summer' ? 'summer' : ''}">${esc(p.name)}${p.season === 'summer' ? ' · summer' : ''}</span>`).join('')}</div></div></div>`;
+    }).join('') : `<div class="empty-state">${Art.icon('i-store')}<p><b>No producers yet.</b></p><p class="muted">In pilot mode, producers are added in the producer console, only with their permission.</p></div>`;
+  }
+  const today = () => (window.__lwToday ? new Date(window.__lwToday) : new Date());
+
+  /* ---------------- visitor: runs (Unlock the Liwa Journey) ---------------- */
+  function runCard(run, compact) {
+    const a = analyse(run), j = LJ.journeyState(run, a);
+    return `<article class="card run${compact ? ' compact' : ''} tone-${j.tone}" aria-label="Run Liwa to ${esc(run.city)}">
+      <div class="run-top"><div><p class="kicker">${fmtDay(run.date)} · ${esc(run.time)}</p><h3>Liwa → ${esc(run.city)}</h3></div><span class="pill ${j.key}">${esc(j.label)}</span></div>
+      ${Art.route(run, j, { key: (compact ? 'd-' : 'l-') + run.id })}
+      <p class="run-meta"><b class="pct">${j.pct}%</b> of the estimated target · ${j.orders} reservation${j.orders === 1 ? '' : 's'}</p>
+      ${compact ? '' : `<p class="muted">${esc(LJ.nextStepText(j))}</p>`}
+      <p class="fine">${run.status === 'scheduled' ? 'Scheduled by the organiser.' : 'Not a confirmed delivery.'} Pickup: ${esc(run.pickup)}</p>
+      <div class="run-actions"><button type="button" class="btn primary small" data-run="${esc(run.id)}">${j.open ? 'Build a box for this run' : 'View this run'}</button>
+        ${compact ? '' : `<button type="button" class="btn ghost small" data-share="${esc(run.id)}">${Art.icon('i-share')} Invite your city</button>`}</div>
+    </article>`;
   }
   function renderRuns() {
-    const runs = db.runs.filter(r => r.status !== 'cancelled' || resOf(r.id).length);
-    if (!runs.length) { $('runList').innerHTML = `<div class="card"><p>No runs yet.</p><p class="muted">${mode === 'pilot' ? 'In pilot mode, a producer or organiser must add real products and a run first (Producer tab → Pilot setup).' : ''}</p></div>`; return; }
-    $('runList').innerHTML = runs.map(run => {
-      const a = analyse(run);
-      return `<button type="button" class="card run" data-run="${esc(run.id)}">
-        <div class="top2"><b>Liwa → ${esc(run.city)}</b><span class="pill ${run.status}">${esc(stageLabel(run, a))}</span></div>
-        <div class="muted">${fmtDay(run.date)}, ${esc(run.time)} · ${esc(run.pickup)}</div>
-        <div class="bar ${a.breakEven ? 'ok' : ''}" aria-hidden="true"><i style="width:${Math.round(a.progress * 100)}%"></i></div>
-        <div class="muted">${a.orders} reservation${a.orders === 1 ? '' : 's'} · ${Math.round(a.progress * 100)}% of the trip cost covered${a.breakEven ? '' : a.additionalOrders != null ? ` · about ${a.additionalOrders} more similar order${a.additionalOrders === 1 ? '' : 's'} needed (estimate)` : ''}</div>
-        <div class="fine">${run.status === 'scheduled' ? 'Scheduled by the organiser.' : 'Not a confirmed delivery.'}</div>
-      </button>`;
-    }).join('');
+    const runs = visibleRuns();
+    if (!runs.length) { $('runList').innerHTML = `<div class="card empty-state">${Art.icon('i-route')}<p><b>No runs yet.</b></p><p class="muted">${mode === 'pilot' ? 'In pilot mode, a producer or organiser must add real products and a run first (Producers → Pilot setup).' : ''}</p></div>`; return; }
+    $('runList').innerHTML = runs.map(r => runCard(r, false)).join('');
+  }
+  function shareUrl(run) { return location.origin + location.pathname + '#run=' + encodeURIComponent(run.id); }
+  async function shareRun(id) {
+    const run = db.runs.find(r => r.id === id); if (!run) return;
+    const j = LJ.journeyState(run, analyse(run)), url = shareUrl(run), text = LJ.shareText(run, j, url);
+    if (navigator.share) { try { await navigator.share({ title: 'Liwa365 · Liwa → ' + run.city, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
   }
   function openRun(id) {
-    openRunId = id; cart = {}; block('resBlock', null);
+    sub('runs');
+    openRunId = id; cart = {}; prevItems = 0; block('resBlock', null);
     const pend = mine.pending().reservation;
     if (pend && pend.runId === id) { cart = Object.assign({}, pend.items); }
-    $('runList').hidden = true; $('runDetail').hidden = false; $('resDone').hidden = true; $('btnReserve').disabled = false;
+    $('runList').hidden = true; $('runsIntro').hidden = true; $('runDetail').hidden = false; $('resDone').hidden = true; $('btnReserve').disabled = false;
     $('btnReserve').textContent = pend && pend.runId === id ? 'Retry submission (safe, no duplicate)' : 'Submit reservation';
     if (pend && pend.runId === id) block('resBlock', ['Your last submission may not have reached the database. Tap “Retry submission”: it reuses the same reservation code, so nothing is added twice.']);
     renderRunDetail(); window.scrollTo(0, 0);
   }
-  function closeRun() { openRunId = null; $('runDetail').hidden = true; $('runList').hidden = false; renderRuns(); }
+  function closeRun() { openRunId = null; $('runDetail').hidden = true; $('runList').hidden = false; $('runsIntro').hidden = false; renderRuns(); placeRoutes(); }
   function renderRunDetail() {
     const run = db.runs.find(r => r.id === openRunId); if (!run) return closeRun();
-    const a = analyse(run), open = ['collecting', 'producer_review'].includes(run.status);
-    $('runHead').innerHTML = `<h3>Liwa → ${esc(run.city)}</h3><div class="muted">${fmtDay(run.date)}, ${esc(run.time)} · ${esc(run.pickup)}</div>
-      <div class="bar ${a.breakEven ? 'ok' : ''}" aria-hidden="true"><i style="width:${Math.round(a.progress * 100)}%"></i></div>
-      <p><span class="pill ${run.status}">${esc(stageLabel(run, a))}</span></p>
-      <p class="fine">Submitting is not a purchase. The run only goes ahead after producer approval and your reconfirmation.</p>`;
+    const a = analyse(run), j = LJ.journeyState(run, a), open = j.open;
+    const waText = LJ.shareText(run, j, shareUrl(run));
+    $('runHead').innerHTML = `<div class="run-top"><div><p class="kicker">${fmtDay(run.date)} · ${esc(run.time)}</p><h2 class="display">Liwa → ${esc(run.city)}</h2></div><span class="pill ${j.key}">${esc(j.label)}</span></div>
+      ${Art.route(run, j, { key: 'h-' + run.id, big: true })}
+      <div class="j-figs"><div><b>${j.pct}%</b><span>of the estimated target</span></div><div><b>${j.orders}</b><span>reservation${j.orders === 1 ? '' : 's'} so far</span></div>
+        <div><b>${j.needsProducer ? 'Needed' : 'Done'}</b><span>producer approval</span></div><div><b>${j.needsReconfirm ? 'Needed' : 'Done'}</b><span>customer reconfirmation</span></div></div>
+      <p class="next">${esc(LJ.nextStepText(j))}</p>
+      <ol class="milestones" aria-label="Milestones">${j.milestones.map(m => `<li class="${m.done ? 'done' : ''}">${m.done ? Art.icon('i-check') : Art.icon('i-lock')}<span>${esc(m.label)}</span></li>`).join('')}</ol>
+      <p class="fine">Pickup: ${esc(run.pickup)}. Submitting is not a purchase. The run only goes ahead after producer approval and your reconfirmation. Percentages are estimates from the producer's costs, which stay private.</p>
+      <div class="run-actions"><a class="btn ghost small" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" id="inviteWa">${Art.icon('i-share')} Invite others in ${esc(run.city)}</a>
+        <button type="button" class="btn ghost small" data-share="${esc(run.id)}">Share link</button></div>`;
     const now = db.products.filter(p => p.season === 'now');
     const byProducer = db.producers.filter(pr => now.some(p => p.producerId === pr.id));
-    $('prodList').innerHTML = byProducer.map(pr => `<div style="margin-top:8px"><b>${esc(pr.name)}</b> <span class="fine">${esc(pr.place || '')}</span>` +
-      now.filter(p => p.producerId === pr.id).map(p => `<div class="item"><div class="nm">${esc(p.name)}<small>${aed(p.price)}</small></div>
-        <div class="ctr"><button type="button" data-add="${esc(p.id)}:-1" aria-label="Fewer ${esc(p.name)}">−</button><output id="c_${esc(p.id)}">${cart[p.id] || 0}</output><button type="button" data-add="${esc(p.id)}:1" aria-label="More ${esc(p.name)}">+</button></div></div>`).join('') + '</div>').join('')
+    $('prodList').innerHTML = byProducer.map(pr => `<div class="pgroup"><div class="pgroup-h">${Art.monogram(pr.name)}<div><b>${esc(pr.name)}</b><span class="fine">${esc(pr.place || '')}</span></div></div>` +
+      now.filter(p => p.producerId === pr.id).map(p => `<div class="item${cart[p.id] ? ' in' : ''}" id="row_${esc(p.id)}">${Art.productArt(LJ.productKind(p.name))}<div class="nm">${esc(p.name)}<small>${aed(p.price)} · ${open ? 'available for this run' : 'run closed to new reservations'}</small></div>
+        <div class="ctr"><button type="button" data-add="${esc(p.id)}:-1" aria-label="Fewer ${esc(p.name)}" ${open ? '' : 'disabled'}>−</button><output id="c_${esc(p.id)}" aria-label="Quantity of ${esc(p.name)}">${cart[p.id] || 0}</output><button type="button" data-add="${esc(p.id)}:1" aria-label="More ${esc(p.name)}" ${open ? '' : 'disabled'}>+</button></div></div>`).join('') + '</div>').join('')
       || '<p class="muted">No products on this run yet.</p>';
     renderTotal();
-    $('btnReserve').hidden = !open;
+    $('btnReserve').hidden = !open; $('reserveNote').hidden = !open;
     if (!open) block('resBlock', ['This run is no longer taking new reservations.']);
+    placeRoutes();
   }
-  function renderTotal() { $('total').textContent = aed(Object.entries(cart).reduce((s, [id, q]) => s + q * (prodOf(id) ? prodOf(id).price : 0), 0)); }
-  function addToCart(id, d) { const q = Math.max(0, Math.min(LF.LIMITS.qty[1], (cart[id] || 0) + d)); if (q) cart[id] = q; else delete cart[id]; $('c_' + id).textContent = q; renderTotal(); }
+  let prevItems = 0;
+  function renderTotal() {
+    const s = LJ.boxSummary(cart, db.products.filter(p => p.season === 'now'));
+    $('boxArt').innerHTML = Art.box(s, prevItems); prevItems = s.items;
+    $('boxStats').innerHTML = `<div><b>${s.items}</b><span>item${s.items === 1 ? '' : 's'}</span></div><div><b id="boxProducers">${s.producers}</b><span>producer${s.producers === 1 ? '' : 's'}</span></div><div><b>${aed(s.total)}</b><span>estimate</span></div>`;
+    $('total').textContent = aed(s.total);
+  }
+  function addToCart(id, d) {
+    const q = Math.max(0, Math.min(LF.LIMITS.qty[1], (cart[id] || 0) + d)); if (q) cart[id] = q; else delete cart[id];
+    $('c_' + id).textContent = q; const row = $('row_' + id); if (row) row.classList.toggle('in', q > 0);
+    if (d < 0) prevItems = Math.min(prevItems, LJ.boxSummary(cart, db.products.filter(p => p.season === 'now')).items);
+    renderTotal();
+  }
 
   async function reserve() {
     if (busy) return;
@@ -151,17 +207,28 @@
       if (!mine.all().some(m => m.id === id)) mine.add({ type: 'reservation', id, tok, runId: run.id, items: Object.assign({}, cart), createdAt: new Date().toISOString(), sharedAt: null });
       mine.setPending('reservation', null);
       await reload();
-      const code = id.slice(0, 8).toUpperCase();
-      const lines = Object.entries(cart).map(([pid, q]) => `${q} x ${prodOf(pid).name}`).join('\n');
-      const msg = `Liwa365 reservation ${code} (not yet confirmed)\nRun: Liwa to ${run.city}, ${fmtDay(run.date)} ${run.time}\nPickup: ${run.pickup}\n${lines}\nTotal on pickup: ${$('total').textContent}`;
+      const code = LJ.refOf(id), sent = Object.assign({}, cart);
+      const sum = LJ.boxSummary(sent, db.products.filter(p => p.season === 'now'));
+      const runNow = db.runs.find(r => r.id === run.id) || run, jNow = LJ.journeyState(runNow, analyse(runNow));
+      const lines = sum.lines.map(l => `${l.qty} x ${l.name}`).join('\n');
+      const msg = `Liwa365 reservation ${code} (not yet confirmed)\nRun: Liwa to ${run.city}, ${fmtDay(run.date)} ${run.time}\nPickup: ${run.pickup}\n${lines}\nTotal on pickup: ${aed(sum.total)}`;
       $('resDone').hidden = false;
-      $('resDone').innerHTML = `<p><b>Reservation submitted.</b> Code <b>${esc(code)}</b>. Status: <b>submitted, not yet confirmed</b>.</p>
-        <p class="muted">Next: the producer reviews the run. If it goes ahead you will be asked to reconfirm in “My reservations”. Nothing is sent to you automatically.</p>
-        <a class="btn ghost" id="waShare" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share reservation via WhatsApp</a>
-        <button type="button" class="btn ghost" id="icsBtn">Add tentative calendar entry</button>`;
+      $('resDone').innerHTML = `<div class="rc-head">${Art.logo()}<div><p class="kicker">Community participation receipt</p><h3 class="display">Your box is on the journey</h3></div></div>
+        <p><b>Reservation submitted.</b> Code <b class="code">${esc(code)}</b>. Status: <b>submitted, not yet confirmed</b>.</p>
+        <dl class="rc">
+          <div><dt>Run</dt><dd>Liwa → ${esc(run.city)}, ${fmtDay(run.date)} · ${esc(run.pickup)}</dd></div>
+          <div><dt>In your box</dt><dd>${sum.lines.map(l => `${l.qty} × ${esc(l.name)}`).join('<br>')}</dd></div>
+          <div><dt>Producers you are supporting</dt><dd>${sum.producers} (${sum.producerIds.map(pid => esc(producerName(pid))).join(', ')})</dd></div>
+          <div><dt>Potential purchase value</dt><dd>${aed(sum.total)} <span class="fine">paid on pickup only if the run goes ahead. It is not income for any producer until the run is completed.</span></dd></div>
+          <div><dt>The run now</dt><dd>${jNow.pct}% of the estimated target · ${esc(jNow.label)}</dd></div>
+        </dl>
+        <p class="muted">Next: the producer reviews the run. If it goes ahead you will be asked to reconfirm in “My Box”. Nothing is sent to you automatically, so keep your code.</p>
+        <div class="run-actions"><a class="btn primary small" id="waShare" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share reservation via WhatsApp</a>
+        <button type="button" class="btn ghost small" data-share="${esc(run.id)}">${Art.icon('i-share')} Invite others to this run</button>
+        <button type="button" class="btn ghost small" id="icsBtn">${Art.icon('i-cal')} Add tentative calendar entry</button></div>`;
       $('waShare').addEventListener('click', () => mine.update(id, { sharedAt: new Date().toISOString() }));
       $('icsBtn').addEventListener('click', () => download(`liwa-run-${run.id}-tentative.ics`, LF.ics(run, run.status === 'scheduled'), 'text/calendar'));
-      cart = {}; renderRunDetail();
+      cart = {}; prevItems = 0; renderRunDetail(); $('resDone').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       busy = false; $('btnReserve').disabled = false; $('btnReserve').textContent = 'Submit reservation';
     } catch (e) {
       block('resBlock', [e.message + ' Your reservation code is kept on this phone; tap “Retry submission” when you have signal. It will not be added twice.']);
@@ -210,19 +277,59 @@
     $('mineList').innerHTML = items.length ? items.map(m => {
       if (m.type === 'pledge') {
         const p = db.pledges.find(x => x.id === m.id), st = p ? p.status : 'unknown';
-        return `<li><b>Harvest interest</b> · ${m.qty} × ${esc(prodOf(m.productId) ? prodOf(m.productId).name : m.productId)} · ${esc(m.city)}<br><span class="fine">Status: ${st === 'interest' ? 'interest registered (not an order)' : esc(st)}</span>
-          ${st === 'interest' ? `<br><button type="button" class="btn ghost small" data-withdraw="${esc(m.id)}">Withdraw</button>` : ''}</li>`;
+        return `<li class="mine pledge">${Art.productArt('rutab')}<div><b>Harvest interest</b> · ${m.qty} × ${esc(prodOf(m.productId) ? prodOf(m.productId).name : m.productId)} · ${esc(m.city)}
+          <br><span class="fine">Reference <b class="code">${esc(LJ.refOf(m.id))}</b> · Status: ${st === 'interest' ? 'interest registered (not an order)' : esc(st)}</span>
+          ${st === 'interest' ? `<br><button type="button" class="btn ghost small" data-withdraw="${esc(m.id)}">Withdraw</button>` : ''}</div></li>`;
       }
       const r = db.reservations.find(x => x.id === m.id), run = db.runs.find(x => x.id === m.runId);
       const st = r ? r.status : 'unknown', rs = run ? run.status : 'unknown';
+      const j = run ? LJ.journeyState(run, analyse(run)) : null;
       const label = { submitted: 'Submitted, not yet confirmed', reconfirmed: 'Reconfirmed by you', cancelled: 'Cancelled' }[st] || 'Not found';
       const canRe = st === 'submitted' && rs === 'reconfirmation', canCancel = st !== 'cancelled' && !['completed', 'cancelled'].includes(rs);
-      return `<li><b>${esc(m.id.slice(0, 8).toUpperCase())}</b> · Liwa → ${esc(run ? run.city : '?')}${run ? ', ' + fmtDay(run.date) : ''}
+      const n = Object.values(m.items || {}).reduce((t, q) => t + q, 0);
+      return `<li class="mine${canRe ? ' attention' : ''}">${Art.productArt('gift')}<div><b class="code">${esc(LJ.refOf(m.id))}</b> · Liwa → ${esc(run ? run.city : '?')}${run ? ', ' + fmtDay(run.date) : ''}${n ? ` · ${n} item${n === 1 ? '' : 's'}` : ''}
         <br><span class="fine">Your reservation: ${esc(label)}${m.sharedAt ? ' · WhatsApp share opened' : ''} · Run: ${esc(run ? LF.STAGE_TEXT[rs] : 'unknown')}</span>
-        ${canRe ? `<br><button type="button" class="btn primary small" data-reconfirm="${esc(m.id)}">Reconfirm: I still want this</button>` : ''}
-        ${canCancel ? `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel</button>` : ''}</li>`;
-    }).join('') : '<li class="empty">Nothing on this device yet.</li>';
+        ${j && st !== 'cancelled' ? `<div class="mini" aria-hidden="true"><i style="width:${j.pct}%"></i></div><span class="fine">${j.pct}% of the estimated target · ${esc(j.label)}</span>` : ''}
+        ${canRe ? `<p class="callout">The producer has reviewed this run. Please reconfirm if you still want your box, or cancel.</p><button type="button" class="btn primary small" data-reconfirm="${esc(m.id)}">Reconfirm: I still want this</button>` : ''}
+        ${canCancel ? `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel</button>` : ''}
+        ${run ? `<button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}</div></li>`;
+    }).join('') : `<li class="empty-state">${Art.icon('i-box')}<p><b>Your box is empty.</b></p><p class="muted">Reservations and harvest interest made on this phone appear here.</p><button type="button" class="btn primary small" data-sub="runs">Find a run</button></li>`;
   }
+  function lookup() {
+    const ref = $('refInput').value, out = $('lookupOut');
+    const r = LJ.findByRef(db.reservations, ref), p = r ? null : LJ.findByRef(db.pledges, ref);
+    if (!r && !p) { out.innerHTML = `<p class="block">${String(ref).trim().length < 6 ? 'Enter at least 6 characters of the reference.' : 'No reservation or harvest interest with that reference in the current ' + (mode === 'demo' ? 'demo' : 'pilot') + ' data.'}</p>`; return; }
+    if (r) {
+      const run = db.runs.find(x => x.id === r.runId), j = run ? LJ.journeyState(run, analyse(run)) : null;
+      out.innerHTML = `<div class="found"><p><b class="code">${esc(LJ.refOf(r.id))}</b> · reservation · ${esc({ submitted: 'submitted, not yet confirmed', reconfirmed: 'reconfirmed', cancelled: 'cancelled' }[r.status] || r.status)}</p>
+        ${run ? `<p class="fine">Liwa → ${esc(run.city)}, ${fmtDay(run.date)} · ${j.pct}% of the estimated target · ${esc(j.label)}</p><button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}</div>`;
+    } else {
+      const prod = prodOf(p.productId), idx = LJ.harvestStageIndex(today().getMonth() + 1);
+      out.innerHTML = `<div class="found"><p><b class="code">${esc(LJ.refOf(p.id))}</b> · harvest interest · ${esc(LJ.pledgeStatusText(p.status))}</p>
+        <p class="fine">${p.qty} × ${esc(prod ? prod.name : 'product')} · ${esc(p.city)} · calendar stage now: ${esc(LJ.HARVEST_STAGES[idx].name)}</p><button type="button" class="linkbtn" data-sub="pledge">Open the harvest journey</button></div>`;
+    }
+  }
+
+  /* ---------------- visitor: From Palm to Home ---------------- */
+  let previewStage = null;
+  function renderHarvestJourney() {
+    const t = today(), idx = LJ.harvestStageIndex(t.getMonth() + 1), show = previewStage == null ? idx : previewStage;
+    $('seasonArt').innerHTML = Art.seasonPalm(show);
+    $('seasonNow').innerHTML = `Today, ${esc(t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}: by the calendar, <b>${esc(LJ.HARVEST_STAGES[idx].name)}</b>. Estimated rutab harvest window: roughly late June to August, depending on variety and farm.${previewStage != null && previewStage !== idx ? ` <span class="tag">Previewing: ${esc(LJ.HARVEST_STAGES[show].name)}</span>` : ''}`;
+    $('timeline').innerHTML = LJ.HARVEST_STAGES.map((s, i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}${i === show ? ' shown' : ''}">
+      <button type="button" data-stage="${i}" aria-pressed="${i === show}"><span class="dot" aria-hidden="true">${i < idx ? Art.icon('i-check') : i + 1}</span><span><b>${esc(s.name)}</b> <span class="when">${esc(s.when)}</span><br><span class="tt">${esc(s.title)}</span>${i === idx ? ' <span class="tag now">Now</span>' : ''}</span></button>
+      ${i === show ? `<p>${esc(s.text)}</p>` : ''}</li>`).join('');
+    const mineP = mine.all().filter(m => m.type === 'pledge');
+    $('myHarvest').innerHTML = mineP.length ? `<ul class="list">${mineP.map(m => {
+      const p = db.pledges.find(x => x.id === m.id), st = p ? p.status : 'unknown';
+      return `<li class="mine pledge">${Art.productArt('rutab')}<div><b>${m.qty} × ${esc(prodOf(m.productId) ? prodOf(m.productId).name : m.productId)}</b> · ${esc(m.city)}
+        <br><span class="fine">Reference <b class="code">${esc(LJ.refOf(m.id))}</b> · ${esc(LJ.pledgeStatusText(st))}</span>
+        <div class="stagedots" aria-label="Calendar stage ${idx + 1} of 5">${LJ.HARVEST_STAGES.map((s, i) => `<i class="${i <= idx ? 'on' : ''}" title="${esc(s.name)}"></i>`).join('')}</div>
+        <span class="fine">Producer updates: none. This version has no farm update feature; prices and quantities are confirmed only at harvest.</span>
+        ${st === 'interest' ? `<br><button type="button" class="btn ghost small" data-withdraw="${esc(m.id)}">Withdraw</button>` : ''}</div></li>`;
+    }).join('')}</ul>` : '<p class="muted">No harvest interest from this phone yet. Register below, then come back here or look up your reference in My Box.</p>';
+  }
+
   async function act(kind, id) {
     const m = mine.all().find(x => x.id === id); if (!m) return;
     try {
@@ -241,16 +348,45 @@
     if (keep && db.runs.some(r => r.id === keep)) sel.value = keep;
     const run = curRun();
     if (locked()) {
-      $('viability').innerHTML = `<p class="muted">Costs, margins and packing lists are private. They are only sent by the database after the organiser PIN is checked.</p>
+      $('decision').innerHTML = `<div class="verdict locked">${Art.icon('i-lock')}<div><p class="kicker">Private</p><h3>Unlock the producer view</h3><p class="muted">Costs, margins and packing lists are private. They are only sent by the database after the organiser PIN is checked.</p></div></div>
         <label class="lbl" for="unlockPin">Organiser PIN</label><input id="unlockPin" type="password" autocomplete="off"><button type="button" class="btn primary small" id="btnUnlock">Unlock producer view</button><p class="block" id="unlockBlock"></p>`;
+      $('viability').innerHTML = '<p class="muted">Locked.</p>';
       $('stage').innerHTML = run ? `<p class="muted">Stage: <b>${esc(LF.STAGE_TEXT[run.status])}</b>${run.statusNote ? ' · ' + esc(run.statusNote) : ''}</p>` : '';
       $('packing').innerHTML = '<p class="muted">Locked.</p>'; $('shares') && ($('shares').innerHTML = '');
       $('btnUnlock').addEventListener('click', async () => { organiserPin = $('unlockPin').value; await reload(); if (locked()) $('unlockBlock').textContent = 'Not unlocked.'; });
       renderHarvest(); renderSetup(); return;
     }
-    if (!run) { $('stage').innerHTML = '<p class="muted">No runs yet.</p>'; $('viability').innerHTML = ''; $('packing').innerHTML = ''; }
-    else { renderStage(run); renderViability(run); fillCosts(run); renderPacking(run); }
+    if (!run) { $('decision').innerHTML = `<div class="verdict">${Art.icon('i-route')}<div><h3>No runs yet</h3><p class="muted">Add producers, products and a run under Pilot setup below.</p></div></div>`; $('stage').innerHTML = '<p class="muted">No runs yet.</p>'; $('viability').innerHTML = ''; $('packing').innerHTML = ''; }
+    else { renderDecision(run); renderStage(run); renderViability(run); fillCosts(run); renderPacking(run); }
     renderHarvest(); renderSetup();
+  }
+  /** The one business question first: is this run viable, and what has to happen before it proceeds? */
+  function renderDecision(run) {
+    const a = analyse(run), ra = analyse(run, { onlyReconfirmed: true });
+    const idx = LF.STAGES.indexOf(run.status), next = LF.STAGES[idx + 1];
+    const late = ['reconfirmation', 'approved', 'scheduled'].includes(run.status);
+    let cls, head, sub;
+    if (['completed', 'cancelled'].includes(run.status)) { cls = 'closed'; head = run.status === 'completed' ? 'Run completed' : 'Run cancelled'; sub = 'No further decisions for this run.'; }
+    else if (a.recommendation === 'unviable_margin') { cls = 'bad'; head = 'Not viable: each order loses money'; sub = LF.RECOMMENDATION_TEXT.unviable_margin; }
+    else if (late) {
+      cls = ra.breakEven ? 'good' : 'warn';
+      head = ra.breakEven ? 'Viable on reconfirmed orders' : 'Reconfirmed orders do not cover the trip yet';
+      sub = `${ra.orders} reconfirmed of ${a.orders} active orders. Expected contribution if no-shows happen after preparation: ${aed(ra.expectedContribution)} of ${aed(ra.target)} needed.`;
+    } else if (a.breakEven) { cls = 'good'; head = 'Viable on the current estimate'; sub = `Expected contribution ${aed(a.expectedContribution)} covers the ${aed(a.target)} target (trip cost plus ${run.safetyPct}% safety margin). An estimate, not guaranteed profit.`; }
+    else { cls = 'warn'; head = 'Not viable yet'; sub = `${aed(a.remaining)} of contribution still needed${a.additionalOrders != null ? `, about ${a.additionalOrders} more similar order${a.additionalOrders === 1 ? '' : 's'}` : ''}. Do not promise delivery.`; }
+    let todo = '';
+    if (next && !['completed', 'cancelled'].includes(run.status)) {
+      const c = LF.canTransition(run.status, next, { analysis: a, reconfirmedAnalysis: ra, demo: mode === 'demo', stockConfirmed: false, fulfilmentArranged: false });
+      const needsTick = next === 'reconfirmation' || next === 'scheduled';
+      todo = `<div class="todo"><p class="kicker">Before it can proceed</p><p><b>Next stage: ${esc(LF.STAGE_TEXT[next])}.</b> ${c.ok ? 'Ready when you are (Lifecycle below).' : esc(c.reason)}${!c.ok && needsTick && /confirm|arranged/i.test(c.reason) ? ' Tick the confirmation under Lifecycle.' : ''}</p></div>`;
+    }
+    const pct = Math.floor((late ? ra.progress : a.progress) * 100 + 1e-9); // same rounding as the visitor journey
+    const k = (v, l, cls2) => `<div class="kpi ${cls2 || ''}"><b>${v}</b><span>${l}</span></div>`;
+    $('decision').innerHTML = `<div class="verdict ${cls}">${Art.icon(cls === 'good' ? 'i-check' : 'i-route')}<div><p class="kicker">Liwa → ${esc(run.city)} · ${esc(LF.STAGE_TEXT[run.status])}</p><h3>${esc(head)}</h3><p>${esc(sub)}</p></div></div>
+      <div class="bullet" role="img" aria-label="${pct}% of the break-even target"><i style="width:${Math.min(100, pct)}%"></i><span class="tick"></span></div>
+      <p class="fine">${pct}% of the break-even target (${late ? 'reconfirmed orders, conservative scenario B' : 'all active orders, scenario A'}). The marker is 100%.</p>
+      ${todo}
+      <div class="kpis">${k(a.orders, 'active orders')}${k(ra.orders, 'reconfirmed')}${k(aed(late ? ra.expectedContribution : a.expectedContribution), 'expected contribution', (late ? ra.expectedContribution : a.expectedContribution) < 0 ? 'neg' : '')}${k(aed(a.target), 'break-even target')}${k(aed(a.fixed), 'trip cost')}${k(aed(a.remaining), 'still needed (A)')}</div>`;
   }
   function renderViability(run) {
     const a = analyse(run), ra = analyse(run, { onlyReconfirmed: true });
@@ -399,7 +535,8 @@
   function bind() {
     document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
-    $('t-runs').addEventListener('click', () => sub('runs')); $('t-pledge').addEventListener('click', () => sub('pledge')); $('t-mine').addEventListener('click', () => sub('mine'));
+    $('btnLookup').addEventListener('click', lookup);
+    $('refInput').addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
     $('runBack').addEventListener('click', closeRun);
     $('btnReserve').addEventListener('click', reserve);
     $('btnPledge').addEventListener('click', pledge);
@@ -408,7 +545,10 @@
     $('btnPackCsv').addEventListener('click', packCsv);
     $('conv').addEventListener('input', renderHarvest);
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-reconfirm],[data-withdraw]'); if (!t) return;
+      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage]'); if (!t) return;
+      if (t.dataset.sub) { if (t.dataset.sub === 'runs' && openRunId) closeRun(); sub(t.dataset.sub); window.scrollTo(0, 0); }
+      if (t.dataset.share) shareRun(t.dataset.share);
+      if (t.dataset.stage) { previewStage = +t.dataset.stage; renderHarvestJourney(); }
       if (t.dataset.run) openRun(t.dataset.run);
       if (t.dataset.add) { const [id, d] = t.dataset.add.split(':'); addToCart(id, +d); }
       if (t.dataset.cancel) act('cancel', t.dataset.cancel);
@@ -416,8 +556,13 @@
       if (t.dataset.withdraw) act('withdraw', t.dataset.withdraw);
     });
   }
-  window.__lw = { get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)) };
-  bind(); go('visitor'); setMode(mode);
+  window.__lw = { get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
+  document.body.insertAdjacentHTML('afterbegin', Art.SYMBOLS);
+  $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = Art.hero();
+  bind(); go('visitor'); sub('discover');
+  setMode(mode).then(() => { // shared invite link: #run=<id>
+    const m = /^#run=(.+)$/.exec(location.hash); if (m && db.runs.some(r => r.id === decodeURIComponent(m[1]))) openRun(decodeURIComponent(m[1]));
+  });
   // Shared pilot: refresh demand when the page becomes visible again and every 60 s while open.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && api && api.shared && !busy) reload(); });
   setInterval(() => { if (!document.hidden && api && api.shared && !busy) reload(); }, 60000);

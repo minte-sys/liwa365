@@ -1,5 +1,7 @@
 # Liwa365 — Liwa Runs
 
+*One visit. A lasting connection.*
+
 **A seasonal demand-aggregation and fulfilment-planning tool that helps Al Dhafra family producers decide when a delivery trip to a city is worth making.**
 
 Liwa Festival visitors meet dates, honey and craft producers once a year, then go home two to four hours away. Liwa365 lets visitors reserve from several producers for a pooled **city run** (for example Liwa → Abu Dhabi) or pledge interest in next summer's fresh rutab. Producers see whether the run **covers its costs** before anyone is promised a delivery.
@@ -7,7 +9,7 @@ Liwa Festival visitors meet dates, honey and craft producers once a year, then g
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
 - **Try it:** https://minte-sys.github.io/liwa365/ (opens in **Demo** mode with fictional producers)
-- **Status (10 Dec 2026):** working prototype; 23 unit tests, 29 browser tests and 50 database checks passed when run on 10 Dec; 1 cross-device test not run. **No real producer or visitor has used it yet. The shared database is a tested template, not deployed.**
+- **Status (13 Dec 2026):** working prototype with a redesigned visitor experience; 37 unit tests, 56 browser tests and 50 database checks passed when run on 13 Dec; 1 cross-device test not run. **No real producer or visitor has used it yet. The shared database is a tested template, not deployed.**
 
 ---
 
@@ -31,6 +33,18 @@ Liwa family producers get a burst of customers during the festival season, then 
 4. The run moves through a lifecycle that needs the **producer's stock confirmation** and **customer reconfirmation** before approval.
 5. Packing lists per producer; harvest planning for summer.
 
+## 4b. The visitor experience (13 Dec redesign)
+| Screen | What it does | Where the data comes from |
+|---|---|---|
+| **Discover** | "A little piece of Liwa, wherever you are." How a shared run works, upcoming runs, the harvest season, the producers | Runs, producers and products from the data layer |
+| **Runs: Unlock the Liwa Journey** | A van on an illustrated road from Liwa to the city. It moves as reservations cover the trip, then stops at a **gate**: reaching 100 % is not a delivery promise | `LF.analyseRun` progress; lifecycle status for the gate and city |
+| **Build your Liwa Box** | An illustrated box fills as you choose products from several producers; shows items, distinct producers and the estimate | Product catalogue; total from `LF.orderFigures`; producers = distinct producer IDs |
+| **Receipt** | Code, items, producers supported, *potential* value, the run's new progress, share and invite | The saved reservation and the recalculated run |
+| **Harvest: From Palm to Home** | A palm through five seasons, today's calendar stage, your pledges with references | Calendar month (general, labelled as such); pledges |
+| **My Box** | Your reservations and pledges, reconfirm or cancel, look up any reference | This phone's saved tokens; public status |
+
+Producers use a separate console (header button) that leads with the decision: **is this run viable, and what has to happen before it can proceed?** Design rules: [docs/design-system.md](docs/design-system.md). Screenshots: [docs/screenshots/](docs/screenshots/).
+
 ## 5. Break-even engine
 Uses contribution margin (price − unit cost − packaging − handling), not revenue. Worked example: trip cost AED 376, target with 10% safety margin AED 413.60; each order is AED 180 in sales and AED 73 contribution. With 10% cancelled **before** preparation, 6 orders (6 × 180 = AED 1,080 sales) give 394.20 expected contribution, not enough; 7 give 459.90, enough. For final approval the app uses the stricter case where no-shows happen **after** the food is prepared (their costs are still paid): minimum 8 orders. Full formulas: [docs/finance.md](docs/finance.md).
 
@@ -42,7 +56,7 @@ Collecting → Producer review → Customer reconfirmation → Approved → Sche
 |---|---|
 | **Implemented and tested** (automated tests, 10 Dec) | Demo mode with fictional data and banner; separate Pilot mode; anonymous reservations with codes; safe retry after a lost network response; one active reservation per run per phone; cancel and reconfirm from the same phone; harvest interest with duplicate blocking; break-even with two no-show scenarios, validation and negative-margin handling; courier comparison (only when a quote is entered); lifecycle gates with automatic re-check; packing list (submitted vs reconfirmed) and CSV; harvest ladder; pilot setup forms |
 | **Implemented and tested on local PostgreSQL only** | Shared-database rules: hidden costs, writes only through functions, money rules and re-check in SQL with row locks, PIN lockout |
-| **Implemented, not tested** | Real phones and small screens; refresh between two real devices |
+| **Implemented, not tested** | Real phones (layout tested in headless Chrome at 320–1280 px only); refresh between two real devices; screen readers |
 | **Needs external configuration** | A Supabase project (owner creates it; steps in [docs/supabase-setup.md](docs/supabase-setup.md)); GitHub Pages switched on |
 | **Needs a partnership** | A real producer's products, costs and go/no-go; real visitors |
 | **Planned** | Arabic interface, rate limiting, per-producer accounts |
@@ -62,7 +76,7 @@ Producers own stock, food safety, packing and payment at pickup; the app plans a
 - Demo data is fictional. Pilot data is only real details that producers agreed to share.
 
 ## 12. Architecture
-Static HTML/CSS/JS on GitHub Pages; `js/finance.js` (pure rules), `js/data.js` (local or Supabase adapter), `js/app.js` (UI), `data/demo.js`, `supabase/` (schema, seed example, tests). Diagrams: [docs/architecture.md](docs/architecture.md).
+Static HTML/CSS/JS on GitHub Pages; `js/finance.js` (pure money and lifecycle rules), `js/journey.js` (visitor presentation rules, no maths of its own), `js/art.js` (original SVG artwork), `js/data.js` (local or Supabase adapter), `js/app.js` (UI), `fonts/` (self-hosted OFL fonts), `data/demo.js`, `supabase/` (schema, seed example, tests). Diagrams: [docs/architecture.md](docs/architecture.md).
 
 ## 13. Shared database (optional)
 Supabase free tier with column-level read rights and write-only-through-functions. **Template, not deployed.** Steps: [docs/supabase-setup.md](docs/supabase-setup.md). Never put the `service_role` key, a database password or a real organiser PIN in this repo; the PIN is set separately with `set_organiser_pin`. The current files were text-searched for keys on 10 Dec; the commit history has not been inspected.
@@ -71,12 +85,17 @@ Supabase free tier with column-level read rights and write-only-through-function
 ```
 python3 -m http.server 8000    # open http://localhost:8000
 ```
-Deploy: GitHub → Settings → Pages → Branch `main`, folder `/ (root)`.
+Deploy on GitHub Pages:
+1. Put every file of this folder at the root of the `liwa365` repository (keep `.nojekyll`, `fonts/`, `js/`, `css/`, `data/`, `docs/`).
+2. GitHub → Settings → Pages → Source "Deploy from a branch" → Branch `main`, folder `/ (root)` → Save.
+3. Open https://minte-sys.github.io/liwa365/ after a minute. Share a run with `https://minte-sys.github.io/liwa365/#run=<run id>`.
+Everything (fonts, artwork) is served from the repository; nothing is loaded from another site. Paths are relative, so it also works from a sub-folder.
 
 ## 15. Testing
-Run on 10 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
-- `node --test tests/finance.test.js` → 23 passed, 0 failed.
-- `node tests/browser-acceptance.mjs` (server on port 8766) → 29 passed, 0 failed, 1 not run (needs a real Supabase project).
+Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
+- `node --test tests/finance.test.js tests/journey.test.js` → 37 passed, 0 failed.
+- `node tests/browser-acceptance.mjs` (original suite, unchanged) → 29 passed, 0 failed, 1 not run (needs a real Supabase project).
+- `node tests/redesign-acceptance.mjs` (journey, box, harvest, receipt, privacy, layout at 320–1280 px) → 27 passed, 0 failed.
 - `supabase/test-schema.sql` on local PostgreSQL 16 → 50 passed, 0 failed (not a real Supabase project).
 Details and the evaluation plan: [docs/testing.md](docs/testing.md).
 
@@ -89,4 +108,4 @@ See [docs/limitations.md](docs/limitations.md) and [docs/sustainability.md](docs
 - The app itself uses **no AI**: the problem is arithmetic and coordination, and AI would not make it more trustworthy.
 
 ## 18. Licence
-MIT (see [LICENSE](LICENSE)). Demo producers, products and prices are fictional.
+MIT (see [LICENSE](LICENSE)). Demo producers, products and prices are fictional. Fonts in `fonts/` are under the SIL Open Font License (licence files included). All illustrations are original SVG made for this project; none depicts a real producer or product.

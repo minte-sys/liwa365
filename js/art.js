@@ -1,0 +1,223 @@
+/*
+ * Liwa365 original SVG artwork (no external images, no fonts needed, works offline).
+ * Everything here is illustration. It never invents data: the route, box and palm are drawn from
+ * values passed in by js/app.js, which come from js/finance.js via js/journey.js.
+ */
+(function (root) {
+  'use strict';
+  const C = { ivory: '#F8F3E9', sand: '#EFE4CF', dune1: '#E8D6B4', dune2: '#DCC195', dune3: '#CFAE78', palm: '#214E3B', palm2: '#2F6A50', leaf: '#3E7A5C',
+    date: '#A66B3D', dateDk: '#6E4020', gold: '#C5A059', olive: '#242D26', mute: '#B8AE98', road: '#E2D3B5', kraft: '#C89B63', kraftDk: '#A9773F' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let uid = 0; const nid = p => p + (++uid);
+
+  /* ---------- a date palm (reused everywhere) ---------- */
+  function palm(x, y, h, opt = {}) {
+    const s = h / 100, lean = opt.lean || 0, col = opt.color || C.palm, col2 = opt.color2 || C.leaf;
+    const tx = x + lean * s, ty = y - h;
+    const trunk = `<path d="M${x - 4 * s},${y} Q${x + lean * 0.4 * s},${y - h * 0.55} ${tx - 2.2 * s},${ty} L${tx + 2.2 * s},${ty} Q${x + lean * 0.4 * s + 3 * s},${y - h * 0.55} ${x + 4 * s},${y} Z" fill="${opt.trunk || C.dateDk}"/>`;
+    let rings = '';
+    for (let i = 1; i < 9; i++) { const t = i / 9, rx = x + (tx - x) * t * t, ry = y - h * t; rings += `<path d="M${rx - 3.6 * s},${ry} q${3.6 * s},${1.6 * s} ${7.2 * s},0" stroke="${C.date}" stroke-width="${0.9 * s}" fill="none" opacity=".7"/>`; }
+    const angles = opt.angles || [-168, -140, -112, -70, -40, -12, 14];
+    const fronds = angles.map((a, i) => {
+      const L = (i % 2 ? 46 : 54) * s, w = 11 * s;
+      return `<path transform="translate(${tx},${ty}) rotate(${a})" d="M0,0 Q${L * 0.45},${-w} ${L},${w * 0.35} Q${L * 0.5},${w * 0.1} 0,0 Z" fill="${i % 2 ? col2 : col}"/>`;
+    }).join('');
+    const extra = opt.fruit ? fruit(tx, ty + 4 * s, s, opt.fruit) : '';
+    return `<g class="palm">${trunk}${rings}${extra}${fronds}<circle cx="${tx}" cy="${ty}" r="${3 * s}" fill="${col}"/></g>`;
+  }
+  // Hanging date bunches; kind: 'flower' | 'green' | 'khalal' | 'rutab'
+  function fruit(x, y, s, kind) {
+    if (kind === 'flower') return [-1, 1].map(d => `<path d="M${x + d * 6 * s},${y} q${d * 10 * s},${8 * s} ${d * 8 * s},${22 * s}" stroke="#F3E6C2" stroke-width="${5 * s}" stroke-linecap="round" fill="none"/>` +
+      Array.from({ length: 5 }, (_, i) => `<circle cx="${x + d * (9 + i * 0.6) * s}" cy="${y + (6 + i * 4) * s}" r="${1.4 * s}" fill="#FFF8E1"/>`).join('')).join('');
+    const col = { green: ['#7FA65A', '#93B96B'], khalal: ['#E0B23C', '#D39A2B'], rutab: ['#B9772F', '#7A4520'] }[kind] || ['#7FA65A', '#93B96B'];
+    let out = '';
+    [-1, 1].forEach(d => {
+      const bx = x + d * 9 * s, by = y + 4 * s;
+      out += `<path d="M${x},${y} Q${bx},${by - 2 * s} ${bx + d * 3 * s},${by + 10 * s}" stroke="${C.gold}" stroke-width="${1.4 * s}" fill="none"/>`;
+      for (let i = 0; i < 9; i++) {
+        const cx = bx + d * 2 * s + ((i % 3) - 1) * 3.6 * s, cy = by + 9 * s + Math.floor(i / 3) * 5.2 * s;
+        const c = kind === 'rutab' ? (i % 2 ? col[1] : col[0]) : col[i % 2];
+        out += `<ellipse cx="${cx}" cy="${cy}" rx="${2.1 * s}" ry="${3 * s}" fill="${c}"/>`;
+      }
+    });
+    return out;
+  }
+
+  /* ---------- delivery vehicle ---------- */
+  function van(label) {
+    return `<g class="van">
+      <ellipse cx="0" cy="11" rx="17" ry="2.6" fill="${C.olive}" opacity=".18"/>
+      <path d="M-16,-6 h20 v14 h-20 z" fill="${C.ivory}" stroke="${C.palm}" stroke-width="1.6"/>
+      <rect x="-13" y="-3" width="7" height="6" fill="${C.kraft}" stroke="${C.kraftDk}" stroke-width=".8"/><rect x="-5" y="-1" width="6" height="5" fill="${C.kraft}" stroke="${C.kraftDk}" stroke-width=".8"/>
+      <path d="M4,-2 h7 l5,5 v5 h-12 z" fill="${C.palm}"/><path d="M6,0 h4.4 l3,3 h-7.4 z" fill="#CFE0D6"/>
+      <circle cx="-9" cy="9" r="3.4" fill="${C.olive}"/><circle cx="-9" cy="9" r="1.3" fill="${C.ivory}"/><circle cx="10" cy="9" r="3.4" fill="${C.olive}"/><circle cx="10" cy="9" r="1.3" fill="${C.ivory}"/>
+      ${label != null ? `<g transform="translate(0,-21)"><rect x="-17" y="-9" width="34" height="17" rx="8.5" fill="${C.palm}"/><text x="0" y="3.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="Manrope,system-ui,sans-serif" class="van-pct">${esc(label)}</text><path d="M-3,8 l3,4 l3,-4z" fill="${C.palm}"/></g>` : ''}
+    </g>`;
+  }
+
+  /* ---------- destination cities (generic silhouettes, not landmarks) ---------- */
+  function city(name, lit) {
+    const f = lit ? C.palm : C.mute, w = lit ? C.gold : '#D8CFBD';
+    const win = (x, y, n, step = 6) => Array.from({ length: n }, (_, i) => `<rect x="${x}" y="${y + i * step}" width="2.2" height="2.6" fill="${w}"/>`).join('');
+    const n = String(name || '').toLowerCase();
+    if (/al ain/.test(n)) return `<g><path d="M-38,30 L-20,4 L-8,14 L6,-6 L22,12 L40,30 Z" fill="${f}" opacity=".55"/><rect x="-10" y="12" width="22" height="18" fill="${f}"/><path d="M-10,12 h4 v-3 h3 v3 h4 v-3 h3 v3 h4 v-3 h3 v3 h1" fill="${f}"/>${win(-3, 17, 2)}${win(5, 17, 2)}${palm(24, 30, 26, { color: f, color2: f, trunk: f })}</g>`;
+    if (/dubai/.test(n)) return `<g><rect x="-34" y="4" width="11" height="26" fill="${f}"/><rect x="-20" y="-6" width="10" height="36" fill="${f}"/><path d="M-6,30 V-8 L-1,-38 L4,-8 V30 Z" fill="${f}"/><rect x="8" y="0" width="12" height="30" fill="${f}"/><path d="M24,30 V6 Q31,-4 36,6 V30 Z" fill="${f}"/>${win(-31, 9, 3)}${win(-17, 0, 4)}${win(-2, -2, 5)}${win(12, 5, 3)}</g>`;
+    if (/abu dhabi/.test(n)) return `<g><rect x="-34" y="6" width="12" height="24" fill="${f}"/><path d="M-19,30 V-4 Q-13,-14 -7,-4 V30 Z" fill="${f}"/><rect x="-4" y="-14" width="10" height="44" fill="${f}"/><rect x="9" y="-2" width="11" height="32" fill="${f}"/><path d="M22,30 v-12 a10,10 0 0 1 20,0 v12 z" fill="${f}"/>${win(-31, 11, 3)}${win(-14, 2, 4)}${win(0, -9, 6)}${win(13, 4, 4)}</g>`;
+    if (/sharjah|northern/.test(n)) return `<g><path d="M-30,30 v-14 a12,12 0 0 1 24,0 v14 z" fill="${f}"/><rect x="-2" y="-14" width="5" height="44" fill="${f}"/><circle cx="0.5" cy="-16" r="3" fill="${f}"/><rect x="8" y="2" width="12" height="28" fill="${f}"/><rect x="23" y="10" width="14" height="20" fill="${f}"/>${win(11, 7, 3)}${win(27, 14, 2)}</g>`;
+    if (/ruwais|madinat|zayed/.test(n)) return `<g><rect x="-30" y="12" width="18" height="18" fill="${f}"/><rect x="-10" y="6" width="16" height="24" fill="${f}"/><rect x="8" y="16" width="14" height="14" fill="${f}"/>${win(-25, 16, 2)}${win(-4, 10, 3)}${palm(30, 30, 30, { color: f, color2: f, trunk: f })}</g>`;
+    return `<g><rect x="-26" y="4" width="12" height="26" fill="${f}"/><rect x="-10" y="-8" width="12" height="38" fill="${f}"/><rect x="6" y="2" width="14" height="28" fill="${f}"/>${win(-22, 9, 3)}${win(-6, -3, 5)}${win(10, 7, 3)}</g>`;
+  }
+
+  /* ---------- Unlock the Liwa Journey: the route ---------- */
+  const ROUTE_D = 'M62,124 C112,70 150,146 204,104 S270,58 306,98';
+  /**
+   * j = LJ.journeyState(...). The marker position is applied after insertion by placeRoute(),
+   * which measures the real path, so the van always sits exactly on the road.
+   */
+  function route(run, j, opts = {}) {
+    const id = nid('rt'), big = !!opts.big;
+    const contour = [0, 1, 2].map(i => `<path d="M-10,${150 + i * 10} C80,${128 + i * 10} 160,${168 + i * 8} 370,${138 + i * 10}" stroke="${C.dune3}" stroke-width="1" fill="none" opacity="${0.35 - i * 0.08}"/>`).join('');
+    const label = `Liwa to ${run.city}: ${j.pct}% of the estimated target reached. ${j.label}.${j.confirmedDelivery ? '' : ' Not a confirmed delivery.'}`;
+    return `<svg class="route${big ? ' big' : ''}" viewBox="0 0 360 178" role="img" aria-label="${esc(label)}" data-key="${esc(opts.key || run.id)}" data-t="${j.markerT}" data-gate="${j.gateOpen ? 1 : 0}" preserveAspectRatio="xMidYMid meet">
+      <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.ivory}"/><stop offset="1" stop-color="${C.sand}"/></linearGradient></defs>
+      <rect width="360" height="178" fill="url(#${id}g)"/>
+      <path d="M-10,140 C60,112 120,132 190,118 S300,104 370,122 V190 H-10Z" fill="${C.dune1}" opacity=".7"/>
+      ${contour}
+      <ellipse cx="44" cy="140" rx="36" ry="7" fill="#BFD3C3" opacity=".75"/>
+      ${palm(30, 140, 62, { lean: -8 })}${palm(54, 142, 48, { lean: 10, angles: [-160, -128, -96, -60, -28, 4] })}${palm(14, 144, 36, { lean: 4, angles: [-150, -110, -60, -20, 10] })}
+      <text x="40" y="166" text-anchor="middle" class="rt-lbl">Liwa</text>
+      <g transform="translate(318,112)">${city(run.city, j.cityLit)}</g>
+      <text x="318" y="166" text-anchor="middle" class="rt-lbl">${esc(run.city.replace(' / Northern Emirates', '').replace('Ruwais / ', ''))}</text>
+      <path d="${ROUTE_D}" stroke="${C.road}" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="${ROUTE_D}" stroke="${C.ivory}" stroke-width="1.4" stroke-dasharray="5 6" fill="none" opacity=".9"/>
+      <path class="rt-locked" d="${ROUTE_D}" stroke="${C.gold}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round" fill="none"/>
+      <path class="rt-prog" d="${ROUTE_D}" stroke="${C.palm}" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <g class="rt-gate">
+        <path d="M-9,8 V-6 a9,9 0 0 1 18,0 V8" fill="none" stroke="${C.date}" stroke-width="3.2"/>
+        <circle cx="0" cy="-3" r="5.6" fill="${j.gateOpen ? C.palm : C.ivory}" stroke="${j.gateOpen ? C.palm : C.date}" stroke-width="1.4"/>
+        ${j.gateOpen ? `<path d="M-2.6,-3 l1.9,2 l3.5,-4" stroke="#fff" stroke-width="1.6" fill="none"/>` : `<rect x="-2.4" y="-3.6" width="4.8" height="3.8" rx=".6" fill="${C.date}"/><path d="M-1.5,-3.6 v-1.4 a1.5,1.5 0 0 1 3,0 v1.4" stroke="${C.date}" stroke-width="1" fill="none"/>`}
+      </g>
+      <g class="rt-van">${van(j.pct + '%')}</g>
+    </svg>`;
+  }
+  const reduceMotion = () => root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lastT = {};
+  /** Put the van, gate and progress line on the measured road. Animates from the last known position. */
+  function placeRoute(svg) {
+    try { placeRoute1(svg, svg.dataset.key || ''); } catch (e) { /* hidden or unsupported: the text figures remain */ }
+  }
+  function placeRoute1(svg, key) {
+    const path = svg.querySelector('.rt-prog'); if (!path || !path.getTotalLength) return;
+    const L = path.getTotalLength(), T = Math.max(0, Math.min(1, Number(svg.dataset.t) || 0));
+    const gate = svg.querySelector('.rt-gate'), gp = path.getPointAtLength(L * (root.LJ ? root.LJ.GATE : 0.8));
+    gate.setAttribute('transform', `translate(${gp.x},${gp.y - 6})`);
+    const locked = svg.querySelector('.rt-locked');
+    locked.style.strokeDasharray = `2 5`; locked.style.opacity = svg.dataset.gate === '1' ? '0' : '1';
+    path.style.strokeDasharray = `${L} ${L}`;
+    const vanEl = svg.querySelector('.rt-van');
+    const set = t => { const p = path.getPointAtLength(L * t); vanEl.setAttribute('transform', `translate(${p.x},${p.y - 9})`); path.style.strokeDashoffset = String(L * (1 - t)); };
+    const from = key in lastT ? lastT[key] : 0; lastT[key] = T;
+    if (reduceMotion() || Math.abs(from - T) < 0.002) return set(T);
+    const t0 = performance.now(), dur = 900;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); set(from + (T - from) * e); if (k < 1) requestAnimationFrame(step); };
+    set(from); requestAnimationFrame(step);
+  }
+
+  /* ---------- product illustrations ---------- */
+  const SYMBOLS = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="ic-dates" viewBox="0 0 48 48"><ellipse cx="18" cy="27" rx="8.5" ry="13.5" transform="rotate(-18 18 27)" fill="#6E4020"/><ellipse cx="30" cy="26" rx="8.5" ry="13.5" transform="rotate(15 30 26)" fill="#A66B3D"/><path d="M27 16c2-2 5-2 7 0" stroke="#E9CF9F" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 18c1.5-2.4 4-3 6-2" stroke="#C99467" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M33 13.5l2-3" stroke="#C5A059" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="ic-rutab" viewBox="0 0 48 48"><path d="M24 4c0 8-3 12-6 16" stroke="#C5A059" stroke-width="2" fill="none"/><path d="M24 4c1 8 5 12 8 15" stroke="#C5A059" stroke-width="2" fill="none"/><g><ellipse cx="16" cy="25" rx="5" ry="7" fill="#E0B23C"/><ellipse cx="25" cy="27" rx="5" ry="7" fill="#B9772F"/><ellipse cx="33" cy="24" rx="5" ry="7" fill="#E0B23C"/><ellipse cx="20" cy="36" rx="5" ry="7" fill="#7A4520"/><ellipse cx="30" cy="37" rx="5" ry="7" fill="#B9772F"/></g><path d="M23 30a3 4 0 0 1 3-4" stroke="#F3D79A" stroke-width="1.4" fill="none"/></symbol>
+    <symbol id="ic-honey" viewBox="0 0 48 48"><rect x="13" y="7" width="22" height="7" rx="2" fill="#214E3B"/><path d="M11 16h26v20a6 6 0 0 1-6 6H17a6 6 0 0 1-6-6z" fill="#D9A441"/><path d="M11 22h26" stroke="#B57F22" stroke-width="2"/><rect x="16" y="25" width="16" height="11" rx="1.5" fill="#F8F3E9"/><path d="M24 27.5l3.5 2v4l-3.5 2-3.5-2v-4z" fill="none" stroke="#A66B3D" stroke-width="1.4"/></symbol>
+    <symbol id="ic-syrup" viewBox="0 0 48 48"><rect x="20" y="4" width="8" height="5" rx="1.2" fill="#C5A059"/><path d="M20 9h8v6c5 2 7 5 7 10v15a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V25c0-5 2-8 7-10z" fill="#4E2A12"/><rect x="16" y="26" width="16" height="11" rx="1.5" fill="#F8F3E9"/><ellipse cx="24" cy="31.5" rx="3" ry="4" fill="#A66B3D"/><path d="M18 18c1-1 2-1.6 3-2" stroke="#8A5A33" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="ic-craft" viewBox="0 0 48 48"><rect x="7" y="9" width="34" height="30" rx="2" fill="#8E2F25"/><path d="M7 17h34M7 31h34" stroke="#F8F3E9" stroke-width="2"/><path d="M7 24l5-5 5 5 5-5 5 5 5-5 5 5 5-5" stroke="#F8F3E9" stroke-width="2" fill="none"/><path d="M7 24l5 5 5-5 5 5 5-5 5 5 5-5 5 5" stroke="#C5A059" stroke-width="2" fill="none"/><path d="M7 13h34M7 35h34" stroke="#242D26" stroke-width="2.4"/><path d="M12 39v4M20 39v4M28 39v4M36 39v4" stroke="#C5A059" stroke-width="1.6"/></symbol>
+    <symbol id="ic-gift" viewBox="0 0 48 48"><rect x="8" y="18" width="32" height="22" rx="2" fill="#C89B63"/><rect x="6" y="13" width="36" height="7" rx="1.5" fill="#A9773F"/><path d="M24 13v27" stroke="#214E3B" stroke-width="4"/><path d="M24 13c-4-6-10-6-10-2s6 2 10 2c4 0 10 2 10-2s-6-4-10 2" fill="none" stroke="#214E3B" stroke-width="2"/></symbol>
+    <symbol id="i-discover" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z" fill="currentColor"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 17c5-1 2-7 7-8s3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.4 2.2" stroke-linecap="round"/><path d="M18 2.5a3.5 3.5 0 0 1 3.5 3.5c0 2.6-3.5 6-3.5 6s-3.5-3.4-3.5-6A3.5 3.5 0 0 1 18 2.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-palm" viewBox="0 0 24 24"><path d="M12 22c.4-4 .6-8 0-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 10C9 6 5 6 3 8c3-.4 6 .5 9 2zm0 0c3-4 7-4 9-2-3-.4-6 .5-9 2zm0 0c-1-4-4-6-7-6 2 1.5 4 3.5 7 6zm0 0c1-4 4-6 7-6-2 1.5-4 3.5-7 6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 9h17v11a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9l2.5-5h12l2.5 5M12 4v5M9.5 13h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="star8" viewBox="-10 -10 20 20"><path d="M0-9l2.6 2.7H6.4v3.8L9 0 6.4 2.6v3.8H2.6L0 9l-2.6-2.6h-3.8V2.6L-9 0l2.6-2.5v-3.8h3.8z" fill="none" stroke="currentColor" stroke-width="1.1"/></symbol>
+  </svg>`;
+  const icon = (name, cls) => `<svg class="ic ${cls || ''}" aria-hidden="true" focusable="false"><use href="#${name}"/></svg>`;
+  const productArt = kind => `<svg class="pa pa-${kind}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#ic-${kind}"/></svg>`;
+
+  /* ---------- Build Your Liwa Box ---------- */
+  /** summary = LJ.boxSummary(...); prevItems = item count before this change (new items drop in). */
+  function box(summary, prevItems) {
+    const tokens = [];
+    summary.lines.forEach(l => { for (let i = 0; i < l.qty; i++) tokens.push(l.kind); });
+    const cols = 6, cw = 37;
+    let items = '';
+    // Draw the top row first so lower rows sit in front of it.
+    const placed = tokens.map((k, i) => ({ k, i, row: Math.floor(i / cols), col: i % cols }));
+    placed.sort((a, b) => b.row - a.row);
+    for (const p of placed) {
+      const jit = ((p.i * 37) % 7) - 3, rot = ((p.i * 53) % 13) - 6;
+      const x = 44 + p.col * cw + (p.row % 2 ? 14 : 0) + jit, y = 104 - p.row * 15 + ((p.i * 11) % 5);
+      items += `<g class="tok${p.i >= prevItems ? ' new' : ''}" style="--d:${Math.max(0, p.i - prevItems) * 60}ms"><use href="#ic-${p.k}" x="${x}" y="${y}" width="44" height="44" transform="rotate(${rot} ${x + 22} ${y + 22})"/></g>`;
+    }
+    const n = summary.items;
+    return `<svg class="liwabox" viewBox="0 0 320 230" role="img" aria-label="${esc(n ? `Your Liwa Box: ${n} item${n === 1 ? '' : 's'} from ${summary.producers} producer${summary.producers === 1 ? '' : 's'}` : 'Your Liwa Box is empty')}">
+      <ellipse cx="160" cy="214" rx="132" ry="9" fill="${C.olive}" opacity=".12"/>
+      <path d="M30,78 L60,40 H260 L290,78 Z" fill="${C.kraftDk}"/>
+      <path d="M30,78 H290 V150 H30 Z" fill="#5B3418"/>
+      <path d="M60,40 L30,78 H44 L70,46 Z M260,40 L290,78 H276 L250,46 Z" fill="#8B5E30" opacity=".6"/>
+      ${items}
+      <path d="M22,146 H298 L290,206 a6,6 0 0 1 -6,5 H36 a6,6 0 0 1 -6,-5 Z" fill="${C.kraft}"/>
+      <path d="M22,146 H298 v6 H22 Z" fill="${C.kraftDk}"/>
+      ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${40 + i * 44},160 q8,3 16,0" stroke="${C.kraftDk}" stroke-width=".8" fill="none" opacity=".5"/>`).join('')}
+      <rect x="150" y="146" width="20" height="65" fill="${C.palm}"/>
+      <g transform="translate(160,182)"><circle r="22" fill="${C.ivory}" stroke="${C.palm}" stroke-width="2"/><use href="#star8" x="-17" y="-17" width="34" height="34" color="${C.gold}"/>
+        <text y="-2" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-size="11" font-weight="600" fill="${C.palm}">Liwa</text><text y="10" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-size="8" font-weight="800" fill="${C.date}" letter-spacing="1">BOX</text></g>
+      ${n ? '' : `<text x="160" y="118" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-size="12" fill="#E9D7B8">Add products below</text>`}
+    </svg>`;
+  }
+
+  /* ---------- From Palm to Home: the palm through the year ---------- */
+  function seasonPalm(idx) {
+    const sunY = [70, 52, 40, 32, 34][idx] || 60, sky = ['#EEF0EA', '#F4F1E4', '#F8EED8', '#FAE8C8', '#F9E4C2'][idx];
+    const fr = [null, 'flower', 'green', 'khalal', 'rutab'][idx];
+    return `<svg class="seasonpalm" viewBox="0 0 220 240" role="img" aria-label="Illustration of a date palm in the ${esc(LJstage(idx))} stage">
+      <rect width="220" height="240" fill="${sky}" rx="0"/>
+      <circle cx="166" cy="${sunY}" r="20" fill="${C.gold}" opacity=".85"/><circle cx="166" cy="${sunY}" r="30" fill="${C.gold}" opacity=".15"/>
+      <path d="M0,200 C60,180 130,196 220,184 V240 H0Z" fill="${C.dune2}"/><path d="M0,214 C70,204 150,222 220,206 V240 H0Z" fill="${C.dune3}" opacity=".8"/>
+      ${palm(96, 212, 150, { lean: 6, fruit: fr })}
+      ${idx === 4 ? `<g transform="translate(176,206)">${van(null)}</g><rect x="20" y="194" width="24" height="16" fill="${C.kraft}" stroke="${C.kraftDk}"/><rect x="26" y="182" width="20" height="13" fill="${C.kraft}" stroke="${C.kraftDk}"/>` : ''}
+      ${idx === 0 ? `<path d="M30,60 a12,12 0 1 0 14,-14 a9,9 0 1 1 -14,14z" fill="#D9D5C5"/>` : ''}
+    </svg>`;
+  }
+  const LJstage = i => (root.LJ && root.LJ.HARVEST_STAGES[i] ? root.LJ.HARVEST_STAGES[i].name : 'seasonal').toLowerCase();
+
+  /* ---------- hero ---------- */
+  function hero() {
+    return `<svg class="hero-art" viewBox="0 0 400 250" role="img" aria-label="Illustration: palms of a Liwa oasis, dunes and a road leading to a distant city">
+      <rect width="400" height="250" fill="${C.ivory}"/>
+      <circle cx="300" cy="78" r="38" fill="${C.gold}" opacity=".9"/><circle cx="300" cy="78" r="56" fill="${C.gold}" opacity=".12"/><circle cx="300" cy="78" r="76" fill="${C.gold}" opacity=".06"/>
+      <g transform="translate(360,146) scale(.62)" opacity=".55">${city('Abu Dhabi', false)}</g>
+      <path d="M-10,170 C70,128 150,150 220,140 S330,120 410,140 V260 H-10Z" fill="${C.dune1}"/>
+      <path d="M-10,196 C90,164 190,190 280,172 S370,170 410,176 V260 H-10Z" fill="${C.dune2}"/>
+      ${[0, 1, 2, 3].map(i => `<path d="M${-10 + i * 6},${206 + i * 9} C110,${186 + i * 9} 220,${212 + i * 7} 410,${190 + i * 9}" stroke="${C.date}" stroke-width=".8" fill="none" opacity=".22"/>`).join('')}
+      <path d="M120,214 C200,200 260,186 300,168 S352,150 366,150" stroke="${C.road}" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M120,214 C200,200 260,186 300,168 S352,150 366,150" stroke="${C.ivory}" stroke-width="1.2" stroke-dasharray="5 6" fill="none"/>
+      <g transform="translate(236,190) rotate(-14) scale(.95)">${van(null)}</g>
+      <ellipse cx="70" cy="222" rx="70" ry="10" fill="#BFD3C3" opacity=".8"/>
+      ${palm(46, 224, 118, { lean: -12, fruit: 'rutab' })}${palm(92, 226, 96, { lean: 14, fruit: 'khalal', angles: [-162, -130, -98, -62, -30, 2, 20] })}${palm(14, 230, 70, { lean: 6, angles: [-150, -110, -64, -24, 8] })}${palm(128, 228, 54, { lean: -4, angles: [-150, -105, -60, -18, 12] })}
+    </svg>`;
+  }
+  const logo = () => `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" fill="${C.palm}"/><path d="M8 29 C15 25 25 25 32 29" stroke="${C.gold}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M20 27 C20.4 22 20.6 18 20 14" stroke="${C.ivory}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M20 14 C16 10 11 10.5 9 13 C13 12.4 16.5 12.8 20 14Z M20 14 C24 10 29 10.5 31 13 C27 12.4 23.5 12.8 20 14Z M20 14 C18 10 15 8 11.5 8 C14.5 9.4 17 11.4 20 14Z M20 14 C22 10 25 8 28.5 8 C25.5 9.4 23 11.4 20 14Z" fill="${C.ivory}"/></svg>`;
+  /** Initials tile for a producer. An illustration, not a photo. */
+  function monogram(name) {
+    const w = String(name || '?').replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
+    const ini = ((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase();
+    return `<svg class="mono" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><rect width="56" height="56" rx="6" fill="${C.palm}"/><use href="#star8" x="4" y="4" width="48" height="48" color="${C.gold}" opacity=".55"/><text x="28" y="34" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-size="18" font-weight="600" fill="${C.ivory}">${esc(ini)}</text></svg>`;
+  }
+
+  root.LiwaArt = { C, SYMBOLS, icon, productArt, route, placeRoute, box, seasonPalm, hero, logo, monogram, palm, van, city };
+})(window);

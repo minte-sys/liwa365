@@ -60,7 +60,7 @@ export function reporter(name) {
   const results = [];
   return {
     async t(title, fn) {
-      try { const note = await fn(); results.push({ title, status: 'PASS', note: note || '' }); }
+      if (process.env.VERBOSE) console.error('… ' + title); try { const note = await fn(); results.push({ title, status: 'PASS', note: note || '' }); }
       catch (e) { results.push({ title, status: 'FAIL', note: e.message }); }
     },
     skip(title, why) { results.push({ title, status: 'NOT RUN', note: why }); },

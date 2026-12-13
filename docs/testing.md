@@ -1,6 +1,6 @@
 # Testing and evaluation
 
-Every result below was produced by actually running the command on 10 Dec 2026. Raw output is reproducible with the commands shown. Nothing here was tested with real producers, real visitors, real phones or a real Supabase project.
+Every result below was produced by actually running the command (sections 1–3 on 10 Dec 2026, re-run on 13 Dec 2026 after the redesign with identical results; section 3b added 13 Dec). Raw output is reproducible with the commands shown. Nothing here was tested with real producers, real visitors, real phones or a real Supabase project.
 
 **Environment:** Linux container · Node.js v22.23.5 · Google Chrome for Testing 158.0.8127.88 (headless, desktop viewport) · PostgreSQL 16.15.
 
@@ -8,6 +8,8 @@ Every result below was produced by actually running the command on 10 Dec 2026. 
 |---|---|---|---|---|
 | Finance and lifecycle unit tests | `node --test tests/finance.test.js` | 23 | 0 | 0 |
 | Browser acceptance tests | `python3 -m http.server 8766` then `node tests/browser-acceptance.mjs` | 29 | 0 | 1 not run |
+| Visitor journey, box and harvest rules (13 Dec) | `node --test tests/journey.test.js` | 14 | 0 | 0 |
+| Redesign browser tests (13 Dec) | `node tests/redesign-acceptance.mjs` (starts its own server on port 8767) | 27 | 0 | 0 |
 | Database security and money rules | `psql -d <test db> -f supabase/schema.sql -f supabase/test-schema.sql` (local PostgreSQL with hand-made `anon` and `authenticated` roles) | 50 | 0 | 0 |
 
 **Blockers:** the two-browser shared-database test needs a Supabase project that only the owner can create, so it was not run. The browser tests also include one test against a **mocked** Supabase API (network faked inside the browser); that proves the adapter logic, not a live service.
@@ -124,6 +126,20 @@ These run the real `supabase/schema.sql` on local PostgreSQL 16, acting as the `
 - PASS: pledge withdrawn only with own token
 - PASS: after 5 wrong PINs even the right PIN is locked out
 - PASS: weak PIN rejected by set_organiser_pin
+
+
+## 3b. Redesign tests (13 Dec 2026)
+Run on 13 Dec 2026: Node 22.23.5, Chrome for Testing 158 headless, PostgreSQL 16 (SQL suite re-run: 50 passed). The 23 finance tests and the 29 original browser tests were re-run **unchanged** against the redesigned interface and all passed, so the redesign kept every original behaviour they cover.
+
+**Unit (tests/journey.test.js, 14 passed):** journey % equals `LF.analyseRun` progress (rounded down); 6 orders = 95 % is "approaching"; 100 % stops the van at the gate, city unlit, no confirmed delivery; only lifecycle stages move past the gate and only scheduling lights the city; a late-stage run that is no longer viable is drawn before the gate; cancelled and completed states; shared-database public progress is enough to draw the journey; distinct producers by producer ID; box total equals `LF.orderFigures` sales; 30-item cap shared with validation; product illustration choice; harvest calendar by month; reference lookup; share text has progress and status but no costs.
+
+**Browser (tests/redesign-acceptance.mjs, 27 passed):** Discover headline and tagline, no console errors; nav is Discover · Runs · Harvest · My Box with producer access in the header; every card's % equals the finance engine; the van is drawn exactly on the measured road; visitor screens contain no costs, margins or targets; box quantities, total and distinct-producer count, including removal; box total = engine; 31 items refused; receipt contents and the journey advancing after a reservation; 100 % shows "awaiting producer review" and "Not a confirmed delivery"; producer panel % = visitor %; closed runs disable adding; My Box asks for reconfirmation only in that stage; reference lookup; WhatsApp invite text and the `#run=` deep link; harvest stage for December and July, preview; pledge non-binding, listed with reference, withdrawable; pilot mode shows empty states and no demo data; reduced motion places the van at once; fonts self-hosted and no request leaves the site; every visitor button has an accessible name and is at least 40 px; no horizontal overflow at 320, 375, 390, 768 and 1280 px on Discover, run detail, Harvest, My Box and Producer; no uncaught errors.
+
+**Contrast (computed with the WCAG formula, 13 Dec):** body text 12.84:1, secondary 6.18:1, kicker 5.67:1, white on palm 9.47:1, status pills 5.9–8.9:1. Date brown #A66B3D (3.96:1) and gold are used only for decoration.
+
+**Accessibility, honestly scoped:** checked automatically as above, plus keyboard focus outlines on every control and `aria-label` on the routes, box and icon-only buttons. Not checked: a real screen reader (VoiceOver/TalkBack), real phones in sunlight, Arabic text, 200 % zoom. It is not claimed to be WCAG 2.2 AA compliant.
+
+Screenshots of the tested screens: `docs/screenshots/` (390 px phone, 320 px, 768 px, 1280 px).
 
 ## 4. Not tested yet
 - A live Supabase project with two real phones (shared demand, refresh between devices).

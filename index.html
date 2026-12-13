@@ -3,20 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liwa365 · Liwa Runs</title>
-<meta name="description" content="Liwa365 turns Liwa festival visitors into year-round customers: winter interest becomes summer-harvest demand, and orders are pooled into city runs only when the numbers work.">
-<meta name="theme-color" content="#1f5c4a">
+<title>Liwa365 · One visit. A lasting connection.</title>
+<meta name="description" content="Reserve dates, honey and crafts from several Liwa producers for a shared run to your city. The run only goes ahead when enough people join, the producer approves and everyone reconfirms.">
+<meta name="theme-color" content="#214E3B">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <div><h1>Liwa365</h1><p>Seasonal demand and pooled delivery planning for Liwa producers</p></div>
-    <div class="modes" role="group" aria-label="Data mode">
-      <button type="button" data-mode="demo" id="m-demo">Demo</button>
-      <button type="button" data-mode="pilot" id="m-pilot">Pilot</button>
+    <button type="button" class="brand" data-sub="discover" aria-label="Liwa365 home">
+      <span id="logoSlot"></span><span class="wm">Liwa<span>365</span></span>
+    </button>
+    <div class="top-r">
+      <div class="modes" role="group" aria-label="Data mode">
+        <button type="button" data-mode="demo" id="m-demo">Demo</button>
+        <button type="button" data-mode="pilot" id="m-pilot">Pilot</button>
+      </div>
+      <button type="button" class="to-prod" data-go="producer" id="n-producer" aria-label="For producers"><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><span>Producers</span></button>
+      <button type="button" class="to-prod back" data-go="visitor" id="n-visitor" aria-label="Back to the visitor app"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>Visitor app</span></button>
     </div>
   </div>
 </header>
@@ -25,67 +33,150 @@
 <main id="main">
   <div class="banner" id="errBanner" role="alert" hidden></div>
 
-  <!-- VISITOR -->
-  <section id="v-visitor" aria-labelledby="h-vis">
-    <h2 id="h-vis" class="vh">Visitor</h2>
-    <div class="card intro">
-      <p><b>Met a Liwa farm or family business at the festival?</b> Add your interest to a <b>Liwa Run</b> to your city. A run only goes ahead if the producer approves it once enough orders cover the trip, and you reconfirm. You pay on pickup. Fresh rutab ripens in summer, so you can also register interest in the <b>July harvest</b> now.</p>
-      <p class="fine">No name or phone number is collected. Your reservations are remembered on this device only.</p>
-    </div>
-    <div class="subtabs" role="tablist">
-      <button type="button" role="tab" id="t-runs" aria-selected="true">City runs</button>
-      <button type="button" role="tab" id="t-pledge" aria-selected="false">Summer harvest</button>
-      <button type="button" role="tab" id="t-mine" aria-selected="false">My reservations</button>
+  <!-- ===================== VISITOR ===================== -->
+  <section id="v-visitor" aria-label="Visitor">
+
+    <!-- Discover -->
+    <div id="p-discover" class="panel">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker">From the oases of Liwa · Al Dhafra</p>
+          <h1>A little piece of Liwa, wherever you are.</h1>
+          <p class="tagline">One visit. A lasting connection.</p>
+          <p class="lede">Reserve dates, honey and crafts from <b>several Liwa family producers in one box</b>. Instead of one costly delivery per order, neighbours in your city <b>unlock one shared trip together</b>, and it only goes ahead when the numbers work for the producer.</p>
+          <div class="cta-row">
+            <button type="button" class="btn primary" data-sub="runs">Find the run to your city</button>
+            <button type="button" class="btn ghost" data-sub="pledge">Reserve next summer's rutab</button>
+          </div>
+        </div>
+        <div class="hero-art-wrap" id="heroArt"></div>
+      </div>
+
+      <div class="ornament" aria-hidden="true"></div>
+
+      <section class="how" aria-labelledby="h-how">
+        <h2 id="h-how" class="sect">Not a shop. A shared journey.</h2>
+        <ol class="steps">
+          <li><span class="n">1</span><div><b>Fill a Liwa Box</b><p>Mix products from different producers in one reservation. Nothing to pay now.</p></div></li>
+          <li><span class="n">2</span><div><b>Unlock your city's run</b><p>Each reservation moves the run closer to covering the real cost of the trip from Liwa.</p></div></li>
+          <li><span class="n">3</span><div><b>Producer decides, you reconfirm</b><p>Reaching the target is not a promise. The producer checks stock, then everyone reconfirms.</p></div></li>
+          <li><span class="n">4</span><div><b>One trip, one pickup</b><p>One shared run, one pickup point in your city, pay the producer on pickup.</p></div></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="h-up">
+        <div class="sect-row"><h2 id="h-up" class="sect">Upcoming city runs</h2><button type="button" class="linkbtn" data-sub="runs">All runs</button></div>
+        <div id="discRuns" class="disc-runs"></div>
+      </section>
+
+      <section class="harvest-teaser" aria-labelledby="h-ht">
+        <div id="teaserArt"></div>
+        <div>
+          <p class="kicker" id="teaserKicker"></p>
+          <h2 id="h-ht" class="sect">From palm to home</h2>
+          <p>Fresh rutab ripens in summer, six months after the festival. Tell producers now what you would like, and follow the palm through the year.</p>
+          <button type="button" class="btn date" data-sub="pledge">Follow the harvest</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-prod2">
+        <h2 id="h-prod2" class="sect">The producers</h2>
+        <p class="muted" id="prodNote"></p>
+        <div id="discProducers" class="producers"></div>
+      </section>
+
+      <p class="center"><button type="button" class="linkbtn" data-go="about" id="n-about">How Liwa365 works, and what it does not do</button></p>
     </div>
 
-    <div id="p-runs" role="tabpanel">
+    <!-- Runs -->
+    <div id="p-runs" class="panel" hidden>
+      <div id="runsIntro" class="sect-head">
+        <p class="kicker">Liwa Runs</p>
+        <h2 class="sect">Unlock the journey to your city</h2>
+        <p class="muted">The van moves as reservations cover the estimated cost of the trip. Reaching the gate is not a delivery promise: the producer reviews, then everyone reconfirms.</p>
+      </div>
       <div id="runList"></div>
       <div id="runDetail" hidden>
-        <button type="button" class="back" id="runBack">← All runs</button>
-        <div class="card" id="runHead"></div>
-        <div class="card">
-          <h3>Choose products</h3>
-          <p class="muted">One reservation can mix products from several producers on the same run.</p>
+        <button type="button" class="back" id="runBack"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> All runs</button>
+        <div class="card journey" id="runHead"></div>
+        <div class="card boxb">
+          <div class="boxb-head">
+            <div><p class="kicker">Build your</p><h3 class="display">Liwa Box</h3></div>
+            <div class="boxstats" id="boxStats" aria-live="polite"></div>
+          </div>
+          <div id="boxArt" class="boxart"></div>
+          <p class="fine center">Illustration. Product drawings are not photos of the real products.</p>
           <div id="prodList"></div>
-          <div class="sum"><span>Total to pay on pickup</span><span id="total">AED 0</span></div>
+          <div class="sum"><span>Total to pay on pickup <small>only if the run goes ahead</small></span><span id="total">AED 0</span></div>
         </div>
         <div class="block" id="resBlock" role="alert"></div>
-        <button type="button" class="btn primary" id="btnReserve">Submit reservation</button>
-        <div class="card ok" id="resDone" hidden></div>
+        <button type="button" class="btn primary big" id="btnReserve">Submit reservation</button>
+        <p class="fine center" id="reserveNote">A reservation is a request, not a confirmed order. No name, phone number or payment is collected.</p>
+        <div class="card receipt" id="resDone" hidden></div>
       </div>
     </div>
 
-    <div id="p-pledge" role="tabpanel" hidden>
+    <!-- Harvest -->
+    <div id="p-pledge" class="panel" hidden>
+      <div class="sect-head">
+        <p class="kicker">From palm to home</p>
+        <h2 class="sect">Follow next summer's harvest</h2>
+      </div>
+      <div class="card season">
+        <div id="seasonArt" class="season-art"></div>
+        <div>
+          <p class="fine" id="seasonNow"></p>
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+      </div>
+      <p class="fine note">The timeline follows the typical UAE date-palm calendar. It is general information, <b>not a report from a specific farm</b>. Farm-specific updates are not available in this version.</p>
+
       <div class="card">
-        <h3>Register interest in the July harvest</h3>
-        <p class="muted">Non-binding and anonymous. It helps producers see demand by city before the harvest. It is <b>not</b> an order; prices and availability can change, and you will be asked to confirm later. No reminders are sent: save this page to come back.</p>
+        <h3>Register interest in the summer harvest</h3>
+        <p class="muted">Non-binding and anonymous. It helps producers see demand by city before the harvest. It is <b>not</b> an order; prices and availability can change, and you will be asked to confirm later. No reminders are sent: save your reference to come back.</p>
         <label class="lbl" for="plProduct">Product</label><select id="plProduct"></select>
-        <label class="lbl" for="plQty">Boxes</label>
-        <select id="plQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
-        <label class="lbl" for="plCity">Your city</label>
-        <select id="plCity"><option>Abu Dhabi</option><option>Al Ain</option><option>Dubai</option><option>Sharjah / Northern Emirates</option><option>Ruwais / Madinat Zayed</option></select>
+        <div class="grid2">
+          <div><label class="lbl" for="plQty">Boxes</label>
+          <select id="plQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+          <div><label class="lbl" for="plCity">Your city</label>
+          <select id="plCity"><option>Abu Dhabi</option><option>Al Ain</option><option>Dubai</option><option>Sharjah / Northern Emirates</option><option>Ruwais / Madinat Zayed</option></select></div>
+        </div>
         <div class="block" id="plBlock" role="alert"></div>
         <button type="button" class="btn date" id="btnPledge">Register interest</button>
         <p class="muted" id="plDone" role="status"></p>
       </div>
+      <div class="card"><h3>Your harvest journeys</h3><div id="myHarvest"></div></div>
       <div class="card"><h3>Interest so far</h3><div id="plStats"></div></div>
     </div>
 
-    <div id="p-mine" role="tabpanel" hidden>
+    <!-- My Box -->
+    <div id="p-mine" class="panel" hidden>
+      <div class="sect-head"><p class="kicker">My Box</p><h2 class="sect">Your reservations and harvest interest</h2></div>
       <div class="card"><h3>On this device</h3><ul class="list" id="mineList"></ul>
         <p class="fine">If you clear your browser data you can no longer cancel from this device.</p></div>
+      <div class="card">
+        <h3>Look up a reference</h3>
+        <p class="muted">Check the current status of any reservation or harvest interest by its 8-character reference. Looking up does not let you change it; only the phone that made it can.</p>
+        <div class="lookup"><label class="vh" for="refInput">Reference</label><input id="refInput" maxlength="12" autocomplete="off" placeholder="e.g. 3F9A1C2B" spellcheck="false"><button type="button" class="btn ghost small" id="btnLookup">Look up</button></div>
+        <div id="lookupOut" role="status"></div>
+      </div>
     </div>
   </section>
 
-  <!-- PRODUCER -->
+  <!-- ===================== PRODUCER ===================== -->
   <section id="v-producer" hidden aria-labelledby="h-prod">
-    <h2 id="h-prod" class="vh">Producer and organiser</h2>
-    <div class="card">
+    <div class="console-head">
+      <p class="kicker">Producer and organiser console</p>
+      <h2 id="h-prod" class="sect">Run decisions</h2>
       <label class="lbl" for="pRun">Run</label><select id="pRun"></select>
+    </div>
+    <div class="card decision" id="decision"></div>
+    <div class="card">
+      <h3>Lifecycle</h3>
       <div id="stage"></div>
     </div>
     <div class="card">
-      <h3>Is this run viable?</h3>
+      <h3>Is this run viable? Full breakdown</h3>
       <p class="muted">Contribution = price − production cost − packaging − handling, after expected no-shows. Revenue is not profit.</p>
       <div id="viability"></div>
       <details class="edit"><summary>Edit trip costs</summary>
@@ -124,37 +215,44 @@
     </div>
   </section>
 
-  <!-- ABOUT -->
+  <!-- ===================== ABOUT ===================== -->
   <section id="v-about" hidden aria-labelledby="h-about">
+    <button type="button" class="back" data-go="visitor"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
     <div class="card">
-      <h2 id="h-about">How Liwa365 works</h2>
+      <h2 id="h-about" class="sect">How Liwa365 works</h2>
       <ol>
         <li><b>Winter:</b> festival visitors reserve products for a city run, or register interest in the summer harvest.</li>
         <li><b>Planning:</b> the producer sees, per city, whether the orders cover the real cost of the trip (fuel, time, packaging, no-shows).</li>
         <li><b>Approval:</b> only when the numbers work and the producer confirms stock, customers are asked to reconfirm. The organiser approves only if the reconfirmed orders still cover the trip, even if some people do not turn up, and the app checks this again before scheduling. If people cancel later, the run goes back to review.</li>
         <li><b>Delivery:</b> one trip, one pickup point, pay on pickup.</li>
       </ol>
+      <h3>What the journey shows</h3>
+      <p>The van's position is the run's expected contribution divided by its break-even target, from the same calculation the producer sees. Visitors see the percentage and the number of reservations, never costs or margins. At 100 % the van stops at the gate: only producer review, customer reconfirmation and scheduling move it on to the city.</p>
       <h3>What this prototype does not do</h3>
       <ul>
         <li>No payments, no delivery fleet, no warehouse.</li>
-        <li>No automatic WhatsApp or SMS messages. “Share via WhatsApp” only opens WhatsApp with a message you can send yourself.</li>
+        <li>No automatic WhatsApp, SMS or push messages. “Share” only opens a message you send yourself.</li>
+        <li>No farm-specific harvest updates; the harvest timeline is a general calendar.</li>
         <li>Pilot mode shares data across phones only after the Supabase setup in <code>docs/supabase-setup.md</code>.</li>
       </ul>
-      <p class="fine">Open source, MIT licence. <a href="https://github.com/minte-sys/liwa365/blob/main/docs/PLAN.md">Plan</a> · <a href="https://github.com/minte-sys/liwa365">Source</a></p>
+      <p class="fine">Illustrations are original artwork, not photos of real producers or products. Open source, MIT licence. <a href="https://github.com/minte-sys/liwa365/blob/main/docs/PLAN.md">Plan</a> · <a href="https://github.com/minte-sys/liwa365">Source</a></p>
     </div>
   </section>
 </main>
 
-<nav class="tabs" aria-label="Main">
-  <button type="button" data-go="visitor" id="n-visitor">Visitor</button>
-  <button type="button" data-go="producer" id="n-producer">Producer</button>
-  <button type="button" data-go="about" id="n-about">About</button>
+<nav class="tabs" id="visNav" aria-label="Main">
+  <button type="button" id="t-discover" data-sub="discover"><svg class="ic" aria-hidden="true"><use href="#i-discover"/></svg><span>Discover</span></button>
+  <button type="button" id="t-runs" data-sub="runs"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg><span>Runs</span></button>
+  <button type="button" id="t-pledge" data-sub="pledge"><svg class="ic" aria-hidden="true"><use href="#i-palm"/></svg><span>Harvest</span></button>
+  <button type="button" id="t-mine" data-sub="mine"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>My Box</span></button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
 <script src="data/demo.js"></script>
 <script src="js/finance.js"></script>
+<script src="js/journey.js"></script>
+<script src="js/art.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>
