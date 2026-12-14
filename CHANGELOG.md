@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.4 (15 Dec 2026) · iPhone voices no longer robotic by choice
+- Cause: iPhones list Apple's joke voices (Albert, Bubbles, Zarvox…) and old "Eloquence" voices (Eddy, Flo, Rocko, Grandpa…). In v0.7.3 the UK-English region bonus could rank an Eloquence voice such as Rocko (en-GB) above Samantha.
+- These voices are now never chosen and never offered in the list. Ranking: Premium, then Enhanced, then natural/online/Google, then the standard voice for the language (Samantha, Daniel, Majed, Lekha…), then the rest.
+- The "Reading voice" note explains how to download an Enhanced or Premium voice on iPhone. Some iOS versions (reported for iOS 18) do not give downloaded voices to websites; then the standard voice is used.
+- Tests: one new language test (19 in `tests/lang-acceptance.mjs`).
+
 ## 0.7.3 (15 Dec 2026) · More native-sounding Arabic and Hindi read-aloud
 - Read-aloud still uses only the device's built-in voices (free, no API key, nothing sent by Liwa365). Voices are now ranked: natural / neural / online voices first (Microsoft "Online (Natural)" in Edge, Google voices in Chrome, Apple premium/enhanced/Siri), then the region (Arabic: UAE, then Saudi and other Gulf, then others; Hindi: India). Robotic engines (eSpeak, compact) go last.
 - Arabic reads slightly slower (rate 0.92) and Hindi 0.95, which sounds more natural.

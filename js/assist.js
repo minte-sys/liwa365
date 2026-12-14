@@ -50,18 +50,27 @@
   const REGION = { ar: { 'ar-ae': 30, 'ar-sa': 26, 'ar-kw': 22, 'ar-qa': 22, 'ar-bh': 22, 'ar-om': 22, 'ar-jo': 10, 'ar-eg': 8 }, hi: { 'hi-in': 20 }, en: { 'en-gb': 10, 'en-ae': 12, 'en-in': 6 } };
   const SPEECH = { ar: { rate: 0.92, pitch: 1 }, hi: { rate: 0.95, pitch: 1 }, en: { rate: 1, pitch: 1 } }; // a little slower reads more naturally in Arabic and Hindi
   const normLang = v => String(v.lang || '').toLowerCase().replace('_', '-');
+  /* Apple ships joke voices (Albert, Bubbles, Zarvox…) and old Eloquence voices (Eddy, Flo, Rocko…) that sound robotic.
+   * They are never chosen and never offered. */
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|rocko|shelley|grandma|grandpa|eddy|flo|reed|sandy|deranged|hysterical|pipe organ)\b/i;
+  const isNovelty = v => NOVELTY.test(String(v.name || '').trim()) || /eloquence/i.test(String(v.voiceURI || ''));
+  const PLATFORM_DEFAULT = /^(samantha|daniel|karen|moira|tessa|rishi|majed|maged|tarik|laila|lekha|hamed|zariyah)\b/i; // standard iOS/macOS voices: fine, if nothing better
   function voiceScore(v, lang) {
-    const n = String(v.name || ''), tag = normLang(v);
+    const n = String(v.name || ''), uri = String(v.voiceURI || ''), tag = normLang(v), both = n + ' ' + uri;
     let sc = (REGION[lang] || {})[tag] || 0;
-    if (/natural|neural|premium|enhanced|siri|wavenet|online/i.test(n)) sc += 60; // Edge "Online (Natural)", Apple premium/enhanced, Siri
-    if (/google/i.test(n)) sc += 40;                                              // Chrome's Google voices
-    if (/compact|espeak|e-speak/i.test(n)) sc -= 30;                               // robotic engines
+    if (/premium/i.test(both)) sc += 80;                                            // Apple Premium (downloaded)
+    else if (/enhanced/i.test(both)) sc += 70;                                      // Apple Enhanced (downloaded)
+    if (/natural|neural|siri|wavenet|online/i.test(n)) sc += 60;                    // Edge "Online (Natural)" etc.
+    if (/google/i.test(n)) sc += 40;                                                // Chrome's Google voices
+    if (PLATFORM_DEFAULT.test(n)) sc += 15;
+    if (v.default) sc += 5;
+    if (/espeak|e-speak/i.test(n)) sc -= 40;                                        // robotic engines
     if (v.localService === false) sc += 5;
     return sc;
   }
   function voicesFor(lang) {
     let vs = []; try { vs = root.speechSynthesis.getVoices() || []; } catch (e) {}
-    return vs.filter(v => normLang(v).startsWith(VOICE_PREFIX[lang])).sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang));
+    return vs.filter(v => normLang(v).startsWith(VOICE_PREFIX[lang]) && !isNovelty(v)).sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang));
   }
   function pickVoice(lang) {
     const list = voicesFor(lang); if (!list.length) return null;

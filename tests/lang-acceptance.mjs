@@ -157,6 +157,21 @@ try {
     await click('#askClose');
     await ev(`window.LiwaLang.set('ar')`); await b.sleep(150);
   });
+  await R.t('v0.7.4 iPhone voices: Apple joke and Eloquence voices are never chosen or offered; Premium/Enhanced first, then the standard voice (Samantha, Majed, Lekha)', async () => {
+    await fresh();
+    const V = `[{lang:'en-GB',name:'Rocko (English (UK))',voiceURI:'com.apple.eloquence.en-GB.Rocko'},{lang:'en-GB',name:'Eddy (English (UK))',voiceURI:'com.apple.eloquence.en-GB.Eddy'},{lang:'en-US',name:'Albert',voiceURI:'com.apple.speech.synthesis.voice.Albert'},{lang:'en-US',name:'Zarvox',voiceURI:'com.apple.speech.synthesis.voice.Zarvox'},{lang:'en-US',name:'Bubbles',voiceURI:'com.apple.speech.synthesis.voice.Bubbles'},{lang:'en-US',name:'Samantha',voiceURI:'com.apple.voice.compact.en-US.Samantha',default:true},
+      {lang:'ar-001',name:'Majed',voiceURI:'com.apple.voice.compact.ar-001.Maged'},{lang:'hi-IN',name:'Lekha',voiceURI:'com.apple.voice.compact.hi-IN.Lekha'},{lang:'hi-IN',name:'Grandpa (Hindi (India))',voiceURI:'com.apple.eloquence.hi-IN.Grandpa'}]`;
+    await ev(`speechSynthesis.getVoices=()=>${V};`);
+    let x = await ev(`return ['en','ar','hi'].map(l=>LiwaAssist.pickVoice(l)?.name)`);
+    assert(JSON.stringify(x) === '["Samantha","Majed","Lekha"]', JSON.stringify(x));
+    await ev(`const v=speechSynthesis.getVoices(); speechSynthesis.getVoices=()=>v.concat([{lang:'en-US',name:'Samantha (Enhanced)',voiceURI:'com.apple.voice.enhanced.en-US.Samantha'},{lang:'ar-001',name:'Majed (Enhanced)',voiceURI:'com.apple.voice.enhanced.ar-001.Maged'},{lang:'en-GB',name:'Serena (Premium)',voiceURI:'com.apple.voice.premium.en-GB.Serena'}]);`);
+    x = await ev(`return ['en','ar','hi'].map(l=>LiwaAssist.pickVoice(l)?.name)`);
+    assert(JSON.stringify(x) === '["Serena (Premium)","Majed (Enhanced)","Lekha"]', JSON.stringify(x));
+    await ev(`window.LiwaLang.set('en')`); await click('#askFab'); await b.sleep(150);
+    const opts = await ev(`return [...document.querySelectorAll('#askVoiceSel option')].map(o=>o.value)`);
+    assert(opts[0] === 'Serena (Premium)' && !opts.some(o => /Rocko|Eddy|Albert|Zarvox|Bubbles|Grandpa/.test(o)), JSON.stringify(opts));
+    await click('#askClose'); await ev(`window.LiwaLang.set('ar')`); await b.sleep(150);
+  });
   await R.t('No Arabic or Hindi voice on the phone: nothing is spoken and the visitor is told so in their language', async () => {
     await ev(`window.__spoken=[]; speechSynthesis.getVoices=()=>[{lang:'en-US',name:'E'}];`);
     await ev(`window.__lw.openRun('demo-auh')`); await b.sleep(200);

@@ -38,3 +38,6 @@ Arabic and Hindi answers, the عربي / EN / हिंदी switch and per-lan
 ## Voices (v0.7.3)
 Read-aloud uses the browser's own speech voices only. `pickVoice(lang)` in `js/assist.js` ranks the device's voices for the language: names with Natural / Neural / Online / Premium / Enhanced / Siri / WaveNet +60, Google +40, region bonus (ar-AE 30, ar-SA 26, other Gulf 22, ar-JO 10, ar-EG 8; hi-IN 20), eSpeak/compact −30. A choice in Ask Liwa → "Reading voice" is saved as `liwa365_voice_<lang>`. Rates: Arabic 0.92, Hindi 0.95, English 1.
 How native it sounds depends on the phone: Android with Google's speech services and iPhones with an enhanced Arabic/Hindi voice installed sound best; Windows Edge offers Microsoft Natural voices online. Tested only with stand-in voice lists, not by ear.
+
+### iPhone (v0.7.4)
+Apple novelty voices and Eloquence voices (`voiceURI` contains `eloquence`) are excluded. Premium +80, Enhanced +70, standard platform voices +15. Better iPhone voices: Settings → Accessibility → Spoken Content → Voices → language → download Enhanced/Premium, then reopen the browser. Apple developer forums report that since iOS 18 some downloaded voices are not exposed to Safari's Web Speech API; in that case the standard voice is used.

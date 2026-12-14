@@ -9,7 +9,7 @@ Liwa Festival visitors meet dates, honey and craft producers once a year, then g
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
 - **Try it:** https://minte-sys.github.io/liwa365/?lang=en (English) or https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top). Both open in **Demo** mode with fictional producers.
-- **Status (15 Dec 2026, v0.7.3):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper; 52 unit tests, 156 browser tests and 85 database checks passed when run on 13–14 Dec; the automated cross-device test was not run. A Supabase pilot database is set up with clearly labelled TEST producers and a two-phone check passed on 13 Dec. **No real producer or visitor has used it yet.**
+- **Status (15 Dec 2026, v0.7.4):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper; 52 unit tests, 157 browser tests and 85 database checks passed when run on 13–14 Dec; the automated cross-device test was not run. A Supabase pilot database is set up with clearly labelled TEST producers and a two-phone check passed on 13 Dec. **No real producer or visitor has used it yet.**
 
 ---
 
