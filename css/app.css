@@ -395,3 +395,27 @@ body[data-view=producer] .ask-fab,body:has(#sealOv:not([hidden])) .ask-fab{displ
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 body[data-view=producer] .logo circle:first-child{fill:#2F6A50;stroke:#C5A059;stroke-width:1.5}
 .harvest-teaser .btn{width:auto;display:inline-block}
+
+/* ---------- v0.6 languages: switch button and right-to-left (Arabic) ---------- */
+.lang-btn{min-height:40px;min-width:44px;padding:0 10px;border:1.5px solid var(--line-2);border-radius:999px;background:var(--paper);font:inherit;font-size:14px;font-weight:700;color:var(--palm);cursor:pointer}
+.lang-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.lang-note{background:var(--gold-tint);padding:6px 10px;border-radius:var(--r-sm);margin:0 0 10px}
+.ask-lang{display:flex;gap:6px;margin:2px 0 6px}.ask-lang .chip{min-height:40px;padding:4px 14px}
+:lang(ar){--serif:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,serif;--sans:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif}
+:lang(ar) .display,:lang(ar) .sect,:lang(ar) h1,:lang(ar) .tagline,:lang(ar) .support{letter-spacing:0;font-style:normal}
+:lang(hi){--sans:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari","Nirmala UI",sans-serif}
+[dir=rtl] .found,[dir=rtl] .todo,[dir=rtl] .rec,[dir=rtl] .stages li,[dir=rtl] .next,[dir=rtl] .rec-card,[dir=rtl] .rescue-advice,[dir=rtl] p.ok,[dir=rtl] .milestone{border-left:0;border-right-width:4px;border-right-style:solid}
+[dir=rtl] .found{border-right:3px solid var(--palm);padding:4px 12px 4px 0}
+[dir=rtl] .todo{border-right-color:var(--date)}[dir=rtl] .rec,[dir=rtl] .milestone,[dir=rtl] .rescue-advice{border-right-color:var(--gold)}
+[dir=rtl] .stages li{border-right-color:var(--line)}[dir=rtl] .next,[dir=rtl] p.ok{border-right-color:var(--palm)}[dir=rtl] .rec-card{border-right-color:var(--line-2)}
+[dir=rtl] .timeline li::before{left:auto;right:17px}
+[dir=rtl] .timeline button,[dir=rtl] th,[dir=rtl] td,[dir=rtl] .milestone{text-align:right}
+[dir=rtl] .boxstats div{text-align:left}
+[dir=rtl] .rec-card ul.why,[dir=rtl] ul.cons,[dir=rtl] ul.miss{padding-left:0;padding-right:18px}
+[dir=rtl] .chip .pa{margin-right:0;margin-left:4px}
+[dir=rtl] .wm{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .ask-fab{right:auto;left:12px}
+@media(min-width:760px){[dir=rtl] .ask-panel{right:auto;left:16px}}
+[dir=rtl] svg.route,[dir=rtl] .code,[dir=rtl] .lookup input{direction:ltr}
+[dir=rtl] .ic-back,[dir=rtl] .to-prod.back .ic{transform:scaleX(-1)}
+[dir=rtl] .skip{left:auto;right:-999px}[dir=rtl] .skip:focus{right:8px}

@@ -1,9 +1,9 @@
-# "Ask Liwa" helper and read-aloud (v0.5.1)
+# "Ask Liwa" helper and read-aloud (v0.5.1, languages added in v0.6.0)
 
 File: `js/assist.js` (one optional script; the app works the same without it).
 
 ## What it is
-- **A rule-based helper, not AI.** It matches keywords in English and some Arabic (for example رطب, تمر, عسل, أبوظبي, دبي, العين, حجزي) and answers in English from:
+- **A rule-based helper, not AI.** It matches keywords in English, Arabic and Hindi (for example رطب, عسل, أبوظبي, حجزي, शहद, अबू धाबी, मेरा आरक्षण) and answers in Arabic (default), English or Hindi (see [languages.md](languages.md)) from:
   - the app's live public data: runs, their % of the estimated target, reservation counts, products and prices, producer profiles;
   - this phone's own reservations (from My Box);
   - fixed explanations of how Liwa365 works.
@@ -14,7 +14,7 @@ File: `js/assist.js` (one optional script; the app works the same without it).
 
 ## Audio
 - **Listen** buttons on the run page, producer stories, the harvest stages, the seal screen and every helper answer use the phone's built-in speech engine (Web Speech API). Tap again to stop.
-- Arabic text is read only if the phone has an Arabic voice; otherwise it says so.
+- Arabic and Hindi text is read only if the phone has a voice for that language; otherwise it says so in the visitor's language. With Arabic or Hindi chosen, the run, harvest and seal Listen buttons read our Arabic or Hindi wording; producer stories are read as written.
 - **Voice typing** (microphone in the helper) appears only where the browser supports it, and only after the visitor agrees to a notice: in Chrome the recording is sent to Google to be turned into text. Liwa365 stores nothing.
 
 ## Switching it off (for the 15 Dec test or any time)
@@ -24,9 +24,12 @@ File: `js/assist.js` (one optional script; the app works the same without it).
 | Add `?audio=off` | No Listen buttons |
 | Add `?assistant=off&audio=off` | Both off |
 | In `config.js`, add `window.LIWA_FEATURES = { assistant: false, audio: false, voiceInput: false };` | Off for everyone |
-| Delete the `<script src="js/assist.js">` line in `index.html` | Removed completely; tested: reservations still work and no dead buttons show |
+| Delete the `<script src="js/assist-i18n.js">` and `<script src="js/assist.js">` lines in `index.html` | Removed completely; tested: reservations still work and no dead buttons show |
 
 ## Tested (13 Dec 2026, `node tests/assist-acceptance.mjs`, 17 tests)
 Dialog, Escape, suggestions; city answers match the journey's % and count; action buttons navigate; city without a run offers a wish, not an invented run; reservation status from this phone with its reference; reference lookup; no cost leak for nine probing questions; catalogue prices and "estimated … confirmed at harvest"; Arabic keywords; unknown questions; Listen on run, story and answer (speech engine mocked: headless Chrome has no voices); voice-typing consent before start (recogniser mocked); off switches; app with the script blocked; small screens and tap targets; hidden in the producer console; no JavaScript errors.
 
 Not tested: real phone voices (quality and Arabic availability vary by phone), real speech recognition, screen readers.
+
+## v0.6.0 (14 Dec 2026)
+Arabic and Hindi answers, the عربي / EN / हिंदी switch and per-language voices: see [languages.md](languages.md) and `tests/lang-acceptance.mjs` (17 tests). `tests/assist-acceptance.mjs` still passes (17); its Arabic test now expects Arabic answers.

@@ -15,7 +15,7 @@ const ev = s => b.evaluate(s);
 const $t = sel => ev(`return document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
 const click = async sel => { await ev(`document.querySelector(${JSON.stringify(sel)}).click()`); await b.sleep(250); };
 async function fresh(hash = '') {
-  await b.goto(BASE); await ev(`localStorage.clear();`);
+  await b.goto(BASE); await ev(`localStorage.clear(); localStorage.setItem('liwa365_lang','en');`);
   await b.goto('about:blank'); await b.goto(BASE + hash); await ev(`window.__lwToday='2026-12-13T10:00:00+04:00'; await window.__lw.reload();`); await b.sleep(300);
 }
 async function addItems(list) { for (const k of list) await ev(`document.querySelector('#runDetail [data-add="${k}"]').click()`); await b.sleep(150); }

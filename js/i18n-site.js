@@ -1,0 +1,334 @@
+/*
+ * Liwa365 website in Arabic. Optional and self-contained: the app itself is written in English;
+ * this file swaps OUR fixed wording for Arabic on screen when Arabic is chosen (js/lang.js), and
+ * puts it back when English is chosen. It never changes data, numbers or logic.
+ *
+ * - Only exact, known sentences (and a few patterns around live numbers, dates and city names)
+ *   are translated. Anything not in this list stays in English, so a missing entry can never
+ *   break the page. Product names, producer names, stories and pickup points are shown exactly
+ *   as entered.
+ * - Producer console: headings, tabs, labels and buttons are translated; detailed analysis
+ *   sentences (recommendations, breakdowns, Fair Share notes) and the pilot set-up form stay in
+ *   English in this version.
+ * - The Arabic was written with an AI assistant: have a native speaker check it before relying
+ *   on it publicly.
+ * Switch off: delete the <script src="js/i18n-site.js"> line (the site stays English), or link
+ * with ?lang=en.
+ */
+(function (root) {
+  'use strict';
+  const LG = root.LiwaLang; if (!LG || !LG.enabled) return;
+
+  const CITY = { 'Abu Dhabi': 'أبوظبي', 'Al Ain': 'العين', 'Dubai': 'دبي', 'Sharjah / Northern Emirates': 'الشارقة / الإمارات الشمالية', 'Ruwais / Madinat Zayed': 'الرويس / مدينة زايد' };
+  const city = c => CITY[c] || c;
+  const DAY = { Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة', Sat: 'السبت', Sun: 'الأحد' };
+  const MON = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر',
+    January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', June: 'يونيو', July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
+  const dates = s => String(s).replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})/g, (m, d, n, mo, y) => `${DAY[d]}، ${n} ${MON[mo]} ${y}`);
+  const n = (k, one, many) => (k === 1 ? one : many); // used only where Arabic wording stays correct
+
+  /* Run and reservation statuses, harvest calendar, categories: same keys as the app. */
+  const STATUS = {
+    'Collecting interest': 'جمع الاهتمام', 'Approaching financial viability': 'يقترب من الجدوى المالية',
+    'Estimated target reached · awaiting producer review': 'تم بلوغ الهدف التقديري · بانتظار مراجعة المنتج', 'Awaiting producer review': 'بانتظار مراجعة المنتج',
+    'Awaiting customer reconfirmation': 'بانتظار إعادة تأكيد العملاء', 'Approved · awaiting schedule': 'تمت الموافقة · بانتظار تحديد الموعد', 'Scheduled': 'تمت الجدولة',
+    'Completed': 'اكتملت', 'Cancelled': 'أُلغيت',
+    'Collecting purchase interest': 'جمع اهتمام الشراء', 'Customers asked to reconfirm': 'طُلب من العملاء إعادة التأكيد', 'Approved by fulfilment organiser': 'وافق منظم التوصيل',
+    'Scheduled for delivery': 'مجدولة للتوصيل',
+    'Submitted, not yet confirmed': 'مُرسَل، غير مؤكد بعد', 'submitted, not yet confirmed': 'مُرسَل، غير مؤكد بعد', 'Reconfirmed by you': 'أعدتَ تأكيده', 'reconfirmed': 'أُعيد تأكيده', 'cancelled': 'ملغى', 'Not found': 'غير موجود', 'unknown': 'غير معروف',
+    'Interest registered · not an order': 'اهتمام مسجّل · وليس طلبًا', 'Withdrawn': 'مسحوب', 'Turned into a reservation': 'تحوّل إلى حجز', 'Not found in the current data': 'غير موجود في البيانات الحالية'
+  };
+  const STAGE = { Winter: 'الشتاء', Spring: 'الربيع', 'Early summer': 'بداية الصيف', Harvest: 'الحصاد', Fulfilment: 'التوصيل' };
+  const STAGE_T = { 'Discover and register interest': 'اكتشف وسجّل اهتمامك', 'Pollination and fruit set': 'التلقيح وعقد الثمار', 'Fruit grows and colours': 'نمو الثمار وتلوّنها', 'Rutab ripens; producers confirm': 'نضج الرطب وتأكيد المنتجين', 'Shared city runs': 'رحلات مشتركة إلى المدن' };
+  const st = s => STATUS[s] || s;
+
+  const EXACT = Object.assign({}, STATUS, STAGE, STAGE_T, CITY, {
+    /* header, modes, navigation */
+    'Skip to content': 'انتقل إلى المحتوى', 'Liwa365 home': 'الصفحة الرئيسية لليوا365', 'Data mode': 'وضع البيانات', 'Demo': 'تجريبي', 'Pilot': 'تجربة',
+    'Producers': 'المنتجون', 'For producers': 'للمنتجين', 'Visitor app': 'تطبيق الزوار', 'Back to the visitor app': 'العودة إلى تطبيق الزوار', 'Visitor': 'الزوار', 'Main': 'القائمة الرئيسية',
+    'Discover': 'اكتشف', 'Runs': 'الرحلات', 'My Box': 'صندوقي', 'Liwa': 'ليوا',
+    'DEMO MODE · fictional producers, prices and orders · not real demand': 'الوضع التجريبي · منتجون وأسعار وطلبات خيالية · ليس طلبًا حقيقيًا',
+    'PILOT MODE · real test data · shared database': 'وضع التجربة الحية · بيانات اختبار حقيقية · قاعدة بيانات مشتركة',
+    'PILOT MODE · real test data · saved on this device only (shared database not set up)': 'وضع التجربة الحية · بيانات اختبار حقيقية · محفوظة على هذا الجهاز فقط (قاعدة البيانات المشتركة غير مُعدّة)',
+    'Liwa365 · One visit. A lasting connection.': 'ليوا365 · زيارة واحدة. صلة دائمة.',
+    'Listen': 'استمع', 'Stop': 'إيقاف', 'Listen to the story': 'استمع إلى القصة', 'Back': 'رجوع', 'Continue': 'متابعة', 'Cancel': 'إلغاء', 'Withdraw': 'سحب', 'View run': 'عرض الرحلة',
+    /* discover */
+    'From the oases of Liwa · Al Dhafra': 'من واحات ليوا · الظفرة', 'A little piece of Liwa, wherever you are.': 'قطعة صغيرة من ليوا، أينما كنت.',
+    'Together, bring Liwa to your city. One shared delivery, many local producers.': 'معًا، أحضروا ليوا إلى مدينتكم. توصيل مشترك واحد، ومنتجون محليون كثيرون.',
+    'One visit. A lasting connection.': 'زيارة واحدة. صلة دائمة.',
+    'Reserve dates, honey and crafts from': 'احجز التمور والعسل والحِرف من', 'several Liwa family producers in one box': 'عدة منتجين من عائلات ليوا في صندوق واحد',
+    '. Instead of one costly delivery per order, neighbours in your city': '. بدلًا من توصيل مكلف لكل طلب، يقوم جيرانك في مدينتك', 'unlock one shared trip together': 'بفتح رحلة مشتركة واحدة معًا',
+    ', and it only goes ahead when the numbers work for the producer.': '، ولا تتم إلا عندما تكون الأرقام مجدية للمنتج.',
+    'Find the run to your city': 'ابحث عن رحلة مدينتك', "Reserve next summer's rutab": 'احجز رطب الصيف القادم', 'Your city': 'مدينتك', 'Where should Liwa come?': 'إلى أين تأتي ليوا؟', 'Choose your city': 'اختر مدينتك',
+    'Choose your city to see its run, or tell Liwa what you would like.': 'اختر مدينتك لترى رحلتها، أو أخبر ليوا بما تريد.',
+    'No run to your city yet?': 'لا توجد رحلة إلى مدينتك بعد؟', 'What should Liwa bring to your city?': 'ماذا تُحضر ليوا إلى مدينتك؟',
+    'Tell producers what you would like. Interest is not a reservation and costs nothing; enough of it can lead to a proposed run.': 'أخبر المنتجين بما تريده. الاهتمام ليس حجزًا ولا يكلّف شيئًا؛ وإذا كان كافيًا قد يؤدي إلى رحلة مقترحة.',
+    'Tell Liwa what you want': 'أخبر ليوا بما تريد', 'Not a shop. A shared journey.': 'ليس متجرًا. بل رحلة مشتركة.', 'How a shared run works': 'كيف تعمل الرحلة المشتركة',
+    'Fill a Liwa Box': 'املأ صندوق ليوا', 'Mix products from different producers in one reservation. Nothing to pay now.': 'اجمع منتجات من منتجين مختلفين في حجز واحد. لا شيء تدفعه الآن.',
+    "Unlock your city's run": 'افتح رحلة مدينتك', 'Each reservation moves the run closer to covering the real cost of the trip from Liwa.': 'كل حجز يقرّب الرحلة من تغطية التكلفة الحقيقية للرحلة من ليوا.',
+    'Producer decides, you reconfirm': 'المنتج يقرر، وأنت تعيد التأكيد', 'Reaching the target is not a promise. The producer checks stock, then everyone reconfirms.': 'بلوغ الهدف ليس وعدًا. يتحقق المنتج من المخزون، ثم يعيد الجميع التأكيد.',
+    'One trip, one pickup': 'رحلة واحدة، نقطة استلام واحدة', 'One shared run, one pickup point in your city, pay the producer on pickup.': 'رحلة مشتركة واحدة، ونقطة استلام واحدة في مدينتك، وتدفع للمنتج عند الاستلام.',
+    'Upcoming city runs': 'رحلات المدن القادمة', 'All runs': 'كل الرحلات', 'Build a box for this run': 'جهّز صندوقًا لهذه الرحلة', 'View this run': 'اعرض هذه الرحلة', 'Invite your city': 'ادعُ مدينتك',
+    'From palm to home': 'من النخلة إلى البيت', 'Fresh rutab ripens in summer, six months after the festival. Tell producers now what you would like, and follow the palm through the year.': 'ينضج الرطب الطازج في الصيف، بعد ستة أشهر من المهرجان. أخبر المنتجين الآن بما تريده، وتابع النخلة على مدار العام.',
+    'Follow the harvest': 'تابع الحصاد', 'The producers': 'المنتجون', 'Meet the producer': 'تعرّف على المنتج',
+    'Demo producers are fictional placeholders, drawn as monograms. Real producers appear only in pilot mode, with their permission.': 'المنتجون في الوضع التجريبي خياليون، ومرسومون بالأحرف الأولى. يظهر المنتجون الحقيقيون في وضع التجربة الحية فقط، وبإذنهم.',
+    'Producers who agreed to take part in the pilot.': 'منتجون وافقوا على المشاركة في التجربة.',
+    'Living Oasis': 'الواحة الحية', 'Every producer, a palm': 'لكل منتج نخلة', 'Living Oasis: one palm per producer': 'الواحة الحية: نخلة لكل منتج',
+    "Each palm grows with real participation in this app: reservations that include the producer's products and interest registered for them. Tap a palm to meet the producer.": 'تنمو كل نخلة بالمشاركة الحقيقية في هذا التطبيق: الحجوزات التي تتضمن منتجات المنتج والاهتمام المسجّل لها. اضغط على نخلة لتتعرف على المنتج.',
+    'How Liwa365 works, and what it does not do': 'كيف يعمل ليوا365، وما الذي لا يفعله',
+    'Illustration: palms of a Liwa oasis, dunes and a road leading to a distant city': 'رسم توضيحي: نخيل واحة في ليوا وكثبان وطريق يؤدي إلى مدينة بعيدة',
+    'No runs yet.': 'لا توجد رحلات بعد.', 'Switch to Demo to see how runs work.': 'انتقل إلى الوضع التجريبي لترى كيف تعمل الرحلات.',
+    'A producer or organiser adds real runs in the producer console first.': 'يضيف المنتج أو المنظم الرحلات الحقيقية أولًا في لوحة المنتجين.',
+    'In pilot mode, a producer or organiser must add real products and a run first (Producers → Pilot setup).': 'في وضع التجربة الحية، يجب على المنتج أو المنظم إضافة منتجات حقيقية ورحلة أولًا (المنتجون ← إعداد التجربة).',
+    'No producers yet.': 'لا يوجد منتجون بعد.', 'In pilot mode, producers are added in the producer console, only with their permission.': 'في وضع التجربة الحية، يُضاف المنتجون في لوحة المنتجين، وبإذنهم فقط.',
+    'summer': 'صيفي',
+    /* runs */
+    'Liwa Runs': 'رحلات ليوا', 'Unlock the journey to your city': 'افتح الطريق إلى مدينتك',
+    'The van moves as reservations cover the estimated cost of the trip. Reaching the gate is not a delivery promise: the producer reviews, then everyone reconfirms.': 'تتقدم الشاحنة كلما غطّت الحجوزات التكلفة التقديرية للرحلة. الوصول إلى البوابة ليس وعدًا بالتوصيل: يراجع المنتج، ثم يعيد الجميع التأكيد.',
+    'More reservations are needed before the producer can review this run.': 'نحتاج إلى حجوزات أكثر قبل أن يراجع المنتج هذه الرحلة.',
+    'The producer still has to check stock and decide. Nothing is confirmed yet.': 'لا يزال على المنتج التحقق من المخزون واتخاذ القرار. لا شيء مؤكد بعد.',
+    'Customers are being asked to reconfirm. Only reconfirmed orders count for approval.': 'يُطلب من العملاء إعادة التأكيد. الطلبات المؤكدة فقط تُحتسب للموافقة.',
+    'Approved by the organiser. A date, driver and pickup point still have to be scheduled.': 'وافق المنظم. لا يزال يجب تحديد الموعد والسائق ونقطة الاستلام.',
+    'Scheduled. Pay on pickup at the pickup point.': 'تمت الجدولة. الدفع عند الاستلام في نقطة الاستلام.', 'This run has been completed.': 'اكتملت هذه الرحلة.', 'This run was cancelled. Nothing is owed.': 'أُلغيت هذه الرحلة. لا يوجد أي مبلغ مستحق.',
+    'Build your': 'جهّز', 'Liwa Box': 'صندوق ليوا', 'Illustration. Product drawings are not photos of the real products.': 'رسم توضيحي. رسومات المنتجات ليست صورًا للمنتجات الحقيقية.',
+    'Total to pay on pickup': 'المجموع المدفوع عند الاستلام', 'only if the run goes ahead': 'فقط إذا تمت الرحلة', 'Submit reservation': 'أرسل الحجز', 'Submitting…': 'جارٍ الإرسال…',
+    'Retry submission (safe, no duplicate)': 'أعد الإرسال (آمن، دون تكرار)',
+    'A reservation is a request, not a confirmed order. No name, phone number or payment is collected.': 'الحجز طلب مبدئي، وليس طلبًا مؤكدًا. لا يُجمع أي اسم أو رقم هاتف أو دفعة.',
+    'of the estimated target': 'من الهدف التقديري', 'reservations so far': 'حجوزات حتى الآن', 'reservation so far': 'حجز حتى الآن', 'Needed': 'مطلوب', 'Done': 'تم', 'producer approval': 'موافقة المنتج', 'customer reconfirmation': 'إعادة تأكيد العملاء',
+    'The van shows': 'تُظهر الشاحنة', 'financial progress': 'التقدم المالي', 'toward the estimated cost of the trip. It is not a vehicle location.': 'نحو التكلفة التقديرية للرحلة. وليست موقع مركبة.',
+    'Estimated target': 'الهدف التقديري', 'Producer review': 'مراجعة المنتج', 'You reconfirm': 'إعادة تأكيدك', 'Approved': 'تمت الموافقة', 'Milestones': 'المراحل',
+    'Share link': 'شارك الرابط', 'Copy link': 'انسخ الرابط', 'Link copied.': 'تم نسخ الرابط.', 'items': 'قطع', 'item': 'قطعة', 'producers': 'منتجين', 'producer': 'منتج', 'estimate': 'تقديري',
+    'Review & submit': 'راجع وأرسل', 'Your Liwa Box is empty': 'صندوق ليوا فارغ', 'Add products below': 'أضف المنتجات أدناه', 'No products on this run yet.': 'لا توجد منتجات في هذه الرحلة بعد.',
+    'This run is no longer taking new reservations.': 'هذه الرحلة لم تعد تقبل حجوزات جديدة.', 'This run is no longer taking reservations.': 'هذه الرحلة لم تعد تقبل حجوزات.',
+    'Add at least one product.': 'أضف منتجًا واحدًا على الأقل.', 'One reservation can hold at most 30 items. Larger orders: contact the producer directly.': 'يمكن أن يضم الحجز الواحد 30 قطعة كحد أقصى. للطلبات الأكبر: تواصل مع المنتج مباشرة.',
+    'Already received. Nothing was added twice.': 'تم الاستلام مسبقًا. لم يُضف شيء مرتين.',
+    /* receipt and seal */
+    'Community participation receipt': 'إيصال المشاركة المجتمعية', 'Your box is on the journey': 'صندوقك في الطريق', 'Reservation submitted.': 'تم إرسال الحجز.', 'Code': 'الرمز', '. Status:': '. الحالة:',
+    'Run': 'الرحلة', 'In your box': 'في صندوقك', 'Producers you are supporting': 'المنتجون الذين تدعمهم', 'Potential purchase value': 'قيمة الشراء المحتملة',
+    'paid on pickup only if the run goes ahead. It is not income for any producer until the run is completed.': 'تُدفع عند الاستلام فقط إذا تمت الرحلة. ليست دخلًا لأي منتج حتى تكتمل الرحلة.',
+    'The run now': 'الرحلة الآن', 'Next: the producer reviews the run. If it goes ahead you will be asked to reconfirm in “My Box”. Nothing is sent to you automatically, so keep your code.': 'التالي: يراجع المنتج الرحلة. إذا تمت سيُطلب منك إعادة التأكيد في "صندوقي". لا يُرسل إليك شيء تلقائيًا، لذا احتفظ برمزك.',
+    'Share reservation via WhatsApp': 'شارك الحجز عبر واتساب', 'Invite others to this run': 'ادعُ آخرين إلى هذه الرحلة', 'Add tentative calendar entry': 'أضف موعدًا مبدئيًا إلى التقويم',
+    'Pack · Seal · Join': 'اجمع · اختم · انضم', 'Your box is sealed': 'تم ختم صندوقك', 'Skip animation': 'تخطَّ الحركة', ', saved as reservation': '، محفوظ كحجز',
+    'Your reservation has brought Liwa a little closer to your city.': 'حجزك قرّب ليوا قليلًا من مدينتك.', 'The estimated target is reached.': 'تم بلوغ الهدف التقديري.',
+    'This is not a confirmed delivery yet: the producer must review and confirm stock, then everyone reconfirms and the organiser approves.': 'هذا ليس توصيلًا مؤكدًا بعد: يجب أن يراجع المنتج ويؤكد المخزون، ثم يعيد الجميع التأكيد ويوافق المنظم.',
+    /* harvest */
+    'Follow next summer\'s harvest': 'تابع حصاد الصيف القادم', 'Now': 'الآن', 'Sep – Jan': 'سبتمبر – يناير', 'Feb – Apr': 'فبراير – أبريل', 'May': 'مايو', 'Jun': 'يونيو', 'Jul – Aug': 'يوليو – أغسطس',
+    'Festival season. You meet producers and say what you would like from the next harvest. Palms rest after the last harvest and are pruned and cleaned.': 'موسم المهرجان. تلتقي بالمنتجين وتخبرهم بما تريده من الحصاد القادم. ترتاح النخيل بعد آخر حصاد وتُقلَّم وتُنظَّف.',
+    'Farmers pollinate the female palms by hand, usually in February and March. Small green fruit (hababouk, then kimri) starts to form.': 'يلقّح المزارعون النخيل الأنثى يدويًا، عادةً في فبراير ومارس. تبدأ الثمار الخضراء الصغيرة (الحبابوك ثم الكمري) بالتكوّن.',
+    'Bunches are thinned and supported. Fruit swells and turns yellow or red (the khalal stage).': 'تُخفَّف العذوق وتُسنَد. تكبر الثمار وتتحول إلى الأصفر أو الأحمر (مرحلة الخلال).',
+    'Fruit softens into rutab, starting with early varieties. Only now can a producer confirm what they will actually have, and at what price.': 'تلين الثمار وتصبح رطبًا، بدءًا بالأصناف المبكرة. الآن فقط يستطيع المنتج تأكيد ما سيتوفر لديه فعلًا وبأي سعر.',
+    'If enough people reconfirm, a shared run can carry fresh rutab to your city. The Liwa Dates Festival usually takes place in July.': 'إذا أعاد عدد كافٍ من الناس التأكيد، يمكن لرحلة مشتركة أن تحمل الرطب الطازج إلى مدينتك. يُقام مهرجان ليوا للرطب عادةً في يوليو.',
+    ', by the calendar,': '، حسب التقويم،',
+    '. Estimated rutab harvest window: roughly late June to August, depending on variety and farm.': '. موعد حصاد الرطب التقديري: تقريبًا من أواخر يونيو إلى أغسطس، حسب الصنف والمزرعة.',
+    'The timeline follows the typical UAE date-palm calendar. It is general information,': 'يتبع هذا الخط الزمني التقويم المعتاد للنخيل في الإمارات. إنها معلومات عامة،', 'not a report from a specific farm': 'وليست تقريرًا من مزرعة بعينها',
+    '. Farm-specific updates are not available in this version.': '. تحديثات المزارع غير متاحة في هذه النسخة.',
+    'Register interest in the summer harvest': 'سجّل اهتمامك بحصاد الصيف',
+    'Non-binding and anonymous. It helps producers see demand by city before the harvest. It is': 'غير ملزم ومجهول الهوية. يساعد المنتجين على رؤية الطلب حسب المدينة قبل الحصاد. إنه', 'not': 'ليس',
+    'an order; prices and availability can change, and you will be asked to confirm later. No reminders are sent: save your reference to come back.': 'طلبًا؛ قد تتغير الأسعار والتوفر، وسيُطلب منك التأكيد لاحقًا. لا تُرسل تذكيرات: احفظ رقمك المرجعي لتعود لاحقًا.',
+    'Product': 'المنتج', 'Boxes': 'الصناديق', 'City': 'المدينة', 'Register interest': 'سجّل الاهتمام', 'Your harvest journeys': 'رحلات حصادك',
+    'No harvest interest from this phone yet. Register below, then come back here or look up your reference in My Box.': 'لا يوجد اهتمام بالحصاد من هذا الهاتف بعد. سجّل أدناه، ثم عد إلى هنا أو ابحث عن رقمك المرجعي في صندوقي.',
+    'Your saved producers': 'المنتجون المحفوظون', "Farm facts come from the producer's own profile. The timeline above is the general calendar.": 'معلومات المزرعة من الملف الشخصي للمنتج نفسه. الخط الزمني أعلاه هو التقويم العام.',
+    'Save a producer from their profile to keep them here: their harvest window, open runs and any updates they publish.': 'احفظ منتجًا من ملفه ليبقى هنا: موعد حصاده، والرحلات المفتوحة، وأي تحديثات ينشرها.',
+    'Interest so far': 'الاهتمام حتى الآن', 'Boxes of interest': 'صناديق الاهتمام', 'Interest only. Not orders.': 'اهتمام فقط. وليست طلبات.', 'No interest registered yet.': 'لم يُسجَّل أي اهتمام بعد.',
+    'Choose a product.': 'اختر منتجًا.', 'Choose between 1 and 10 boxes.': 'اختر بين 1 و10 صناديق.', 'No summer products have been added by a producer yet.': 'لم يُضف أي منتج صيفي بعد.',
+    'Producer updates: none. This version has no farm update feature; prices and quantities are confirmed only at harvest.': 'تحديثات المنتج: لا توجد. لا تتضمن هذه النسخة تحديثات المزارع؛ تُؤكَّد الأسعار والكميات عند الحصاد فقط.',
+    'Open My Box': 'افتح صندوقي', 'View profile': 'اعرض الملف', 'No season information yet.': 'لا توجد معلومات عن المواسم بعد.',
+    /* my box */
+    'Your reservations and harvest interest': 'حجوزاتك واهتمامك بالحصاد', 'On this device': 'على هذا الجهاز', 'Your box is empty.': 'صندوقك فارغ.',
+    'Reservations and harvest interest made on this phone appear here.': 'تظهر هنا الحجوزات والاهتمام بالحصاد المسجّلة من هذا الهاتف.', 'Find a run': 'ابحث عن رحلة',
+    'If you clear your browser data you can no longer cancel from this device.': 'إذا مسحت بيانات المتصفح فلن تتمكن من الإلغاء من هذا الجهاز.', 'Look up a reference': 'ابحث برقم مرجعي',
+    'Check the current status of any reservation or harvest interest by its 8-character reference. Looking up does not let you change it; only the phone that made it can.': 'تحقق من الحالة الحالية لأي حجز أو اهتمام بالحصاد عبر رقمه المرجعي المكوّن من 8 أحرف. البحث لا يسمح لك بتغييره؛ وحده الهاتف الذي أنشأه يستطيع ذلك.',
+    'Reference': 'الرقم المرجعي', 'Look up': 'ابحث', 'e.g. 3F9A1C2B': 'مثال: 3F9A1C2B', 'City wish': 'أمنية مدينة', 'Harvest interest': 'اهتمام بالحصاد',
+    'The producer has reviewed this run. Please reconfirm if you still want your box, or cancel.': 'راجع المنتج هذه الرحلة. يرجى إعادة التأكيد إن كنت لا تزال تريد صندوقك، أو الإلغاء.',
+    'Reconfirm: I still want this': 'إعادة التأكيد: ما زلت أريده', 'Enter all 8 characters of the reference.': 'أدخل الأحرف الثمانية كاملة للرقم المرجعي.', 'Open the harvest journey': 'افتح رحلة الحصاد',
+    'Reservation cancelled.': 'تم إلغاء الحجز.', 'Reservation reconfirmed.': 'تمت إعادة تأكيد الحجز.', 'Interest withdrawn.': 'تم سحب الاهتمام.', 'That change is not possible at this stage.': 'هذا التغيير غير ممكن في هذه المرحلة.',
+    'Saved on this phone.': 'تم الحفظ على هذا الهاتف.', 'Removed from saved producers.': 'تمت الإزالة من المنتجين المحفوظين.',
+    /* wish */
+    'No run needed. Producers see the total interest per city and can propose a run when the numbers work.': 'لا حاجة إلى رحلة. يرى المنتجون مجموع الاهتمام لكل مدينة ويمكنهم اقتراح رحلة عندما تكون الأرقام مجدية.',
+    'Interest is not a reservation': 'الاهتمام ليس حجزًا', ': nothing is ordered, nothing is paid, and you will be asked to reserve or reconfirm later. Anonymous; no name or phone number.': ': لا شيء يُطلب ولا شيء يُدفع، وسيُطلب منك الحجز أو إعادة التأكيد لاحقًا. مجهول الهوية؛ دون اسم أو رقم هاتف.',
+    'What would you like?': 'ماذا تريد؟', 'Dates': 'التمور', 'Fresh rutab': 'الرطب الطازج', 'Honey': 'العسل', 'Date syrup (dibs)': 'دبس التمر', 'Crafts': 'الحِرف اليدوية', 'Other local products': 'منتجات محلية أخرى',
+    'A specific product (optional)': 'منتج محدد (اختياري)', 'Any producer': 'أي منتج', 'How many boxes': 'كم صندوقًا', 'When': 'متى', 'As soon as possible': 'في أقرب وقت ممكن', 'Summer harvest': 'حصاد الصيف', 'Any time': 'في أي وقت',
+    'What would you expect to pay per box? (optional, AED)': 'كم تتوقع أن تدفع للصندوق؟ (اختياري، بالدرهم)', 'Only producers and the organiser see price expectations, as a city median.': 'المنتجون والمنظم فقط يرون توقعات الأسعار، كوسيط لكل مدينة.',
+    'Send my interest': 'أرسل اهتمامي', 'What your city has asked for': 'ما طلبته مدينتك',
+    'Interest only, not orders. Price expectations are not shown publicly.': 'اهتمام فقط، وليست طلبات. توقعات الأسعار لا تُعرض علنًا.', 'Interest only, not orders. Price expectations are not shown publicly. Demo interest is fictional.': 'اهتمام فقط، وليست طلبات. توقعات الأسعار لا تُعرض علنًا. الاهتمام في الوضع التجريبي خيالي.',
+    'Enter an amount from 1 to 5,000, or leave it empty.': 'أدخل مبلغًا من 1 إلى 5,000، أو اتركه فارغًا.', 'Choose what you would like (a category or a product).': 'اختر ما تريده (فئة أو منتجًا).', 'Check the price you expect.': 'تحقق من السعر الذي تتوقعه.',
+    /* profile */
+    'Seasons:': 'المواسم:', 'Save this producer': 'احفظ هذا المنتج', 'Saved on this phone': 'محفوظ على هذا الهاتف', 'Saving keeps the producer on this phone only. Liwa365 does not send messages.': 'الحفظ يُبقي المنتج على هذا الهاتف فقط. لا يرسل ليوا365 رسائل.',
+    'Available now': 'متوفر الآن', 'Add these to a shared box on an open run:': 'أضف هذه إلى صندوق مشترك في رحلة مفتوحة:', 'Next harvest': 'الحصاد القادم', 'Estimated prices, confirmed at harvest.': 'أسعار تقديرية، تُؤكَّد عند الحصاد.',
+    'Live in a city without a run?': 'تعيش في مدينة بلا رحلة؟', 'Demo: this producer, story and prices are fictional.': 'تجريبي: هذا المنتج وقصته وأسعاره خيالية.', 'Nothing listed for now.': 'لا شيء معروض حاليًا.',
+    'This producer has not added their story yet.': 'لم يُضف هذا المنتج قصته بعد.', 'Producer not found.': 'المنتج غير موجود.', 'Liwa producer': 'منتج من ليوا', 'Other': 'أخرى',
+    /* about */
+    'How Liwa365 works': 'كيف يعمل ليوا365', 'Winter:': 'الشتاء:', 'festival visitors reserve products for a city run, or register interest in the summer harvest.': 'يحجز زوار المهرجان منتجات لرحلة مدينة، أو يسجلون اهتمامهم بحصاد الصيف.',
+    'Planning:': 'التخطيط:', 'the producer sees, per city, whether the orders cover the real cost of the trip (fuel, time, packaging, no-shows).': 'يرى المنتج، لكل مدينة، ما إذا كانت الطلبات تغطي التكلفة الحقيقية للرحلة (الوقود والوقت والتغليف وعدم الحضور).',
+    'Approval:': 'الموافقة:', 'Delivery:': 'التوصيل:', 'one trip, one pickup point, pay on pickup.': 'رحلة واحدة، نقطة استلام واحدة، والدفع عند الاستلام.', 'What the journey shows': 'ماذا تُظهر الرحلة',
+    'What this prototype does not do': 'ما لا يفعله هذا النموذج الأولي', 'No payments, no delivery fleet, no warehouse.': 'لا مدفوعات، ولا أسطول توصيل، ولا مستودع.',
+    'No automatic WhatsApp, SMS or push messages. “Share” only opens a message you send yourself.': 'لا رسائل واتساب أو SMS أو إشعارات تلقائية. "شارك" يفتح فقط رسالة ترسلها بنفسك.',
+    'No farm-specific harvest updates; the harvest timeline is a general calendar.': 'لا تحديثات حصاد خاصة بالمزارع؛ الخط الزمني للحصاد تقويم عام.', 'Pilot mode shares data across phones only after the Supabase setup in': 'يشارك وضع التجربة الحية البيانات بين الهواتف فقط بعد إعداد Supabase في',
+    'Illustrations are original artwork, not photos of real producers or products. Open source, MIT licence.': 'الرسومات أعمال فنية أصلية، وليست صورًا لمنتجين أو منتجات حقيقية. مفتوح المصدر، رخصة MIT.', 'Plan': 'الخطة', 'Source': 'المصدر',
+    /* producer console: headings, tabs, labels, buttons */
+    'Producer and organiser console': 'لوحة المنتج والمنظم', 'What is worth doing next': 'ما الذي يستحق العمل عليه تاليًا', 'Producer console sections': 'أقسام لوحة المنتج',
+    'Overview': 'نظرة عامة', 'Intelligence': 'التحليل الذكي', 'Finance': 'المالية', 'Operations': 'العمليات', 'Cities at a glance': 'المدن في لمحة',
+    'Evidence side by side: reservations are stronger than interest. No single score.': 'الأدلة جنبًا إلى جنب: الحجوزات أقوى من الاهتمام. لا توجد درجة واحدة.',
+    'Smart Rescue for this run': 'الإنقاذ الذكي لهذه الرحلة', 'Liwa Intelligence': 'تحليل ليوا', 'Transparent rules, not AI. Each recommendation shows why, its assumptions and what is missing.': 'قواعد شفافة، وليس ذكاءً اصطناعيًا. كل توصية تُظهر السبب والافتراضات وما ينقصها.',
+    'What visitors asked Liwa to bring': 'ما طلب الزوار من ليوا إحضاره', 'Is this run viable? Full breakdown': 'هل هذه الرحلة مجدية؟ التفاصيل الكاملة', 'Edit trip costs and fulfilment options': 'عدّل تكاليف الرحلة وخيارات التوصيل',
+    'One-way distance (km)': 'المسافة ذهابًا (كم)', 'Vehicle cost per km (AED)': 'تكلفة المركبة لكل كم (درهم)', 'Other fixed costs (AED)': 'تكاليف ثابتة أخرى (درهم)', 'Handling per order (AED)': 'المناولة لكل طلب (درهم)',
+    'Safety margin (%)': 'هامش الأمان (%)', 'No-show / cancellation (%)': 'عدم الحضور / الإلغاء (%)', 'Existing producer journey (only if the producer confirms it)': 'رحلة قائمة للمنتج (فقط إذا أكدها المنتج)',
+    'The producer has confirmed they already drive to this city on or near this date': 'أكد المنتج أنه يتوجه إلى هذه المدينة في هذا الموعد أو قريبًا منه', 'Extra detour (km, one way)': 'انعطاف إضافي (كم، ذهابًا)',
+    'Extra cost of the journey option (AED, optional)': 'التكلفة الإضافية لخيار الرحلة (درهم، اختياري)', 'Orders the vehicle can carry (optional)': 'عدد الطلبات التي تتسع لها المركبة (اختياري)', 'Note (e.g. which trip)': 'ملاحظة (مثلًا أي رحلة)',
+    'Courier (only a real quote)': 'شركة توصيل (بعرض سعر حقيقي فقط)', 'Courier price per order (AED)': 'سعر التوصيل لكل طلب (درهم)', 'Save trip costs': 'احفظ تكاليف الرحلة', 'Trip costs saved.': 'تم حفظ تكاليف الرحلة.',
+    'Fair Share: who carries the shared cost?': 'الحصة العادلة: من يتحمل التكلفة المشتركة؟', 'Lifecycle': 'مراحل الرحلة', 'Packing list': 'قائمة التعبئة', 'Download packing list (CSV)': 'نزّل قائمة التعبئة (CSV)',
+    'Festival QR cards': 'بطاقات QR للمهرجان', 'Print card': 'اطبع البطاقة', 'Download card (SVG)': 'نزّل البطاقة (SVG)', 'Pilot setup': 'إعداد التجربة', 'Summer harvest planning': 'تخطيط حصاد الصيف',
+    'Next best action': 'أفضل خطوة تالية', 'What opportunity?': 'ما الفرصة؟', 'Is it worthwhile?': 'هل تستحق؟', 'What next?': 'ما التالي؟', 'Before it can proceed': 'قبل أن تمضي قدمًا',
+    'active orders': 'طلبات نشطة', 'expected contribution': 'المساهمة المتوقعة', 'break-even target': 'هدف التعادل', 'fulfilment cost': 'تكلفة التوصيل', 'still needed (A)': 'المتبقي المطلوب (A)', 'Not viable yet': 'غير مجدية بعد',
+    'Reserved': 'محجوز', 'Interest': 'اهتمام', 'Better alternative available': 'يتوفر بديل أفضل', 'Seasonal opportunity': 'فرصة موسمية', 'Developing demand': 'طلب ينمو',
+    'Dedicated trip': 'رحلة مخصصة', 'Existing producer journey': 'رحلة قائمة للمنتج', 'Courier': 'شركة توصيل', 'Wait for more demand': 'انتظر طلبًا أكثر', 'Covers its target': 'تغطي هدفها', 'Short of its target': 'لا تبلغ هدفها',
+    'Equal split': 'تقسيم متساوٍ', 'By contribution': 'حسب المساهمة', 'By number of items': 'حسب عدد القطع', 'By weight': 'حسب الوزن', 'Manually agreed': 'متفق عليه يدويًا', 'Split method': 'طريقة التقسيم',
+    'Producer': 'المنتج', 'Variable cost': 'التكلفة المتغيرة', 'Contribution': 'المساهمة', 'Allocated cost': 'التكلفة الموزعة', 'Remaining': 'المتبقي', 'Total': 'المجموع',
+    'Submitted + reconfirmed': 'مُرسَل + مؤكد', 'Reconfirmed (prepare)': 'مؤكد (جهّز)', 'Cancel this run': 'ألغِ هذه الرحلة', 'Reset demo data': 'أعد ضبط البيانات التجريبية', 'Demo data reset.': 'تمت إعادة ضبط البيانات التجريبية.',
+    'Demo data is fictional and fixed. You can reset it to the original state.': 'البيانات التجريبية خيالية وثابتة. يمكنك إعادة ضبطها إلى حالتها الأصلية.',
+    'What': 'ماذا', 'People': 'الأشخاص', 'Price hint (median)': 'السعر المتوقع (الوسيط)', 'Propose a run from this demand': 'اقترح رحلة من هذا الطلب', 'Proposed date': 'الموعد المقترح',
+    'One-way km (approximate)': 'كم ذهابًا (تقريبي)', 'Pickup point': 'نقطة الاستلام', 'Create proposed run': 'أنشئ رحلة مقترحة', 'Private': 'خاص', 'Unlock the producer view': 'افتح عرض المنتج',
+    'Assumed share of interest that becomes real orders (%)': 'النسبة المفترضة من الاهتمام التي تصبح طلبات حقيقية (%)', 'Purchase': 'اهتمام', 'interest': 'الشراء',
+    'Run cancelled.': 'أُلغيت الرحلة.'
+  });
+
+  const PATTERNS = [
+    [/^Liwa → ([^,·]+?)( \(proposed\))?$/, m => `ليوا ← ${city(m[1])}${m[2] ? ' (مقترحة)' : ''}`],
+    [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), .* · (\d\d:\d\d)$/, m => dates(m[0])],
+    [/^of the estimated target · (\d+) reservations?$/, m => `من الهدف التقديري · عدد الحجوزات ${m[1]}`],
+    [/^(Not a confirmed delivery\.|Scheduled by the organiser\.)\s*(?:Pickup: (.*))?$/, m => (m[1][0] === 'N' ? 'ليس توصيلًا مؤكدًا.' : 'جدولها المنظم.') + (m[2] != null ? ` نقطة الاستلام: ${m[2]}` : '')],
+    [/^Pickup: (.+)\. Submitting is not a purchase\. The run only goes ahead after producer approval and your reconfirmation\. Percentages are estimates from the producer's costs, which stay private\.$/, m => `نقطة الاستلام: ${m[1]}. الإرسال ليس شراءً. لا تتم الرحلة إلا بعد موافقة المنتج وإعادة تأكيدك. النسب تقديرات من تكاليف المنتج، التي تبقى خاصة.`],
+    [/^ 100% means the estimated target only: producer approval, stock and your reconfirmation are still needed\.$/, () => ' 100% تعني الهدف التقديري فقط: لا تزال موافقة المنتج والمخزون وإعادة تأكيدك مطلوبة.'],
+    [/^Proposed run:$/, () => 'رحلة مقترحة:'],
+    [/^date and pickup are not agreed yet\. Pickup: (.*)$/, m => `الموعد ونقطة الاستلام غير متفق عليهما بعد. نقطة الاستلام: ${m[1]}`],
+    [/^Now, by the calendar: (.+) · (.+)$/, m => `الآن، حسب التقويم: ${STAGE[m[1]] || m[1]} · ${STAGE_T[m[2]] || m[2]}`],
+    [/^(\d+) producers? · (\d+) active reservations? · (\d+) harvest interests? · (\d+) city wish(?:es)?\. (Demo: producers and participants are fictional\. )?An illustration of activity in this app: no real trees are planted\.$/,
+      m => `عدد المنتجين ${m[1]} · الحجوزات النشطة ${m[2]} · الاهتمام بالحصاد ${m[3]} · أمنيات المدن ${m[4]}. ${m[5] ? 'تجريبي: المنتجون والمشاركون خياليون. ' : ''}رسم توضيحي للنشاط في هذا التطبيق: لا تُزرع أشجار حقيقية.`],
+    [/^No producers have joined this pilot yet\. (Demo: producers and participants are fictional\. )?An illustration of activity in this app: no real trees are planted\.$/, () => 'لم ينضم أي منتج إلى هذه التجربة بعد. رسم توضيحي للنشاط في هذا التطبيق: لا تُزرع أشجار حقيقية.'],
+    [/^About (\d+) more similar orders? would reach the estimated target\. Then the producer reviews it\.$/, m => `نحتاج إلى نحو ${m[1]} من الطلبات المماثلة الإضافية لبلوغ الهدف التقديري. بعدها يراجع المنتج الرحلة.`],
+    [/^Run Liwa to (.+)$/, m => `رحلة ليوا إلى ${city(m[1])}`],
+    [/^Liwa to (.+?): (\d+)% of the estimated target reached\. (.+?)\. (Not a confirmed delivery\.|.*)$/, m => `ليوا إلى ${city(m[1])}: تم بلوغ ${m[2]}% من الهدف التقديري. ${st(m[3])}. ${m[4] === 'Not a confirmed delivery.' ? 'ليس توصيلًا مؤكدًا.' : m[4]}`],
+    [/^(AED [\d.,]+) · available for this run$/, m => `${m[1]} · متاح لهذه الرحلة`],
+    [/^(AED [\d.,]+) · run closed to new reservations$/, m => `${m[1]} · الرحلة مغلقة أمام الحجوزات الجديدة`],
+    [/^Fewer (.+)$/, m => `أقل: ${m[1]}`, 'attr'], [/^More (.+)$/, m => `أكثر: ${m[1]}`, 'attr'], [/^Quantity of (.+)$/, m => `الكمية: ${m[1]}`, 'attr'],
+    [/^(items?|producers?) ·$/, m => (m[1][0] === 'i' ? 'قطع ·' : 'منتجين ·')],
+    [/^Your Liwa Box: (\d+) items? \((\d+) products?\) from (\d+) producers?$/, m => `صندوق ليوا: عدد القطع ${m[1]} (عدد المنتجات ${m[2]}) من عدد المنتجين ${m[3]}`],
+    [/^Liwa → (.+?), ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4})(?: · (.*))?$/, m => `ليوا ← ${city(m[1])}، ${dates(m[2])}${m[3] != null ? ' · ' + m[3] : ''}`],
+    [/^(\d+)% of the estimated target · (.+)$/, m => `${m[1]}% من الهدف التقديري · ${st(m[2])}`],
+    [/^· Liwa → (.+?)(?:, ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4}))?(?: · (\d+) items?)?$/, m => `· ليوا ← ${city(m[1])}${m[2] ? '، ' + dates(m[2]) : ''}${m[3] ? ' · عدد القطع ' + m[3] : ''}`],
+    [/^Your reservation: (.+?)( · WhatsApp share opened)? · Run: (.+)$/, m => `حجزك: ${st(m[1])}${m[2] ? ' · تم فتح المشاركة عبر واتساب' : ''} · الرحلة: ${st(m[3])}`],
+    [/^· (\d+) × (.+) · (.+)$/, m => `· ${m[1]} × ${m[2]} · ${city(m[3])}`],
+    [/^· interest sent \(not a reservation\)$/, () => '· تم إرسال الاهتمام (ليس حجزًا)'], [/^· Status: interest registered \(not an order\)$/, () => '· الحالة: اهتمام مسجّل (ليس طلبًا)'],
+    [/^· (.+)$/, m => (STATUS[m[1]] ? '· ' + STATUS[m[1]] : null)],
+    [/^Pack · Seal · Join · reference (\w+)$/, m => `اجمع · اختم · انضم · الرقم المرجعي ${m[1]}`],
+    [/^(\d+) items? from (\d+) producers?$/, m => `عدد القطع ${m[1]} من عدد المنتجين ${m[2]}`],
+    [/^(\d+)% → (\d+)% of the estimated target\.$/, m => `${m[1]}% ← ${m[2]}% من الهدف التقديري.`],
+    [/^Sealed Liwa Box, reference (\w+), (\d+) producers?$/, m => `صندوق ليوا مختوم، الرقم المرجعي ${m[1]}، عدد المنتجين ${m[2]}`],
+    [/^Tell Liwa what you would like from (.+)\.$/, m => `أخبر ليوا بما تريده من ${m[1]}.`],
+    [/^estimated (AED [\d.,]+)$/, m => `تقديري ${m[1]}`],
+    [/^(.+) · (.+) · estimated (AED [\d.,]+), confirmed at harvest$/, m => `${m[1]} · ${m[2]} · سعر تقديري ${m[3]}، يُؤكَّد عند الحصاد`],
+    [/^(.+?) · summer$/, m => `${m[1]} · صيفي`],
+    [/^(Abu Dhabi|Al Ain|Dubai|Sharjah \/ Northern Emirates|Ruwais \/ Madinat Zayed):$/, m => city(m[1]) + ':'],
+    [/^· (\d+) box(?:es)? from (\d+) (?:person|people)$/, m => `· عدد الصناديق ${m[1]} من عدد الأشخاص ${m[2]}`],
+    [/^Nobody in (.+) has asked yet\. Be the first\.$/, m => `لم يطلب أحد في ${city(m[1])} بعد. كن الأول.`],
+    [/^No run to (.+) yet\.$/, m => `لا توجد رحلة إلى ${city(m[1])} بعد.`],
+    [/^Tell producers what you want\. When enough people in (.+) ask, a producer can propose a run\.$/, m => `أخبر المنتجين بما تريده. عندما يطلب عدد كافٍ من الناس في ${city(m[1])}، يمكن للمنتج اقتراح رحلة.`],
+    [/^What should Liwa bring to (.+)\?$/, m => `ماذا تُحضر ليوا إلى ${city(m[1])}؟`],
+    [/^Invite others in (.+)$/, m => `ادعُ آخرين في ${city(m[1])}`],
+    [/^Interest sent: (\d+) × (.+) for (.+?)\. Reference$/, m => `تم إرسال الاهتمام: ${m[1]} × ${EXACT[m[2]] || m[2]} إلى ${city(m[3])}. الرقم المرجعي`],
+    [/^\. This is not a reservation; you can withdraw it in My Box\.$/, () => '. هذا ليس حجزًا؛ يمكنك سحبه من صندوقي.'],
+    [/^Interest registered: (\d+) × (.+) for (.+?)\. This is not an order\. You can withdraw it under “My reservations”\.$/, m => `تم تسجيل الاهتمام: ${m[1]} × ${m[2]} إلى ${city(m[3])}. هذا ليس طلبًا. يمكنك سحبه من "صندوقي".`],
+    [/^Today, (\d{1,2}) (\w+) (\d{4}): by the calendar,$/, m => `اليوم، ${m[1]} ${MON[m[2]] || m[2]} ${m[3]}: حسب التقويم،`],
+    [/^Previewing: (.+)$/, m => `معاينة: ${STAGE[m[1]] || m[1]}`],
+    [/^Calendar stage (\d) of 5$/, m => `مرحلة التقويم ${m[1]} من 5`],
+    [/^Progress went down from (\d+)% to (\d+)% since you last looked, because of cancellations or a change in the producer's costs or delivery option\.$/, m => `انخفض التقدم من ${m[1]}% إلى ${m[2]}% منذ آخر زيارة لك، بسبب إلغاءات أو تغيير في تكاليف المنتج أو خيار التوصيل.`],
+    [/^This phone already has reservation (\w+) on this run\. To change it, cancel it under “My reservations” first\.$/, m => `لدى هذا الهاتف حجز ${m[1]} في هذه الرحلة. لتغييره، ألغِه أولًا من "صندوقي".`],
+    [/^This phone already registered interest for this product and city\. Withdraw it under “My reservations” to change the amount\.$/, () => 'سجّل هذا الهاتف اهتمامًا بهذا المنتج وهذه المدينة مسبقًا. اسحبه من "صندوقي" لتغيير الكمية.'],
+    [/^· reservation · (.+)$/, m => `· حجز · ${st(m[1])}`], [/^· harvest interest · (.+)$/, m => `· اهتمام بالحصاد · ${st(m[1])}`],
+    [/^(\d+) × (.+) · (.+) · calendar stage now: (.+)$/, m => `${m[1]} × ${m[2]} · ${city(m[3])} · مرحلة التقويم الآن: ${STAGE[m[4]] || m[4]}`],
+    [/^No reservation or harvest interest with that reference in the current (demo|pilot) data\.$/, m => `لا يوجد حجز أو اهتمام بالحصاد بهذا الرقم المرجعي في بيانات ${m[1] === 'demo' ? 'الوضع التجريبي' : 'التجربة الحية'} الحالية.`],
+    [/^You have (\d+) reservations? to reconfirm\.$/, m => `لديك حجوزات تحتاج إلى إعادة تأكيد: ${m[1]}.`],
+    [/^Open runs you could add their products to: (.+) · Producer updates: none published in this version\.$/, m => `رحلات مفتوحة يمكنك إضافة منتجاتهم إليها: ${m[1] === 'none right now' ? 'لا توجد حاليًا' : m[1].split(', ').map(city).join('، ')} · تحديثات المنتج: لم يُنشر شيء في هذه النسخة.`],
+    [/^Photo approved by (.+)$/, m => `صورة وافق عليها ${m[1]}`],
+    [/^(.+): (\d+) participations?\. Open profile$/, m => `${m[1]}: المشاركات ${m[2]}. افتح الملف`],
+    [/^Illustration of a date palm in the (.+) stage$/, m => `رسم توضيحي لنخلة في مرحلة ${STAGE[m[1].replace(/^./, c => c.toUpperCase())] || m[1]}`],
+    [/^(.+)\. Your reservation code is kept on this phone; tap “Retry submission” when you have signal\. It will not be added twice\.$/, m => `${EXACT[m[1] + '.'] || m[1] + '.'} رمز حجزك محفوظ على هذا الهاتف؛ اضغط "أعد الإرسال" عند توفر الشبكة. لن يُضاف مرتين.`],
+    /* producer console patterns (short ones only) */
+    [/^Liwa → (.+?) · (.+?) · (Dedicated trip|Existing producer journey|Courier)$/, m => `ليوا ← ${city(m[1])} · ${st(m[2])} · ${EXACT[m[3]]}`],
+    [/^Move to: (.+)$/, m => `انقل إلى: ${st(m[1])}`], [/^Run moved to: (.+)$/, m => `نُقلت الرحلة إلى: ${st(m[1])}`],
+    [/^(.+) · (Better alternative available|Seasonal opportunity|Developing demand)$/, m => `${city(m[1])} · ${EXACT[m[2]]}`],
+    [/^(\d+)% of the break-even target$/, m => `${m[1]}% من هدف التعادل`]
+  ];
+
+  function tr(s, attr) {
+    const mm = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); const core = mm[2].replace(/\s+/g, ' ');
+    if (!core || !/[A-Za-z]/.test(core)) return null;
+    let out = EXACT[core];
+    if (out == null) for (const [re, f, only] of PATTERNS) { if (only === 'attr' && !attr) continue; const m = re.exec(core); if (m) { out = f(m); if (out != null) break; } }
+    return out == null ? null : mm[1] + out + mm[3];
+  }
+
+  /* ---------- applying it to the page, and undoing it ---------- */
+  const SKIP = '#askPanel, #askFab, script, style, textarea, [data-noi18n], .code';
+  const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+  const origText = new WeakMap(), wroteText = new WeakMap(), origAttr = new WeakMap();
+  const isAr = () => LG.site() === 'ar';
+  function doText(t) {
+    const p = t.parentElement; if (!p || p.closest(SKIP)) return;
+    const v = t.nodeValue;
+    if (isAr()) {
+      if (wroteText.get(t) === v) return;
+      const x = tr(v); if (x == null || x === v) return;
+      origText.set(t, v); wroteText.set(t, x); t.nodeValue = x;
+    } else if (origText.has(t) && wroteText.get(t) === v) { t.nodeValue = origText.get(t); origText.delete(t); wroteText.delete(t); }
+  }
+  function doAttrs(el) {
+    if (el.closest(SKIP)) return;
+    let o = origAttr.get(el);
+    for (const a of ATTRS) {
+      if (!el.hasAttribute(a)) continue;
+      const v = el.getAttribute(a);
+      if (isAr()) {
+        if (o && o[a] && o[a].w === v) continue;
+        const x = tr(v, true); if (x == null || x === v) continue;
+        if (!o) { o = {}; origAttr.set(el, o); } o[a] = { e: v, w: x }; el.setAttribute(a, x);
+      } else if (o && o[a] && o[a].w === v) { el.setAttribute(a, o[a].e); delete o[a]; }
+    }
+  }
+  function walk(node) {
+    if (node.nodeType === 3) return doText(node);
+    if (node.nodeType !== 1) return;
+    if (node.matches(SKIP)) return;
+    doAttrs(node);
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => (n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    let n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+  }
+  let titleEn = document.title;
+  function all() {
+    walk(document.body);
+    if (isAr()) { if (document.title !== EXACT[titleEn]) titleEn = document.title; document.title = EXACT[titleEn] || document.title; } else document.title = titleEn;
+    const b = document.getElementById('langBtn');
+    if (b) { const ar = isAr(); b.textContent = ar ? 'English' : 'عربي'; b.lang = ar ? 'en' : 'ar'; b.setAttribute('aria-label', ar ? 'Switch to English' : 'التبديل إلى العربية'); }
+    const pn = document.getElementById('langNoteProd'); if (pn) pn.hidden = !isAr();
+  }
+  const mo = new MutationObserver(list => {
+    for (const r of list) {
+      if (r.type === 'childList') r.addedNodes.forEach(walk);
+      else if (r.type === 'characterData') doText(r.target);
+      else if (r.type === 'attributes') doAttrs(r.target);
+    }
+  });
+  function addSwitch() {
+    const top = document.querySelector('.top-r'); if (!top || document.getElementById('langBtn')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'langBtn'; b.className = 'lang-btn'; b.setAttribute('data-noi18n', '');
+    b.addEventListener('click', () => LG.set(isAr() ? 'en' : 'ar', { from: 'site' }));
+    top.insertBefore(b, top.firstChild);
+    const pc = document.getElementById('v-producer');
+    if (pc) { const p = document.createElement('p'); p.id = 'langNoteProd'; p.className = 'fine lang-note'; p.lang = 'ar'; p.setAttribute('data-noi18n', '');
+      p.textContent = 'العناوين والأزرار في لوحة المنتج بالعربية؛ أما جمل التحليل التفصيلية ونموذج إعداد التجربة فما زالت بالإنجليزية في هذه النسخة.'; pc.insertBefore(p, pc.firstChild); }
+  }
+  addSwitch(); all();
+  mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  LG.on(() => all());
+  root.LiwaSite = { t: s => (isAr() ? (tr(s) || s) : s), tr, apply: all };
+})(window);

@@ -6,7 +6,7 @@ import { dirname, resolve } from 'node:path';
 import { launch, reporter, assert } from './cdp.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 8766, URL = `http://127.0.0.1:${PORT}/index.html`;
+const PORT = 8766, URL = `http://127.0.0.1:${PORT}/index.html?lang=en`; // English: the tests check English wording
 const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', ROOT], { stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 800));
 const b = await launch({ port: 9334 });

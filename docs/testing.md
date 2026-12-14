@@ -171,3 +171,6 @@ Not tested: real phones, screen readers, a real Supabase project, printing on pa
 
 ## 3d. v0.5.1 helper and audio (13 Dec 2026)
 `node tests/assist-acceptance.mjs` → 17 passed, 0 failed. Details in `docs/assistant.md`.
+
+## 3e. v0.6.0 languages (14 Dec 2026)
+`node tests/lang-acceptance.mjs` → 17 passed, 0 failed. The other browser suites now select English first (`?lang=en` or the saved choice) because they check English wording. Details in `docs/languages.md`.

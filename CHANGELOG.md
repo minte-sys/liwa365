@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 (14 Dec 2026) · Arabic website (default), English switch, Hindi in the helper
+- The website opens in **Arabic, right to left**; one tap on "English" switches it, the choice is saved, and `?lang=en` in a link forces English (for judges). New `js/lang.js`, `js/i18n-site.js`.
+- **Ask Liwa** answers in Arabic, English or Hindi from the same rules and live data (`js/assist-i18n.js`), with an عربي / EN / हिंदी switch; Arabic and Hindi keywords added.
+- **Read-aloud** picks Arabic, Hindi or English voices and says when the phone has none; **voice typing** listens in the chosen language.
+- Producer console: tabs, headings, labels and buttons in Arabic; detailed analysis sentences and pilot set-up stay English (noted on screen).
+- Not changed: data, money engine, database, reservation logic. Arabic and Hindi not yet checked by a native speaker. See `docs/languages.md`.
+- Tests: new `tests/lang-acceptance.mjs` (17). Existing browser suites now run with English selected.
+
 ## 0.5.1 (13 Dec 2026) · "Ask Liwa" helper and read-aloud
 - Added `js/assist.js`: a rule-based helper (no AI service, no network calls) that answers from live public app data and this phone's own reservations, never costs; English answers, some Arabic keywords understood.
 - Added Listen buttons (phone's built-in speech) on runs, producer stories, harvest stages, the seal screen and helper answers; optional voice typing after a consent notice.

@@ -15,7 +15,7 @@ const ev = s => b.evaluate(s);
 const $t = sel => ev(`return document.querySelector(${JSON.stringify(sel)})?.textContent || ''`);
 const click = async sel => { await ev(`document.querySelector(${JSON.stringify(sel)}).click()`); await b.sleep(200); };
 async function fresh(search = '') {
-  await b.goto(BASE); await ev(`localStorage.clear(); sessionStorage.clear();`);
+  await b.goto(BASE); await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('liwa365_lang','en');`);
   await b.goto('about:blank'); await b.goto(BASE.replace('index.html', 'index.html' + search)); await ev(`window.__lwToday='2026-12-13T10:00:00+04:00'; await window.__lw.reload();`); await b.sleep(300);
 }
 const ans = q => ev(`return window.LiwaAssist.answer(${JSON.stringify(q)})`);
@@ -72,10 +72,11 @@ try {
     const r = await ans('rutab price');
     assert(/estimated AED 70, confirmed at harvest/.test(r.text) && /general calendar/.test(r.text), r.text);
   });
-  await R.t('Arabic keywords are understood (رطب, أبوظبي); answers say they are in English', async () => {
-    assert(/date-palm calendar/.test((await ans('متى موسم الرطب')).text), 'رطب');
-    assert(/Liwa → Abu Dhabi/.test((await ans('هل يوجد رحلة إلى أبوظبي')).text), 'أبوظبي');
-    assert(/English answers/.test(await $t('#askPanel')), 'no language note');
+  await R.t('Arabic questions get Arabic answers from the same data (رطب, أبوظبي); the helper offers عربي / EN / हिंदी', async () => {
+    const a1 = await ans('متى موسم الرطب'), a2 = await ans('هل يوجد رحلة إلى أبوظبي');
+    assert(a1.lang === 'ar' && /التقويم العام للنخيل/.test(a1.text), JSON.stringify(a1));
+    assert(a2.lang === 'ar' && /ليوا ← أبوظبي/.test(a2.text), a2.text);
+    assert(await ev(`return [...document.querySelectorAll('#askPanel [data-asklang]')].map(b=>b.textContent).join('|')`) === 'عربي|EN|हिंदी', 'no language switch');
   });
   await R.t('Unknown question: says it does not know instead of guessing', async () => {
     const a = await ans('what is the weather in Liwa tomorrow');

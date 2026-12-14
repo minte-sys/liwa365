@@ -195,7 +195,7 @@
       ${Art.route(run, j, { key: 'h-' + run.id, big: true })}
       <div class="j-figs"><div><b>${j.pct}%</b><span>of the estimated target</span></div><div><b>${j.orders}</b><span>reservation${j.orders === 1 ? '' : 's'} so far</span></div>
         <div><b>${j.needsProducer ? 'Needed' : 'Done'}</b><span>producer approval</span></div><div><b>${j.needsReconfirm ? 'Needed' : 'Done'}</b><span>customer reconfirmation</span></div></div>
-      <p class="next">${esc(LJ.nextStepText(j))} <button type="button" class="speak" data-speak="${esc(`Liwa to ${run.city}. ${j.pct} percent of the estimated target. ${j.label}. ${LJ.nextStepText(j)}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button></p>
+      <p class="next">${esc(LJ.nextStepText(j))} <button type="button" class="speak" data-speak-run="${esc(run.id)}" data-speak="${esc(`Liwa to ${run.city}. ${j.pct} percent of the estimated target. ${j.label}. ${LJ.nextStepText(j)}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button></p>
       <p class="fine">The van shows <b>financial progress</b> toward the estimated cost of the trip. It is not a vehicle location.${j.pct >= 100 && j.needsProducer ? ' 100% means the estimated target only: producer approval, stock and your reconfirmation are still needed.' : ''}${run.proposed ? ' Proposed date: not confirmed.' : ''}</p>
       <ol class="milestones" aria-label="Milestones">${j.milestones.map(m => `<li class="${m.done ? 'done' : ''}">${m.done ? Art.icon('i-check') : Art.icon('i-lock')}<span>${esc(m.label)}</span></li>`).join('')}</ol>
       <p class="fine">Pickup: ${esc(run.pickup)}. Submitting is not a purchase. The run only goes ahead after producer approval and your reconfirmation. Percentages are estimates from the producer's costs, which stay private.</p>
@@ -288,7 +288,7 @@
     $('sealStep').textContent = `Pack · Seal · Join · reference ${code}`;
     $('sealJoin').innerHTML = `<p><b>${sum.items} item${sum.items === 1 ? '' : 's'} from ${sum.producers} producer${sum.producers === 1 ? '' : 's'}</b>, saved as reservation <b class="code">${esc(code)}</b>.</p>
       ${Art.route(run, jNow, { key: 'seal-' + run.id, from: jBefore.markerT })}
-      <p class="join-msg">Your reservation has brought Liwa a little closer to your city.</p><button type="button" class="speak" data-speak="${esc(`Your box is sealed. Reservation ${code.split('').join(' ')}. Your reservation has brought Liwa a little closer to your city. ${unlocked ? 'The estimated target is reached, but this is not a confirmed delivery yet.' : ''}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button>
+      <p class="join-msg">Your reservation has brought Liwa a little closer to your city.</p><button type="button" class="speak" data-speak-seal="${unlocked ? 1 : 0}" data-code="${esc(code)}" data-speak="${esc(`Your box is sealed. Reservation ${code.split('').join(' ')}. Your reservation has brought Liwa a little closer to your city. ${unlocked ? 'The estimated target is reached, but this is not a confirmed delivery yet.' : ''}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button>
       <p class="fine">${jBefore.pct}% → ${jNow.pct}% of the estimated target.</p>
       ${unlocked ? `<p class="milestone"><b>The estimated target is reached.</b> This is not a confirmed delivery yet: the producer must review and confirm stock, then everyone reconfirms and the organiser approves.</p>` : ''}`;
     ov.hidden = false; ov.classList.toggle('still', reduce); ov.classList.remove('done'); void ov.offsetWidth; ov.classList.add('play');
@@ -464,7 +464,7 @@
     $('seasonNow').innerHTML = `Today, ${esc(t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}: by the calendar, <b>${esc(LJ.HARVEST_STAGES[idx].name)}</b>. Estimated rutab harvest window: roughly late June to August, depending on variety and farm.${previewStage != null && previewStage !== idx ? ` <span class="tag">Previewing: ${esc(LJ.HARVEST_STAGES[show].name)}</span>` : ''}`;
     $('timeline').innerHTML = LJ.HARVEST_STAGES.map((s, i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}${i === show ? ' shown' : ''}">
       <button type="button" data-stage="${i}" aria-pressed="${i === show}"><span class="dot" aria-hidden="true">${i < idx ? Art.icon('i-check') : i + 1}</span><span><b>${esc(s.name)}</b> <span class="when">${esc(s.when)}</span><br><span class="tt">${esc(s.title)}</span>${i === idx ? ' <span class="tag now">Now</span>' : ''}</span></button>
-      ${i === show ? `<p>${esc(s.text)} <button type="button" class="speak" data-speak="${esc(`${s.name}. ${s.title}. ${s.text}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button></p>` : ''}</li>`).join('');
+      ${i === show ? `<p>${esc(s.text)} <button type="button" class="speak" data-speak-stage="${i}" data-speak="${esc(`${s.name}. ${s.title}. ${s.text}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button></p>` : ''}</li>`).join('');
     const mineP = mine.all().filter(m => m.type === 'pledge');
     $('myHarvest').innerHTML = mineP.length ? `<ul class="list">${mineP.map(m => {
       const p = db.pledges.find(x => x.id === m.id), st = p ? p.status : 'unknown';
