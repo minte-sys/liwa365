@@ -9,9 +9,33 @@ Liwa Festival visitors meet dates, honey and craft producers once a year, then g
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
 - **Try it:** https://minte-sys.github.io/liwa365/?lang=en (English) or https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top). Both open in **Demo** mode with fictional producers.
-- **Status (14 Dec 2026, v0.6):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper; 52 unit tests, 122 browser tests and 85 database checks passed when run on 13–14 Dec; the automated cross-device test was not run. A Supabase pilot database is set up with clearly labelled TEST producers and a two-phone check passed on 13 Dec. **No real producer or visitor has used it yet.**
+- **Status (14 Dec 2026, v0.7):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper; 52 unit tests, 147 browser tests and 85 database checks passed when run on 13–14 Dec; the automated cross-device test was not run. A Supabase pilot database is set up with clearly labelled TEST producers and a two-phone check passed on 13 Dec. **No real producer or visitor has used it yet.**
 
 ---
+
+## 0. Demo path: "I tasted this in Liwa. I want it again in my city." (v0.7)
+A festival stall shows a QR card for **one product**. Scanning it opens that product, and the visitor can reserve just that item for pickup in their city.
+
+**Try it (Demo mode: fictional producers and prices, clearly labelled)**
+- English: https://minte-sys.github.io/liwa365/?src=qr&lang=en#product=demo-honey
+- Arabic (default): https://minte-sys.github.io/liwa365/?src=qr#product=demo-honey
+- Other demo products: `demo-khalas`, `demo-stuffed`, `demo-dibs`, `demo-sadu`; summer harvest (interest only): `demo-rutab2`, `demo-rutab5`.
+
+**What the visitor sees:** the product, its maker, pack size and price, then one main button: **Reserve for pickup** when a run accepts reservations, or **Register interest** when none does (or for next summer's harvest). Before tapping Reserve they see the total, the pickup city, the pickup place (or "Location not yet confirmed"), the date and the run's real status, with "Not a payment" and "Not a pickup confirmation". After reserving they get an 8-character reference and are told to find it in **My Box**, where they can cancel.
+
+**The producer payoff (same demo):** tap **Producers**. The sample run "Liwa → Abu Dhabi" (fictional) shows the new order in Overview and in the Operations packing list. On the Intelligence tab, **Smart Rescue** compares the dedicated trip, the producer's existing journey (a fictional, entered option) and waiting, using only entered costs. Reaching the target never confirms delivery on its own: the producer reviews, customers reconfirm and the organiser approves.
+
+**Pilot (shared database, TEST data):** in Pilot mode, go to Producers → Operations → Festival QR cards and pick a product. The card's link has the form `https://minte-sys.github.io/liwa365/?src=qr&mode=pilot#product=<product id>`. Phone A scans it and reserves; phone B (organiser, PIN) sees it under Operations → Packing list.
+
+**15 Dec real-phone checklist** (tick each one on a real phone; none of this has been tried on a real phone yet)
+1. Phone A, private/incognito tab: scan the Pilot QR card. The product opens (not the home page), in Arabic. Tap "English" and it stays on the same product.
+2. Without help, the tester can say the price, the pickup city and place (or that it is not confirmed yet), and that nothing is paid now.
+3. Tap **Reserve for pickup**. A reference appears. Write it down.
+4. My Box shows the same reference. "Look up a reference" finds it.
+5. Phone B: Pilot → Producers → PIN → Operations: the item is in the packing list.
+6. Phone A: Cancel in My Box. Phone B: reload; the order is gone from the packing list.
+7. A product link with a wrong ID shows "This product is not available here" and nothing is reserved.
+8. Read-aloud and the helper are optional: the steps above must work without them (`?assistant=off` to hide the helper).
 
 ## 1. Problem
 Liwa family producers get a burst of customers during the festival season, then lose them. Reconnecting on WhatsApp is easy and free; the hard part is **delivery**: one box to one customer in Abu Dhabi or Dubai is rarely worth a 460–680 km round trip, and the produce visitors want most (fresh rutab) is harvested in **summer**, six months after the winter festival.
@@ -113,6 +137,8 @@ Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
 - `node tests/redesign-acceptance.mjs` (journey, box, harvest, receipt, privacy, layout) → 27 passed, 0 failed.
 - `node tests/v05-acceptance.mjs` (Intelligence, Smart Rescue, Fair Share, wishes, proposed runs, seal success and failure, reduced motion, profiles, QR decoding, Oasis, onboarding, privacy, 320–1280 px) → 32 passed, 0 failed.
 - `node tests/assist-acceptance.mjs` (helper and audio) → 17 passed, 0 failed.
+- `node tests/p0-acceptance.mjs` (v0.7 stall QR → product → one-item reservation → My Box → cancel, closed and missing runs, English and Arabic; run 14 Dec) → 16 passed, 0 failed.
+- `node tests/p0-two-device.mjs` (two browser profiles against the real `supabase/schema.sql` on LOCAL PostgreSQL 16 through `tests/pg-rest-shim.mjs`, a test-only stand-in for Supabase's REST API; not the real Supabase project; run 14 Dec) → 9 passed, 0 failed.
 - `node tests/lang-acceptance.mjs` (Arabic default, English switch, Hindi helper, voices, privacy in three languages; run 14 Dec) → 17 passed, 0 failed.
 - `supabase/test-schema.sql` on local PostgreSQL 16 → 85 passed, 0 failed (not a real Supabase project).
 Details: [docs/testing.md](docs/testing.md). Two-phone test plan: [docs/two-phone-test.md](docs/two-phone-test.md).

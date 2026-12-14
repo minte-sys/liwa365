@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 (14 Dec 2026) · P0: stall QR → product → reservation
+- **Product page** `#product=<id>`: product, maker, pack size, price and one main action: "Reserve for pickup" (when a run accepts reservations) or "Register interest" (no reservable run → city wish with the product preselected; summer product → harvest interest). Missing product: explanation and ways forward, nothing reserved.
+- **Reserve one item**: choose the run if several, quantity 1–10; total, pickup city, pickup place or "Location not yet confirmed", date, run status and "not a payment / not a pickup confirmation" are shown before the button. Reference and the way back to My Box afterwards. "Add other products to the same run" opens that run's box with the item in it.
+- One shared reservation path (`placeReservation` in `js/app.js`) for the box and the product page: same pending-key retry, same one-reservation-per-phone-per-run rule, same data layer and SQL. Closed runs are refused by the app and by the data layer.
+- **QR cards are per product** ("Tasted it here? Get it again in your city."). Links carry `mode=pilot` when made in Pilot mode; `?mode=pilot|demo` opens that mode. QR visits are still counted per producer only.
+- Language: product links keep `?lang=`; Arabic wording for the new screens.
+- Tests: new `tests/p0-acceptance.mjs` (16) and `tests/p0-two-device.mjs` (9, local PostgreSQL via the test-only `tests/pg-rest-shim.mjs`). The v0.5 QR test now expects the product link (changed on purpose).
+- Not done (P1, after the 15 Dec test): box animation on the product page, maker detail.
+
 ## 0.6.0 (14 Dec 2026) · Arabic website (default), English switch, Hindi in the helper
 - The website opens in **Arabic, right to left**; one tap on "English" switches it, the choice is saved, and `?lang=en` in a link forces English (for judges). New `js/lang.js`, `js/i18n-site.js`.
 - **Ask Liwa** answers in Arabic, English or Hindi from the same rules and live data (`js/assist-i18n.js`), with an عربي / EN / हिंदी switch; Arabic and Hindi keywords added.

@@ -174,3 +174,8 @@ Not tested: real phones, screen readers, a real Supabase project, printing on pa
 
 ## 3e. v0.6.0 languages (14 Dec 2026)
 `node tests/lang-acceptance.mjs` → 17 passed, 0 failed. The other browser suites now select English first (`?lang=en` or the saved choice) because they check English wording. Details in `docs/languages.md`.
+
+## 3f. v0.7.0 P0: stall QR to reservation (14 Dec 2026)
+- `node tests/p0-acceptance.mjs` → 16 passed, 0 failed (demo data, fresh storage per scan, English and Arabic).
+- `node tests/p0-two-device.mjs` → 9 passed, 0 failed. It needs local PostgreSQL 16 (`PGHOST`, `PGPORT`, `PGUSER`; defaults `/tmp/pg`, 5544, postgres). It creates a throwaway database from `supabase/schema.sql` and the example seed, sets a random throwaway PIN, and serves the app with a test `config.js` that points at `tests/pg-rest-shim.mjs`. Two separate browser profiles act as two phones. This checks the app's shared-mode code against the real SQL functions and privileges; it is **not** a test of the live Supabase project, its network or real phones.
+- `supabase/test-schema.sql` re-run 14 Dec on a fresh database → 85 passed, 0 failed (no SQL changed in v0.7).

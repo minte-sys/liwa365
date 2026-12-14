@@ -419,3 +419,18 @@ body[data-view=producer] .logo circle:first-child{fill:#2F6A50;stroke:#C5A059;st
 [dir=rtl] svg.route,[dir=rtl] .code,[dir=rtl] .lookup input{direction:ltr}
 [dir=rtl] .ic-back,[dir=rtl] .to-prod.back .ic{transform:scaleX(-1)}
 [dir=rtl] .skip{left:auto;right:-999px}[dir=rtl] .skip:focus{right:8px}
+
+/* ---------- v0.7 product page (stall QR → reservation) ---------- */
+.prod-head{display:flex;gap:12px;align-items:center}.prod-head .pa{width:64px;height:64px;flex:none}.prod-head h2{margin:2px 0 0;font-size:26px;line-height:1.2}
+.pfacts{margin:12px 0 0;display:grid;gap:6px}.pfacts div{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.pfacts dt{flex:0 0 84px;color:var(--muted);font-size:13.5px}.pfacts dd{margin:0}
+.tag-demo{margin:10px 0 0;color:var(--demo)}
+.prod-reserve h3,.prod-done h3{margin:0 0 8px}
+.runpick{border:0;padding:0;margin:0 0 10px}.runpick legend{font-weight:700;margin-bottom:4px}
+.runpick .opt{display:flex;gap:8px;align-items:center;min-height:44px;padding:4px 0;border-bottom:1px solid var(--line)}.runpick input{width:20px;height:20px;flex:none}
+.qtyrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 10px;font-weight:700}
+.prodsum{margin:0 0 8px}
+.provisional{margin:8px 0 12px;padding-left:18px;font-size:14.5px}.provisional li{margin:3px 0}
+[dir=rtl] .provisional{padding-left:0;padding-right:18px}
+.btn.big{width:100%;min-height:52px;font-size:17px}
+.prod-done{border:2px solid var(--palm)}

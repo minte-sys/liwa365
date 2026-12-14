@@ -9,6 +9,7 @@
   const Art = window.LiwaArt, LJ = window.LJ;
 
   let mode = LiwaData.safeStore.get(MODE_KEY) === 'pilot' ? 'pilot' : 'demo';
+  { const qm = new URLSearchParams(location.search).get('mode'); if (qm === 'pilot' || qm === 'demo') mode = qm; } // product and QR links carry the mode they were made in
   let api = null, db = null, mine = null;
   let openRunId = null, cart = {}, pendingId = null, busy = false, pledgePendingId = null;
 
@@ -68,13 +69,13 @@
     }
   }
   function renderAll() {
-    renderDiscover(); renderRuns(); if (openRunId) renderRunDetail(); renderPledgeForm(); renderPledgeStats(); renderHarvestJourney(); renderMine(); renderWish(); if (curPanel === 'profile' && profileId) renderProfile(profileId);
+    renderDiscover(); renderRuns(); if (openRunId) renderRunDetail(); renderPledgeForm(); renderPledgeStats(); renderHarvestJourney(); renderMine(); renderWish(); if (curPanel === 'profile' && profileId) renderProfile(profileId); if (curPanel === 'product' && !busy) renderProduct();
     if (!$('v-producer').hidden) renderProducer();
     placeRoutes();
   }
 
   /* ---------------- navigation ---------------- */
-  const PANELS = ['discover', 'runs', 'pledge', 'mine', 'wish', 'profile'];
+  const PANELS = ['discover', 'runs', 'pledge', 'mine', 'wish', 'profile', 'product'];
   let curPanel = 'discover';
   function go(v) {
     ['visitor', 'producer', 'about'].forEach(x => { $('v-' + x).hidden = x !== v; const n = $('n-' + x); if (n) n.setAttribute('aria-current', x === v ? 'page' : 'false'); });
@@ -166,11 +167,12 @@
     if (navigator.share) { try { await navigator.share({ title: 'Liwa365 · Liwa → ' + run.city, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
   }
-  function openRun(id) {
+  function openRun(id, startItems) {
     sub('runs');
     openRunId = id; cart = {}; prevItems = 0; prevQty = {}; block('resBlock', null);
     const pend = mine.pending().reservation;
     if (pend && pend.runId === id) { cart = Object.assign({}, pend.items); }
+    else if (startItems) cart = Object.assign({}, startItems); // from a product page: start the box with that item
     $('runList').hidden = true; $('runsIntro').hidden = true; $('runDetail').hidden = false; $('resDone').hidden = true; $('btnReserve').disabled = false;
     $('btnReserve').textContent = pend && pend.runId === id ? 'Retry submission (safe, no duplicate)' : 'Submit reservation';
     if (pend && pend.runId === id) block('resBlock', ['Your last submission may not have reached the database. Tap “Retry submission”: it reuses the same reservation code, so nothing is added twice.']);
@@ -228,54 +230,68 @@
     renderTotal();
   }
 
-  async function reserve() {
-    if (busy) return;
-    const run = db.runs.find(r => r.id === openRunId);
-    const errors = LF.validateItems(cart, db.products.filter(p => p.season === 'now'));
-    if (errors.length) return block('resBlock', errors);
+  const OPEN_STATUSES = ['collecting', 'producer_review']; // the only stages that accept reservations (also enforced by the data layer and SQL)
+  const RES_LABELS = { idle: 'Submit reservation', retry: 'Retry submission (safe, no duplicate)' };
+  /**
+   * The one reservation path for the run page box AND the single-product page. Same pending-key retry,
+   * same one-reservation-per-phone-per-run rule, same data adapter. Returns {id, code, jBefore, jNow, runNow} or null.
+   */
+  async function placeReservation(run, items, show, btn, labels) {
+    if (!run || !OPEN_STATUSES.includes(run.status)) { show(['This run is no longer taking reservations.']); return null; }
+    const errors = LF.validateItems(items, db.products.filter(p => p.season === 'now'));
+    if (errors.length) { show(errors); return null; }
     let pend = mine.pending().reservation;
     if (!pend || pend.runId !== run.id) {
       const active = mine.all().find(m => m.type === 'reservation' && m.runId === run.id && (db.reservations.find(r => r.id === m.id) || {}).status !== 'cancelled' && db.reservations.some(r => r.id === m.id));
-      if (active) return block('resBlock', [`This phone already has reservation ${active.id.slice(0, 8).toUpperCase()} on this run. To change it, cancel it under “My reservations” first.`]);
-      pend = { id: LiwaData.uuid(), tok: LiwaData.token(), runId: run.id, items: Object.assign({}, cart) };
-    } else pend.items = Object.assign({}, cart);
-    try { mine.setPending('reservation', pend); } catch (e) { return block('resBlock', [e.message]); }
-    block('resBlock', null); busy = true; $('btnReserve').disabled = true; $('btnReserve').textContent = 'Submitting…';
+      if (active) { show([`This phone already has reservation ${active.id.slice(0, 8).toUpperCase()} on this run. To change it, cancel it under “My reservations” first.`]); return null; }
+      pend = { id: LiwaData.uuid(), tok: LiwaData.token(), runId: run.id, items: Object.assign({}, items) };
+    } else pend.items = Object.assign({}, items);
+    try { mine.setPending('reservation', pend); } catch (e) { show([e.message]); return null; }
+    show(null); busy = true; btn.disabled = true; btn.textContent = 'Submitting…';
     const jBefore = LJ.journeyState(run, analyse(run));
     const { id, tok } = pend;
     try {
-      const r = await api.createReservation({ id, runId: run.id, items: Object.assign({}, cart), tok });
+      const r = await api.createReservation({ id, runId: run.id, items: Object.assign({}, items), tok });
       if (r === 'exists') toast('Already received. Nothing was added twice.');
-      if (!mine.all().some(m => m.id === id)) mine.add({ type: 'reservation', id, tok, runId: run.id, items: Object.assign({}, cart), createdAt: new Date().toISOString(), sharedAt: null });
+      if (!mine.all().some(m => m.id === id)) mine.add({ type: 'reservation', id, tok, runId: run.id, items: Object.assign({}, items), createdAt: new Date().toISOString(), sharedAt: null });
       mine.setPending('reservation', null);
       await reload();
-      const code = LJ.refOf(id), sent = Object.assign({}, cart);
-      const sum = LJ.boxSummary(sent, db.products.filter(p => p.season === 'now'));
-      const runNow = db.runs.find(r => r.id === run.id) || run, jNow = LJ.journeyState(runNow, analyse(runNow));
-      const lines = sum.lines.map(l => `${l.qty} x ${l.name}`).join('\n');
-      const msg = `Liwa365 reservation ${code} (not yet confirmed)\nRun: Liwa to ${run.city}, ${fmtDay(run.date)} ${run.time}\nPickup: ${run.pickup}\n${lines}\nTotal on pickup: ${aed(sum.total)}`;
-      $('resDone').hidden = false;
-      $('resDone').innerHTML = `<div class="rc-head">${Art.logo()}<div><p class="kicker">Community participation receipt</p><h3 class="display">Your box is on the journey</h3></div></div>
-        <p><b>Reservation submitted.</b> Code <b class="code">${esc(code)}</b>. Status: <b>submitted, not yet confirmed</b>.</p>
-        <dl class="rc">
-          <div><dt>Run</dt><dd>Liwa → ${esc(run.city)}, ${fmtDay(run.date)} · ${esc(run.pickup)}</dd></div>
-          <div><dt>In your box</dt><dd>${sum.lines.map(l => `${l.qty} × ${esc(l.name)}`).join('<br>')}</dd></div>
-          <div><dt>Producers you are supporting</dt><dd>${sum.producers} (${sum.producerIds.map(pid => esc(producerName(pid))).join(', ')})</dd></div>
-          <div><dt>Potential purchase value</dt><dd>${aed(sum.total)} <span class="fine">paid on pickup only if the run goes ahead. It is not income for any producer until the run is completed.</span></dd></div>
-          <div><dt>The run now</dt><dd>${jNow.pct}% of the estimated target · ${esc(jNow.label)}</dd></div>
-        </dl>
-        <p class="muted">Next: the producer reviews the run. If it goes ahead you will be asked to reconfirm in “My Box”. Nothing is sent to you automatically, so keep your code.</p>
-        <div class="run-actions"><a class="btn primary small" id="waShare" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share reservation via WhatsApp</a>
-        <button type="button" class="btn ghost small" data-share="${esc(run.id)}">${Art.icon('i-share')} Invite others to this run</button>
-        <button type="button" class="btn ghost small" id="icsBtn">${Art.icon('i-cal')} Add tentative calendar entry</button></div>`;
-      $('waShare').addEventListener('click', () => mine.update(id, { sharedAt: new Date().toISOString() }));
-      $('icsBtn').addEventListener('click', () => download(`liwa-run-${run.id}-tentative.ics`, LF.ics(run, run.status === 'scheduled'), 'text/calendar'));
-      cart = {}; prevItems = 0; prevQty = {}; renderRunDetail(); playSeal(code, sum, runNow, jBefore, jNow); $('resDone').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      busy = false; $('btnReserve').disabled = false; $('btnReserve').textContent = 'Submit reservation';
+      const runNow = db.runs.find(r => r.id === run.id) || run;
+      return { id, code: LJ.refOf(id), jBefore, jNow: LJ.journeyState(runNow, analyse(runNow)), runNow };
     } catch (e) {
-      block('resBlock', [e.message + ' Your reservation code is kept on this phone; tap “Retry submission” when you have signal. It will not be added twice.']);
-      busy = false; $('btnReserve').disabled = false; $('btnReserve').textContent = 'Retry submission (safe, no duplicate)';
+      show([e.message + ' Your reservation code is kept on this phone; tap “Retry submission” when you have signal. It will not be added twice.']);
+      busy = false; btn.disabled = false; btn.textContent = labels.retry;
+      return null;
     }
+  }
+  async function reserve() {
+    if (busy) return;
+    const run = db.runs.find(r => r.id === openRunId);
+    const sent = Object.assign({}, cart);
+    const out = await placeReservation(run, sent, l => block('resBlock', l), $('btnReserve'), RES_LABELS);
+    if (!out) return;
+    const { id, code, jBefore, jNow, runNow } = out;
+    const sum = LJ.boxSummary(sent, db.products.filter(p => p.season === 'now'));
+    const lines = sum.lines.map(l => `${l.qty} x ${l.name}`).join('\n');
+    const msg = `Liwa365 reservation ${code} (not yet confirmed)\nRun: Liwa to ${run.city}, ${fmtDay(run.date)} ${run.time}\nPickup: ${run.pickup}\n${lines}\nTotal on pickup: ${aed(sum.total)}`;
+    $('resDone').hidden = false;
+    $('resDone').innerHTML = `<div class="rc-head">${Art.logo()}<div><p class="kicker">Community participation receipt</p><h3 class="display">Your box is on the journey</h3></div></div>
+      <p><b>Reservation submitted.</b> Code <b class="code">${esc(code)}</b>. Status: <b>submitted, not yet confirmed</b>.</p>
+      <dl class="rc">
+        <div><dt>Run</dt><dd>Liwa → ${esc(run.city)}, ${fmtDay(run.date)} · ${esc(run.pickup)}</dd></div>
+        <div><dt>In your box</dt><dd>${sum.lines.map(l => `${l.qty} × ${esc(l.name)}`).join('<br>')}</dd></div>
+        <div><dt>Producers you are supporting</dt><dd>${sum.producers} (${sum.producerIds.map(pid => esc(producerName(pid))).join(', ')})</dd></div>
+        <div><dt>Potential purchase value</dt><dd>${aed(sum.total)} <span class="fine">paid on pickup only if the run goes ahead. It is not income for any producer until the run is completed.</span></dd></div>
+        <div><dt>The run now</dt><dd>${jNow.pct}% of the estimated target · ${esc(jNow.label)}</dd></div>
+      </dl>
+      <p class="muted">Next: the producer reviews the run. If it goes ahead you will be asked to reconfirm in “My Box”. Nothing is sent to you automatically, so keep your code.</p>
+      <div class="run-actions"><a class="btn primary small" id="waShare" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share reservation via WhatsApp</a>
+      <button type="button" class="btn ghost small" data-share="${esc(run.id)}">${Art.icon('i-share')} Invite others to this run</button>
+      <button type="button" class="btn ghost small" id="icsBtn">${Art.icon('i-cal')} Add tentative calendar entry</button></div>`;
+    $('waShare').addEventListener('click', () => mine.update(id, { sharedAt: new Date().toISOString() }));
+    $('icsBtn').addEventListener('click', () => download(`liwa-run-${run.id}-tentative.ics`, LF.ics(run, run.status === 'scheduled'), 'text/calendar'));
+    cart = {}; prevItems = 0; prevQty = {}; renderRunDetail(); playSeal(code, sum, runNow, jBefore, jNow); $('resDone').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    busy = false; $('btnReserve').disabled = false; $('btnReserve').textContent = RES_LABELS.idle;
   }
 
   /* ---------------- Pack, Seal & Join (only after the reservation was saved) ---------------- */
@@ -356,11 +372,101 @@
       <div class="run-actions"><button type="button" class="btn ${saved ? 'ghost' : 'primary'} small" data-save-producer="${esc(id)}" aria-pressed="${saved}">${saved ? 'Saved on this phone' : 'Save this producer'}</button>
         <button type="button" class="btn ghost small" data-copy="${esc(profileUrl(id, 'link'))}">${Art.icon('i-link')} Copy link</button></div>
       <p class="fine">Saving keeps the producer on this phone only. Liwa365 does not send messages.</p></article>
-      <div class="card"><h3>Available now</h3>${nowP.length ? `<ul class="catalog">${nowP.map(p => `<li>${Art.productArt(LJ.productKind(p.name))}<span>${esc(p.name)}</span><b>${aed(p.price)}</b></li>`).join('')}</ul>` : '<p class="muted">Nothing listed for now.</p>'}
+      <div class="card"><h3>Available now</h3>${nowP.length ? `<ul class="catalog">${nowP.map(p => `<li>${Art.productArt(LJ.productKind(p.name))}<span><button type="button" class="linkbtn" data-product="${esc(p.id)}">${esc(p.name)}</button></span><b>${aed(p.price)}</b></li>`).join('')}</ul>` : '<p class="muted">Nothing listed for now.</p>'}
         ${runs.length && nowP.length ? `<p class="muted">Add these to a shared box on an open run:</p><div class="run-actions">${runs.map(r => `<button type="button" class="btn ghost small" data-run="${esc(r.id)}">Liwa → ${esc(r.city)}${r.proposed ? ' (proposed)' : ''}</button>`).join('')}</div>` : ''}</div>
-      ${sumP.length ? `<div class="card"><h3>Next harvest</h3><ul class="catalog">${sumP.map(p => `<li>${Art.productArt('rutab')}<span>${esc(p.name)}</span><b>estimated ${aed(p.price)}</b></li>`).join('')}</ul><p class="fine">Estimated prices, confirmed at harvest.</p><button type="button" class="btn date small" data-sub="pledge">Follow the harvest</button></div>` : ''}
+      ${sumP.length ? `<div class="card"><h3>Next harvest</h3><ul class="catalog">${sumP.map(p => `<li>${Art.productArt('rutab')}<span><button type="button" class="linkbtn" data-product="${esc(p.id)}">${esc(p.name)}</button></span><b>estimated ${aed(p.price)}</b></li>`).join('')}</ul><p class="fine">Estimated prices, confirmed at harvest.</p><button type="button" class="btn date small" data-sub="pledge">Follow the harvest</button></div>` : ''}
       <div class="card"><h3>Live in a city without a run?</h3><p class="muted">Tell Liwa what you would like from ${esc(pr.name)}.</p><button type="button" class="btn ghost small" data-sub="wish" data-wcat-set="${esc(pr.category || '')}">What should Liwa bring to your city?</button></div>
       ${mode === 'demo' ? '<p class="fine center">Demo: this producer, story and prices are fictional.</p>' : ''}`;
+  }
+
+  /* ---------------- visitor: one product (the stall QR lands here) ---------------- */
+  // Link: <site>/?src=qr[&mode=pilot]#product=<id>. The visitor reserves just this item on one open run,
+  // or registers interest when no run accepts reservations. Uses the same reservation path as the box.
+  let productId = null, productRunId = null, productQty = 1, productDone = null;
+  function productUrl(pid, src, withLang) {
+    const q = new URLSearchParams(); if (src) q.set('src', src); if (mode === 'pilot') q.set('mode', 'pilot');
+    if (withLang && window.LiwaLang) q.set('lang', window.LiwaLang.site());
+    const qs = q.toString(); return location.origin + location.pathname + (qs ? '?' + qs : '') + '#product=' + encodeURIComponent(pid);
+  }
+  function openProduct(id) { if (productId !== id) { productRunId = null; productQty = 1; productDone = null; } productId = id; sub('product'); renderProduct(); window.scrollTo(0, 0); }
+  const openRunsNow = () => db.runs.filter(r => OPEN_STATUSES.includes(r.status));
+  function activeResOn(runId) { return mine.all().find(m => m.type === 'reservation' && m.runId === runId && db.reservations.some(r => r.id === m.id && r.status !== 'cancelled')); }
+  function renderProduct() {
+    const el = $('product'); if (!el) return;
+    const p = productId && prodOf(productId);
+    if (!p) {
+      const other = mode === 'demo' ? 'pilot' : 'demo';
+      el.innerHTML = `<div class="card empty-state">${Art.icon('i-box')}<p><b>This product is not available here.</b></p>
+        <p class="muted">It is not in the current ${mode === 'demo' ? 'demo' : 'pilot'} data. The link may be for ${other} mode, or the producer may have removed the product. Nothing was reserved.</p>
+        <div class="run-actions center"><button type="button" class="btn primary small" id="prodOtherMode">Look in ${other === 'pilot' ? 'Pilot' : 'Demo'} mode</button>
+        <button type="button" class="btn ghost small" data-sub="runs">Find a run</button><button type="button" class="btn ghost small" data-sub="wish">What should Liwa bring to your city?</button></div></div>`;
+      $('prodOtherMode').addEventListener('click', async () => { await setMode(other); openProduct(productId); });
+      return;
+    }
+    const pr = db.producers.find(x => x.id === p.producerId) || { id: p.producerId, name: producerName(p.producerId) };
+    const summer = p.season === 'summer';
+    const runs = summer ? [] : openRunsNow();
+    if (runs.length && !runs.some(r => r.id === productRunId)) {
+      const city = LiwaData.safeStore.get(CITY_KEY);
+      productRunId = (runs.find(r => r.city === city) || runs[0]).id;
+    }
+    const run = runs.find(r => r.id === productRunId) || null;
+    const facts = `<dl class="pfacts">
+        <div><dt>Made by</dt><dd><button type="button" class="linkbtn" data-producer="${esc(pr.id)}">${esc(pr.name)}</button>${pr.place ? ` · ${esc(pr.place)}` : ''}</dd></div>
+        <div><dt>Pack</dt><dd>${p.weightG ? `About ${esc(p.weightG)} g packed (size as in the product name)` : 'As in the product name'}</dd></div>
+        <div><dt>Price</dt><dd><b>${summer ? 'estimated ' + aed(p.price) + ', confirmed at harvest' : aed(p.price)}</b></dd></div>
+      </dl>`;
+    const head = `<article class="card product-card"><div class="prod-head">${Art.productArt(LJ.productKind(p.name))}<div><p class="kicker">${esc(LF.CATEGORIES[LF.categoryOf(p)] || 'Liwa product')}</p><h2 class="display">${esc(p.name)}</h2></div></div>${facts}
+      ${mode === 'demo' ? '<p class="fine tag-demo">Demo: fictional product, maker and price.</p>' : '<p class="fine tag-demo">Pilot: test data entered by the organiser.</p>'}</article>`;
+    let action;
+    if (productDone) {
+      const d = productDone;
+      action = `<div class="card prod-done" id="prodDone" tabindex="-1"><p class="kicker">Reservation submitted</p><h3>Your reference: <b class="code">${esc(d.code)}</b></h3>
+        <p>Status: <b>submitted, not yet confirmed</b>. ${d.qty} × ${esc(p.name)} · ${aed(d.total)} to pay on pickup, only if the run goes ahead.</p>
+        <p class="fine">Liwa → ${esc(d.city)} · ${d.pct}% of the estimated target · ${esc(d.label)}</p>
+        <p class="muted">Find it again in <b>My Box</b> on this phone, where you can also cancel it, or type the reference under “Look up a reference”. Nothing is sent to you automatically, so keep the reference.</p>
+        <div class="run-actions"><button type="button" class="btn primary small" data-sub="mine">Open My Box</button><button type="button" class="btn ghost small" data-run="${esc(d.runId)}">View the run</button></div></div>`;
+    } else if (run) {
+      const j = LJ.journeyState(run, analyse(run)), total = Math.round(productQty * p.price * 100) / 100;
+      const pickupKnown = run.pickup && !run.proposed;
+      const have = activeResOn(run.id);
+      action = `<div class="card prod-reserve"><h3>Reserve for pickup</h3>
+        ${runs.length > 1 ? `<fieldset class="runpick"><legend>Pickup city</legend>${runs.map(r => `<label class="opt"><input type="radio" name="prodRun" value="${esc(r.id)}" ${r.id === run.id ? 'checked' : ''}> <span>Liwa → ${esc(r.city)} · ${fmtDay(r.date)}${r.proposed ? ' (proposed)' : ''}</span></label>`).join('')}</fieldset>` : ''}
+        <div class="qtyrow"><span>Quantity</span><div class="ctr"><button type="button" id="prodMinus" aria-label="Fewer ${esc(p.name)}" ${productQty <= 1 ? 'disabled' : ''}>−</button><output id="prodQty" aria-label="Quantity of ${esc(p.name)}">${productQty}</output><button type="button" id="prodPlus" aria-label="More ${esc(p.name)}" ${productQty >= 10 ? 'disabled' : ''}>+</button></div></div>
+        <dl class="rc prodsum" id="prodSum">
+          <div><dt>Total</dt><dd><b id="prodTotal">${aed(total)}</b> <span class="fine">paid to the producer on pickup, only if the run goes ahead</span></dd></div>
+          <div><dt>Pickup city</dt><dd>${esc(run.city)}</dd></div>
+          <div><dt>Pickup place</dt><dd>${pickupKnown ? esc(run.pickup) : '<b>Location not yet confirmed</b>'}</dd></div>
+          <div><dt>Date</dt><dd>${fmtDay(run.date)}${run.time ? ' · ' + esc(run.time) : ''}${run.proposed ? ' <b>(proposed, not confirmed)</b>' : ''}</dd></div>
+          <div><dt>Run status now</dt><dd>${esc(j.label)} · ${j.pct}% of the estimated target</dd></div>
+        </dl>
+        <ul class="provisional"><li><b>Not a payment.</b> Nothing is paid in the app.</li><li><b>Not a pickup confirmation.</b> ${esc(LJ.nextStepText(j))} If it goes ahead, you reconfirm in My Box.</li></ul>
+        <div id="prodBlock"></div>
+        ${have ? `<p class="callout">This phone already has reservation <b class="code">${esc(LJ.refOf(have.id))}</b> on this run. To change it, cancel it in My Box first, or add products to it from the run page.</p><div class="run-actions"><button type="button" class="btn primary small" data-sub="mine">Open My Box</button></div>`
+          : `<button type="button" class="btn primary big" id="btnProdReserve">Reserve for pickup</button>`}
+        <p class="fine">No name, phone number or payment is collected. <button type="button" class="linkbtn" data-run="${esc(run.id)}" data-with-product="${esc(p.id)}" data-with-qty="${productQty}" id="prodToBox">Add other products to the same run</button></p></div>`;
+    } else {
+      action = `<div class="card prod-reserve"><h3>${summer ? 'Next summer’s harvest' : 'No run is taking reservations right now'}</h3>
+        <p class="muted">${summer ? 'This product is picked in summer, so it cannot be reserved yet. Register interest so the producer sees demand before the harvest.' : 'You cannot reserve this item today. Register interest so producers see demand in your city; enough interest can lead to a proposed run.'} Interest is not an order and not a reservation, and nobody contacts you automatically.</p>
+        <button type="button" class="btn primary big" id="btnProdInterest">Register interest</button></div>`;
+    }
+    el.innerHTML = head + action + `<p class="center"><button type="button" class="btn ghost small" data-copy="${esc(productUrl(p.id, 'link', true))}">${Art.icon('i-link')} Copy link</button></p>`;
+    el.querySelectorAll('input[name=prodRun]').forEach(r => r.addEventListener('change', () => { productRunId = r.value; renderProduct(); }));
+    if ($('prodMinus')) { $('prodMinus').addEventListener('click', () => { productQty = Math.max(1, productQty - 1); renderProduct(); }); $('prodPlus').addEventListener('click', () => { productQty = Math.min(10, productQty + 1); renderProduct(); }); }
+    if ($('btnProdReserve')) $('btnProdReserve').addEventListener('click', () => reserveProduct(p, run));
+    if ($('btnProdInterest')) $('btnProdInterest').addEventListener('click', () => {
+      if (summer) { sub('pledge'); renderPledgeForm(); $('plProduct').value = p.id; $('plProduct').focus(); }
+      else { wishCat = LF.categoryOf(p); sub('wish'); $('wProduct').value = p.id; $('wProduct').focus(); }
+    });
+    if (productDone && $('prodDone')) $('prodDone').focus();
+  }
+  async function reserveProduct(p, run) {
+    if (busy) return;
+    const items = { [p.id]: productQty };
+    const out = await placeReservation(db.runs.find(r => r.id === run.id), items, l => block('prodBlock', l), $('btnProdReserve'), { idle: 'Reserve for pickup', retry: 'Retry reservation (safe, no duplicate)' });
+    if (!out) return; // placeReservation shows why, and a safe retry label when sending failed
+    productDone = { code: out.code, qty: productQty, total: Math.round(productQty * p.price * 100) / 100, city: out.runNow.city, runId: out.runNow.id, pct: out.jNow.pct, label: out.jNow.label };
+    busy = false; renderProduct();
   }
 
   /* ---------------- visitor: pledges ---------------- */
@@ -819,34 +925,37 @@
     const q = qrcode(0, 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), m = 4, d = [];
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d.push(`M${c + m} ${r + m}h1v1h-1z`);
-    return `<svg class="qr" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" width="${size}" height="${size}" role="img" aria-label="QR code to the producer profile" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d.join('')}" fill="#242D26"/></svg>`;
+    return `<svg class="qr" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" width="${size}" height="${size}" role="img" aria-label="QR code to the product page" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d.join('')}" fill="#242D26"/></svg>`;
   }
-  function qrCardHtml(p) {
-    const url = profileUrl(p.id, 'qr');
-    return `<div class="qrcard" id="qr-${esc(p.id)}"><div class="qr-top">${Art.logo()}<span>Liwa365</span></div>
-      <div class="qr-mono">${Art.monogram(p.name)}</div><p class="qr-name">${esc(p.name)}</p><p class="qr-place">${esc(p.place || '')}</p>
-      <h4>Don't let this be goodbye.</h4><p class="qr-tag">Discover our products again, wherever you live.</p>
-      ${qrSvg(url, 168)}<p class="qr-url">${esc(url.replace(/^https?:\/\//, ''))}</p>${mode === 'demo' ? '<p class="qr-demo">DEMO · fictional producer</p>' : ''}</div>`;
+  // Festival QR cards: one card per PRODUCT, so a scan lands on the exact item the visitor tasted.
+  function qrCardHtml(pd) {
+    const pr = db.producers.find(x => x.id === pd.producerId) || { name: producerName(pd.producerId), place: '' };
+    const url = productUrl(pd.id, 'qr');
+    return `<div class="qrcard" id="qr-${esc(pd.id)}"><div class="qr-top">${Art.logo()}<span>Liwa365</span></div>
+      <p class="qr-name">${esc(pd.name)}</p><p class="qr-place">${esc(pr.name)}${pr.place ? ' · ' + esc(pr.place) : ''}</p>
+      <h4>Tasted it here? Get it again in your city.</h4><p class="qr-tag">Scan to reserve for pickup in your city. Nothing to pay now.</p>
+      ${qrSvg(url, 168)}<p class="qr-url">${esc(url.replace(/^https?:\/\//, ''))}</p>${mode === 'demo' ? '<p class="qr-demo">DEMO · fictional product</p>' : ''}</div>`;
   }
   function renderQrCards() {
-    if (!db.producers.length) { $('qrCards').innerHTML = '<p class="muted">Add a producer first.</p>'; return; }
+    if (!db.products.length) { $('qrCards').innerHTML = '<p class="muted">Add a producer and a product first.</p>'; return; }
     const counts = db.visits || [];
-    $('qrCards').innerHTML = `<label class="lbl" for="qrSel">Producer</label><select id="qrSel">${db.producers.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+    $('qrCards').innerHTML = `<label class="lbl" for="qrSel">Product</label><select id="qrSel">${db.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(producerName(p.producerId))}</option>`).join('')}</select>
       <div id="qrPreview"></div><div class="row"><button type="button" class="btn ghost small" id="btnQrPrint">Print card</button><button type="button" class="btn ghost small" id="btnQrSvg">Download card (SVG)</button></div>
-      <p class="fine">Scans counted: ${api.shared ? (db.private ? counts.filter(v => v.source === 'qr').reduce((t, v) => t + v.n, 0) + ' QR visits in total (daily totals only, no personal data)' : 'unlock to see totals') : 'only in the shared pilot (this device does not count visits)'}.</p>`;
-    const show = () => { const p = db.producers.find(x => x.id === $('qrSel').value); $('qrPreview').innerHTML = p ? qrCardHtml(p) : ''; };
+      <p class="fine">Each card opens that product's page${mode === 'pilot' ? ' in Pilot mode' : ''}. Scans counted: ${api.shared ? (db.private ? counts.filter(v => v.source === 'qr').reduce((t, v) => t + v.n, 0) + ' QR visits in total (daily totals per producer only, no personal data)' : 'unlock to see totals') : 'only in the shared pilot (this device does not count visits)'}.</p>`;
+    const show = () => { const p = prodOf($('qrSel').value); $('qrPreview').innerHTML = p ? qrCardHtml(p) : ''; };
     $('qrSel').addEventListener('change', show); show();
     $('btnQrPrint').addEventListener('click', () => { document.body.classList.add('printing-qr'); window.print(); setTimeout(() => document.body.classList.remove('printing-qr'), 500); });
     $('btnQrSvg').addEventListener('click', () => {
-      const p = db.producers.find(x => x.id === $('qrSel').value); if (!p) return;
-      const url = profileUrl(p.id, 'qr'), qr = qrSvg(url, 200).replace(/<svg class="qr"[^>]*>/, '<g transform="translate(100 300)"><svg viewBox="' + /viewBox="([^"]+)"/.exec(qrSvg(url, 200))[1] + '" width="200" height="200">').replace(/<\/svg>$/, '</svg></g>');
+      const p = prodOf($('qrSel').value); if (!p) return;
+      const pr = db.producers.find(x => x.id === p.producerId) || { name: producerName(p.producerId), place: '' };
+      const url = productUrl(p.id, 'qr'), qr = qrSvg(url, 200).replace(/<svg class="qr"[^>]*>/, '<g transform="translate(100 300)"><svg viewBox="' + /viewBox="([^"]+)"/.exec(qrSvg(url, 200))[1] + '" width="200" height="200">').replace(/<\/svg>$/, '</svg></g>');
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#F8F3E9"/><rect x="12" y="12" width="376" height="576" fill="none" stroke="#C5A059" stroke-width="2"/>
         <text x="200" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#214E3B">Liwa365</text>
-        <text x="200" y="130" text-anchor="middle" font-family="Georgia,serif" font-size="24" fill="#242D26">${esc(p.name)}</text>
-        <text x="200" y="158" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#555D52">${esc(p.place || '')}</text>
-        <text x="200" y="220" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-style="italic" fill="#214E3B">Don't let this be goodbye.</text>
-        <text x="200" y="252" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#242D26">Discover our products again, wherever you live.</text>
-        ${qr}<text x="200" y="540" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#555D52">${esc(url.replace(/^https?:\/\//, ''))}</text>${mode === 'demo' ? '<text x="200" y="566" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5B4A8A">DEMO · fictional producer</text>' : ''}</svg>`;
+        <text x="200" y="130" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#242D26">${esc(p.name)}</text>
+        <text x="200" y="158" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#555D52">${esc(pr.name)}</text>
+        <text x="200" y="220" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-style="italic" fill="#214E3B">Tasted it here? Get it again in your city.</text>
+        <text x="200" y="252" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#242D26">Scan to reserve for pickup. Nothing to pay now.</text>
+        ${qr}<text x="200" y="540" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#555D52">${esc(url.replace(/^https?:\/\//, ''))}</text>${mode === 'demo' ? '<text x="200" y="566" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5B4A8A">DEMO · fictional product</text>' : ''}</svg>`;
       download(`liwa365-card-${p.id}.svg`, svg, 'image/svg+xml');
     });
   }
@@ -957,7 +1066,8 @@
     $('fairShare').addEventListener('change', e => { const id = e.target.dataset.manual; if (!id) return; manualShares[id] = e.target.value === '' ? null : Number(e.target.value); const r = curRun(); if (r) { renderFairShare(r); const el = $('ms-' + id); if (el) el.focus(); } });
     document.querySelector('.ptabs').addEventListener('keydown', e => { const i = PTABS.indexOf(ptab); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = PTABS[(i + (e.key === 'ArrowRight' ? 1 : PTABS.length - 1)) % PTABS.length]; showPTab(n); $('pt-' + n).focus(); e.preventDefault(); } });
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores]'); if (!t) return;
+      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product]'); if (!t) return;
+      if (t.dataset.product) return openProduct(t.dataset.product);
       if (t.dataset.producer) return openProducer(t.dataset.producer);
       if (t.dataset.copy) return copyLink(t.dataset.copy);
       if (t.dataset.saveProducer) { const on = mine.toggleSaved(t.dataset.saveProducer); toast(on ? 'Saved on this phone.' : 'Removed from saved producers.'); renderProfile(t.dataset.saveProducer); renderHarvestJourney(); return; }
@@ -973,19 +1083,24 @@
       if (t.dataset.sub) { if (t.dataset.sub === 'runs' && openRunId) closeRun(); sub(t.dataset.sub); window.scrollTo(0, 0); }
       if (t.dataset.share) shareRun(t.dataset.share);
       if (t.dataset.stage) { previewStage = +t.dataset.stage; renderHarvestJourney(); }
-      if (t.dataset.run) openRun(t.dataset.run);
+      if (t.dataset.run) openRun(t.dataset.run, t.dataset.withProduct ? { [t.dataset.withProduct]: +t.dataset.withQty || 1 } : undefined);
       if (t.dataset.add) { const [id, d] = t.dataset.add.split(':'); addToCart(id, +d); }
       if (t.dataset.cancel) act('cancel', t.dataset.cancel);
       if (t.dataset.reconfirm) act('reconfirm', t.dataset.reconfirm);
       if (t.dataset.withdraw) act('withdraw', t.dataset.withdraw);
     });
   }
-  window.__lw = { sub, openRun, openProducer, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
+  if (window.LiwaLang) window.LiwaLang.on(() => { if (curPanel === 'product' && !busy) renderProduct(); }); // links on the product page carry the current language
+  window.__lw = { sub, openRun, openProducer, openProduct, productUrl, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
   document.body.insertAdjacentHTML('afterbegin', Art.SYMBOLS);
   $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = Art.hero();
   bind(); go('visitor'); sub('discover');
   setMode(mode).then(() => { // shared invite link: #run=<id>
     const m = /^#run=(.+)$/.exec(location.hash); if (m && db.runs.some(r => r.id === decodeURIComponent(m[1]))) openRun(decodeURIComponent(m[1]));
+    const qp = /^#product=(.+)$/.exec(location.hash);
+    if (qp) { const id = decodeURIComponent(qp[1]); openProduct(id);
+      const src = new URLSearchParams(location.search).get('src'), pr = prodOf(id); // aggregate count per producer only, once per tab session
+      if ((src === 'qr' || src === 'link') && pr) { const k = 'liwa365_visit_' + pr.producerId; try { if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); api.logVisit(pr.producerId, src); } } catch (e) { /* ignore */ } } }
     const pm = /^#producer=(.+)$/.exec(location.hash);
     if (pm) { const id = decodeURIComponent(pm[1]); openProducer(id);
       const src = new URLSearchParams(location.search).get('src'); // aggregate count only: no personal data, once per tab session

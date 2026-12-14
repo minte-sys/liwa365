@@ -189,7 +189,26 @@
     'What': 'ماذا', 'People': 'الأشخاص', 'Price hint (median)': 'السعر المتوقع (الوسيط)', 'Propose a run from this demand': 'اقترح رحلة من هذا الطلب', 'Proposed date': 'الموعد المقترح',
     'One-way km (approximate)': 'كم ذهابًا (تقريبي)', 'Pickup point': 'نقطة الاستلام', 'Create proposed run': 'أنشئ رحلة مقترحة', 'Private': 'خاص', 'Unlock the producer view': 'افتح عرض المنتج',
     'Assumed share of interest that becomes real orders (%)': 'النسبة المفترضة من الاهتمام التي تصبح طلبات حقيقية (%)', 'Purchase': 'اهتمام', 'interest': 'الشراء',
-    'Run cancelled.': 'أُلغيت الرحلة.'
+    'Run cancelled.': 'أُلغيت الرحلة.',
+    /* v0.7 product page (stall QR) */
+    'This product is not available here.': 'هذا المنتج غير متاح هنا.', 'Look in Pilot mode': 'ابحث في وضع التجربة', 'Look in Demo mode': 'ابحث في الوضع التجريبي',
+    'Made by': 'المنتِج', 'Pack': 'العبوة', 'Price': 'السعر', 'As in the product name': 'كما في اسم المنتج', 'Liwa product': 'منتج من ليوا',
+    'Demo: fictional product, maker and price.': 'تجريبي: المنتج والمنتِج والسعر خيالية.', 'Pilot: test data entered by the organiser.': 'تجربة: بيانات اختبار أدخلها المنظم.',
+    'Reservation submitted': 'تم إرسال الحجز', 'Your reference:': 'رقمك المرجعي:', 'Status:': 'الحالة:', 'Find it again in': 'تجده مرة أخرى في',
+    ' on this phone, where you can also cancel it, or type the reference under “Look up a reference”. Nothing is sent to you automatically, so keep the reference.': ' على هذا الهاتف، حيث يمكنك أيضًا إلغاؤه، أو اكتب الرقم المرجعي في "ابحث برقم مرجعي". لا يُرسل إليك شيء تلقائيًا، لذا احتفظ بالرقم المرجعي.',
+    'on this phone, where you can also cancel it, or type the reference under “Look up a reference”. Nothing is sent to you automatically, so keep the reference.': 'على هذا الهاتف، حيث يمكنك أيضًا إلغاؤه، أو اكتب الرقم المرجعي في "ابحث برقم مرجعي". لا يُرسل إليك شيء تلقائيًا، لذا احتفظ بالرقم المرجعي.',
+    'View the run': 'اعرض الرحلة', 'Reserve for pickup': 'احجز للاستلام', 'Pickup city': 'مدينة الاستلام', 'Quantity': 'الكمية', 'Total': 'المجموع',
+    'paid to the producer on pickup, only if the run goes ahead': 'تُدفع للمنتج عند الاستلام، فقط إذا تمت الرحلة', 'Pickup place': 'مكان الاستلام', 'Location not yet confirmed': 'المكان لم يُؤكَّد بعد',
+    'Date': 'الموعد', 'Run status now': 'حالة الرحلة الآن', '(proposed, not confirmed)': '(مقترح، غير مؤكد)', 'Not a payment.': 'ليس دفعًا.', 'Nothing is paid in the app.': 'لا يُدفع شيء في التطبيق.',
+    'Not a pickup confirmation.': 'ليس تأكيدًا للاستلام.', 'No name, phone number or payment is collected.': 'لا يُجمع أي اسم أو رقم هاتف أو دفعة.', 'Add other products to the same run': 'أضف منتجات أخرى إلى الرحلة نفسها',
+    'This phone already has reservation': 'لدى هذا الهاتف الحجز', ' on this run. To change it, cancel it in My Box first, or add products to it from the run page.': ' في هذه الرحلة. لتغييره، ألغِه أولًا من صندوقي.',
+    'on this run. To change it, cancel it in My Box first, or add products to it from the run page.': 'في هذه الرحلة. لتغييره، ألغِه أولًا من صندوقي.',
+    'Next summer’s harvest': 'حصاد الصيف القادم', 'No run is taking reservations right now': 'لا توجد رحلة تقبل الحجوزات حاليًا',
+    'This product is picked in summer, so it cannot be reserved yet. Register interest so the producer sees demand before the harvest. Interest is not an order and not a reservation, and nobody contacts you automatically.': 'يُقطف هذا المنتج في الصيف، لذا لا يمكن حجزه بعد. سجّل اهتمامك ليرى المنتج الطلب قبل الحصاد. الاهتمام ليس طلبًا ولا حجزًا، ولن يتواصل معك أحد تلقائيًا.',
+    'You cannot reserve this item today. Register interest so producers see demand in your city; enough interest can lead to a proposed run. Interest is not an order and not a reservation, and nobody contacts you automatically.': 'لا يمكنك حجز هذا المنتج اليوم. سجّل اهتمامك ليرى المنتجون الطلب في مدينتك؛ وإذا كان الاهتمام كافيًا قد يؤدي إلى رحلة مقترحة. الاهتمام ليس طلبًا ولا حجزًا، ولن يتواصل معك أحد تلقائيًا.',
+    'Retry reservation (safe, no duplicate)': 'أعد الحجز (آمن، دون تكرار)',
+    'Tasted it here? Get it again in your city.': 'تذوقته هنا؟ احصل عليه مجددًا في مدينتك.', 'Scan to reserve for pickup in your city. Nothing to pay now.': 'امسح الرمز لتحجز للاستلام في مدينتك. لا شيء تدفعه الآن.',
+    'DEMO · fictional product': 'تجريبي · منتج خيالي', 'QR code to the product page': 'رمز QR لصفحة المنتج'
   });
 
   const PATTERNS = [
@@ -253,6 +272,15 @@
     [/^(.+): (\d+) participations?\. Open profile$/, m => `${m[1]}: المشاركات ${m[2]}. افتح الملف`],
     [/^Illustration of a date palm in the (.+) stage$/, m => `رسم توضيحي لنخلة في مرحلة ${STAGE[m[1].replace(/^./, c => c.toUpperCase())] || m[1]}`],
     [/^(.+)\. Your reservation code is kept on this phone; tap “Retry submission” when you have signal\. It will not be added twice\.$/, m => `${EXACT[m[1] + '.'] || m[1] + '.'} رمز حجزك محفوظ على هذا الهاتف؛ اضغط "أعد الإرسال" عند توفر الشبكة. لن يُضاف مرتين.`],
+    [/^It is not in the current (demo|pilot) data\. The link may be for (demo|pilot) mode, or the producer may have removed the product\. Nothing was reserved\.$/, m => `ليس ضمن بيانات ${m[1] === 'demo' ? 'الوضع التجريبي' : 'التجربة'} الحالية. قد يكون الرابط لوضع ${m[2] === 'demo' ? 'التجريبي' : 'التجربة'}، أو ربما أزال المنتج هذا المنتج. لم يُحجز شيء.`],
+    [/^About (\d+) g packed \(size as in the product name\)$/, m => `نحو ${m[1]} غرام بعد التعبئة (الحجم كما في اسم المنتج)`],
+    [/^estimated (AED [\d.,]+), confirmed at harvest$/, m => `سعر تقديري ${m[1]}، يُؤكَّد عند الحصاد`],
+    [/^\. (\d+) × (.+) · (AED [\d.,]+) to pay on pickup, only if the run goes ahead\.$/, m => `. ${m[1]} × ${m[2]} · ${m[3]} تُدفع عند الاستلام، فقط إذا تمت الرحلة.`],
+    [/^Liwa → ([^·]+?) · (\d+)% of the estimated target · (.+)$/, m => `ليوا ← ${city(m[1])} · ${m[2]}% من الهدف التقديري · ${st(m[3])}`],
+    [/^Liwa → ([^·]+?) · ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4})( \(proposed\))?$/, m => `ليوا ← ${city(m[1])} · ${dates(m[2])}${m[3] ? ' (مقترحة)' : ''}`],
+    [/^((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4})(?: · (\d\d:\d\d))?$/, m => dates(m[1]) + (m[2] ? ' · ' + m[2] : '')],
+    [/^(.+) · (\d+)% of the estimated target$/, m => (STATUS[m[1]] ? `${STATUS[m[1]]} · ${m[2]}% من الهدف التقديري` : null)],
+    [/^(.+?) If it goes ahead, you reconfirm in My Box\.$/, m => `${EXACT[m[1]] || (tr(m[1]) || m[1]).trim()} إذا تمت، تعيد التأكيد في صندوقي.`],
     /* producer console patterns (short ones only) */
     [/^Liwa → (.+?) · (.+?) · (Dedicated trip|Existing producer journey|Courier)$/, m => `ليوا ← ${city(m[1])} · ${st(m[2])} · ${EXACT[m[3]]}`],
     [/^Move to: (.+)$/, m => `انقل إلى: ${st(m[1])}`], [/^Run moved to: (.+)$/, m => `نُقلت الرحلة إلى: ${st(m[1])}`],
