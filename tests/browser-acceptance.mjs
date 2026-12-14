@@ -130,7 +130,7 @@ try {
   });
   await R.t('Customer cancellation updates demand', async () => {
     const all = () => b.evaluate(`return window.__lw.db.reservations.filter(r=>r.status!=='cancelled').length`);
-    const before = await all(); await click('[data-cancel]'); assert(await all() === before - 1, 'count unchanged');
+    const before = await all(); await click('[data-cancel]'); assert(await all() === before, 'cancelled without the second tap'); await click('[data-cancel-yes]'); assert(await all() === before - 1, 'count unchanged');
   });
   await R.t('Packing list shows submitted demand and reconfirmed quantities to prepare separately', async () => {
     await producer('demo-auh');

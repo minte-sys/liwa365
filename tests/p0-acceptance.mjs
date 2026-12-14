@@ -31,12 +31,12 @@ try {
     const x = await ev(`return [document.getElementById('p-product').hidden, document.getElementById('p-discover').hidden, document.querySelector('#product h2').textContent, document.documentElement.lang]`);
     assert(x[0] === false && x[1] === true && x[2] === 'Sidr honey, 250 g' && x[3] === 'en', JSON.stringify(x));
     const t = await $t('#product');
-    assert(/Made by\s*Sidr apiary C \(fictional\)/.test(t) && /About 300 g packed/.test(t) && /AED 90/.test(t) && /Demo: fictional product, maker and price\./.test(t), t.slice(0, 400));
+    assert(/Made by\s*Sidr apiary C \(fictional\)/.test(t) && /Pack\s*250 g/.test(t) && /AED 90/.test(t) && /Demo: fictional product, maker and price\./.test(t), t.slice(0, 400));
     assert(await ev(`return document.querySelectorAll('#product .btn.primary.big').length`) === 1, 'not exactly one main action');
   });
   await R.t('Before tapping Reserve: total, pickup city, pickup place, date, real run status and "not a payment / not a confirmation" are visible', async () => {
     const s = await $t('#prodSum'), p = await $t('#product .provisional'), pct = await ev(`return window.__lw.journey('demo-auh').pct`);
-    assert(/Total\s*AED 90/.test(s) && /Pickup city\s*Abu Dhabi/.test(s) && /Pickup place\s*Khalifa City pickup point \(fictional\)/.test(s) && /Sat, 16 Jan 2027/.test(s) && new RegExp('Collecting interest · ' + pct + '% of the estimated target').test(s), s);
+    assert(/Total\s*AED 90/.test(s) && /Pickup city\s*Abu Dhabi/.test(s) && /Pickup place\s*Khalifa City pickup point \(fictional\)/.test(s) && /Sat, 16 Jan 2027/.test(s) && new RegExp('Taking reservations · ' + pct + '% of the estimated target').test(s), s);
     assert(/Not a payment\./.test(p) && /Not a pickup confirmation\./.test(p), p);
     await click('#prodPlus'); assert(/Total\s*AED 180/.test(await $t('#prodSum')), 'total does not follow quantity'); await click('#prodMinus');
   });
@@ -53,7 +53,7 @@ try {
     assert((await $t('#mineList')).includes(code), await $t('#mineList'));
     await ev(`document.getElementById('refInput').value=${JSON.stringify(code)}`); await click('#btnLookup');
     assert(/reservation · submitted, not yet confirmed/.test(await $t('#lookupOut')), await $t('#lookupOut'));
-    await click('#mineList [data-cancel]'); await b.sleep(300);
+    await click('#mineList [data-cancel]'); await b.sleep(200); await click('#mineList [data-cancel-yes]'); await b.sleep(300);
     assert(await ev(`return window.__lw.db.reservations.find(r=>r.id.slice(0,8).toUpperCase()===${JSON.stringify(code)}).status`) === 'cancelled', 'not cancelled');
   });
   await R.t('The reservation reaches the organiser view (demo, same phone): active orders and packing list change', async () => {
@@ -139,6 +139,53 @@ try {
       await scan('?lang=' + lang, '#product=demo-honey');
       const x = await ev(`return [document.documentElement.scrollWidth, document.getElementById('btnProdReserve').getBoundingClientRect().height]`);
       assert(x[0] <= w && x[1] >= 48, `${w} ${lang} ${JSON.stringify(x)}`);
+    }
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  });
+  await R.t('UI 14 Dec: the main action is in reach on arrival (sticky bar), the helper button is hidden on this page, and the bar hides once the real button shows', async () => {
+    await scan('?src=qr&lang=en', '#product=demo-honey'); await b.sleep(300);
+    const x = await ev(`const s=document.getElementById('prodSticky'), r=s.getBoundingClientRect(), f=document.getElementById('askFab'); return [s.hidden, r.bottom <= innerHeight, Math.round(document.getElementById('prodStickyGo').getBoundingClientRect().height), !!(f && f.getClientRects().length), s.textContent]`);
+    assert(x[0] === false && x[1] && x[2] >= 44 && x[3] === false && /AED 90 · 1 × Sidr honey, 250 g/.test(x[4]), JSON.stringify(x));
+    await click('#prodStickyGo'); await b.sleep(300);
+    const y = await ev(`const r=document.getElementById('btnProdReserve').getBoundingClientRect(); return [document.activeElement.id, r.top >= 0 && r.bottom <= innerHeight, document.getElementById('prodSticky').hidden, window.__lw.db.reservations.length]`);
+    assert(y[0] === 'btnProdReserve' && y[1] && y[2] === true, JSON.stringify(y));
+    await click('#t-mine'); assert(await ev(`return document.getElementById('askFab').getClientRects().length > 0`), 'helper button should stay on other screens');
+  });
+  await R.t('UI 14 Dec: the sticky bar does not reserve by itself (it only shows the summary)', async () => {
+    await scan('?lang=en', '#product=demo-honey'); const before = await resCount();
+    await click('#prodStickyGo'); await b.sleep(200); assert(await resCount() === before, 'sticky bar created a reservation');
+  });
+  await R.t('UI 14 Dec: Cancel asks once inside the page; "Keep it" keeps the reservation and focus returns to Cancel', async () => {
+    await scan('?lang=en', '#product=demo-honey'); await click('#btnProdReserve'); await b.sleep(400);
+    const code = await $t('#prodDone .code'); await click('#prodDone [data-sub="mine"]');
+    await click('#mineList [data-cancel]');
+    assert(await ev(`return document.activeElement.textContent.trim()`) === 'Keep it' && /Cancel this reservation\?/.test(await $t('#mineList')), await $t('#mineList'));
+    await click('#mineList [data-cancel-no]');
+    const st = await ev(`return window.__lw.db.reservations.find(r=>r.id.slice(0,8).toUpperCase()===${JSON.stringify(code)}).status`);
+    assert(st === 'submitted' && await ev(`return document.activeElement.matches('[data-cancel]')`), st);
+  });
+  await R.t('UI 14 Dec: pack size comes from the product name; a closed run gives no "Retry" advice', async () => {
+    await scan('?lang=en', '#product=demo-honey');
+    assert(/Pack\s*250 g/.test(await $t('#product .pfacts')), await $t('#product .pfacts'));
+    await ev(`const k='liwa365_demo_v2'; const d=JSON.parse(localStorage.getItem(k)) || Object.assign(JSON.parse(JSON.stringify(LIWA_DEMO)), {mode:'demo', version:5}); d.runs.find(r=>r.id==='demo-auh').status='completed'; localStorage.setItem(k, JSON.stringify(d));`);
+    await click('#btnProdReserve'); await b.sleep(400);
+    const t = await $t('#prodBlock');
+    assert(/Nothing was reserved/.test(t) && !/Retry/.test(t) && await ev(`return document.getElementById('btnProdReserve').hidden`) && !(await ev(`return JSON.parse(localStorage.getItem('liwa365_mine_demo_pending')||'{}').reservation`)), t);
+  });
+  await R.t('UI 14 Dec Arabic: English names and amounts are isolated so they keep their order; the reference box reads right to left until typed', async () => {
+    await scan('?lang=ar', '#product=demo-honey'); await click('#btnProdReserve'); await b.sleep(400);
+    const line = await ev(`return document.querySelector('#prodDone h3 + p').textContent`);
+    assert(line.includes('⁨Sidr honey, 250 g⁩') && line.includes('⁨AED 90⁩'), line);
+    await click('#prodDone [data-sub="mine"]');
+    const x = await ev(`const i=document.getElementById('refInput'); const a=getComputedStyle(i).direction; i.value='3F9A1C2B'; const b2=getComputedStyle(i).direction; return [i.placeholder, a, b2]`);
+    assert(x[0] === 'مثال: ⁨3F9A1C2B⁩' && x[1] === 'rtl' && x[2] === 'ltr', JSON.stringify(x));
+  });
+  await R.t('UI 14 Dec: header buttons are at least 44 px at 320 and 390 px in both languages, with no sideways scroll', async () => {
+    for (const w of [320, 390]) for (const lang of ['en', 'ar']) {
+      await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: 760, deviceScaleFactor: 1, mobile: true });
+      await scan('?lang=' + lang, '#product=demo-honey');
+      const x = await ev(`return [document.documentElement.scrollWidth, ...[...document.querySelectorAll('.top-r button')].filter(e=>e.getClientRects().length).map(e=>Math.min(Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)))]`);
+      assert(x[0] <= w && x.slice(1).every(v => v >= 44), `${w} ${lang} ${JSON.stringify(x)}`);
     }
     await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   });

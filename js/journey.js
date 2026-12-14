@@ -31,12 +31,12 @@
       case 'completed': key = 'completed'; label = 'Completed'; tone = 'done'; break;
       case 'scheduled': key = 'scheduled'; label = 'Scheduled'; tone = 'done'; break;
       case 'approved': key = 'approved'; label = 'Approved · awaiting schedule'; tone = 'go'; break;
-      case 'reconfirmation': key = 'reconfirmation'; label = 'Awaiting customer reconfirmation'; tone = 'wait'; break;
+      case 'reconfirmation': key = 'reconfirmation'; label = 'Waiting for buyers to reconfirm'; tone = 'wait'; break;
       case 'producer_review': key = 'producer_review'; label = 'Awaiting producer review'; tone = 'wait'; break;
       default:
         if (a.breakEven) { key = 'target_reached'; label = 'Estimated target reached · awaiting producer review'; tone = 'wait'; }
-        else if (progress >= APPROACHING) { key = 'approaching'; label = 'Approaching financial viability'; tone = 'warm'; }
-        else { key = 'collecting'; label = 'Collecting interest'; tone = 'warm'; }
+        else if (progress >= APPROACHING) { key = 'approaching'; label = 'Almost enough orders to go ahead'; tone = 'warm'; }
+        else { key = 'collecting'; label = 'Taking reservations'; tone = 'warm'; }
     }
     const LATE = ['reconfirmation', 'approved', 'scheduled', 'completed'];
     const past = s => LATE.includes(st) && LATE.indexOf(st) >= LATE.indexOf(s); // run has reached stage s

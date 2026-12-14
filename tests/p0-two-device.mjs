@@ -61,7 +61,7 @@ try {
   await R.t('Phone A finds the reference in My Box and cancels; the database and phone B show the change', async () => {
     await click(A, '#prodDone [data-sub="mine"]');
     assert((await t(A, '#mineList')).includes(code), await t(A, '#mineList'));
-    await click(A, '#mineList [data-cancel]'); await A.sleep(800);
+    await click(A, '#mineList [data-cancel]'); await A.sleep(200); await click(A, '#mineList [data-cancel-yes]'); await A.sleep(800);
     assert(JSON.parse(dbRes())[0].status === 'cancelled', dbRes());
     await B.evaluate(`await window.__lw.reload()`); await B.sleep(500);
     const x = await B.evaluate(`return [window.__lw.db.reservations[0].status, window.__lw.analyse('run-auh-1').orders]`);

@@ -29,11 +29,11 @@
 
   /* Run and reservation statuses, harvest calendar, categories: same keys as the app. */
   const STATUS = {
-    'Collecting interest': 'جمع الاهتمام', 'Approaching financial viability': 'يقترب من الجدوى المالية',
+    'Taking reservations': 'تقبل الحجوزات', 'Almost enough orders to go ahead': 'اقتربت الطلبات من العدد الكافي للانطلاق',
     'Estimated target reached · awaiting producer review': 'تم بلوغ الهدف التقديري · بانتظار مراجعة المنتج', 'Awaiting producer review': 'بانتظار مراجعة المنتج',
-    'Awaiting customer reconfirmation': 'بانتظار إعادة تأكيد العملاء', 'Approved · awaiting schedule': 'تمت الموافقة · بانتظار تحديد الموعد', 'Scheduled': 'تمت الجدولة',
+    'Waiting for buyers to reconfirm': 'بانتظار إعادة تأكيد العملاء', 'Approved · awaiting schedule': 'تمت الموافقة · بانتظار تحديد الموعد', 'Scheduled': 'تمت الجدولة',
     'Completed': 'اكتملت', 'Cancelled': 'أُلغيت',
-    'Collecting purchase interest': 'جمع اهتمام الشراء', 'Customers asked to reconfirm': 'طُلب من العملاء إعادة التأكيد', 'Approved by fulfilment organiser': 'وافق منظم التوصيل',
+    'Customers asked to reconfirm': 'طُلب من العملاء إعادة التأكيد', 'Approved by the organiser': 'وافق المنظم',
     'Scheduled for delivery': 'مجدولة للتوصيل',
     'Submitted, not yet confirmed': 'مُرسَل، غير مؤكد بعد', 'submitted, not yet confirmed': 'مُرسَل، غير مؤكد بعد', 'Reconfirmed by you': 'أعدتَ تأكيده', 'reconfirmed': 'أُعيد تأكيده', 'cancelled': 'ملغى', 'Not found': 'غير موجود', 'unknown': 'غير معروف',
     'Interest registered · not an order': 'اهتمام مسجّل · وليس طلبًا', 'Withdrawn': 'مسحوب', 'Turned into a reservation': 'تحوّل إلى حجز', 'Not found in the current data': 'غير موجود في البيانات الحالية'
@@ -138,7 +138,7 @@
     'Reservations and harvest interest made on this phone appear here.': 'تظهر هنا الحجوزات والاهتمام بالحصاد المسجّلة من هذا الهاتف.', 'Find a run': 'ابحث عن رحلة',
     'If you clear your browser data you can no longer cancel from this device.': 'إذا مسحت بيانات المتصفح فلن تتمكن من الإلغاء من هذا الجهاز.', 'Look up a reference': 'ابحث برقم مرجعي',
     'Check the current status of any reservation or harvest interest by its 8-character reference. Looking up does not let you change it; only the phone that made it can.': 'تحقق من الحالة الحالية لأي حجز أو اهتمام بالحصاد عبر رقمه المرجعي المكوّن من 8 أحرف. البحث لا يسمح لك بتغييره؛ وحده الهاتف الذي أنشأه يستطيع ذلك.',
-    'Reference': 'الرقم المرجعي', 'Look up': 'ابحث', 'e.g. 3F9A1C2B': 'مثال: 3F9A1C2B', 'City wish': 'أمنية مدينة', 'Harvest interest': 'اهتمام بالحصاد',
+    'Reference': 'الرقم المرجعي', 'Look up': 'ابحث', 'e.g. 3F9A1C2B': 'مثال: \u20683F9A1C2B\u2069', 'City wish': 'أمنية مدينة', 'Harvest interest': 'اهتمام بالحصاد',
     'The producer has reviewed this run. Please reconfirm if you still want your box, or cancel.': 'راجع المنتج هذه الرحلة. يرجى إعادة التأكيد إن كنت لا تزال تريد صندوقك، أو الإلغاء.',
     'Reconfirm: I still want this': 'إعادة التأكيد: ما زلت أريده', 'Enter all 8 characters of the reference.': 'أدخل الأحرف الثمانية كاملة للرقم المرجعي.', 'Open the harvest journey': 'افتح رحلة الحصاد',
     'Reservation cancelled.': 'تم إلغاء الحجز.', 'Reservation reconfirmed.': 'تمت إعادة تأكيد الحجز.', 'Interest withdrawn.': 'تم سحب الاهتمام.', 'That change is not possible at this stage.': 'هذا التغيير غير ممكن في هذه المرحلة.',
@@ -207,6 +207,9 @@
     'This product is picked in summer, so it cannot be reserved yet. Register interest so the producer sees demand before the harvest. Interest is not an order and not a reservation, and nobody contacts you automatically.': 'يُقطف هذا المنتج في الصيف، لذا لا يمكن حجزه بعد. سجّل اهتمامك ليرى المنتج الطلب قبل الحصاد. الاهتمام ليس طلبًا ولا حجزًا، ولن يتواصل معك أحد تلقائيًا.',
     'You cannot reserve this item today. Register interest so producers see demand in your city; enough interest can lead to a proposed run. Interest is not an order and not a reservation, and nobody contacts you automatically.': 'لا يمكنك حجز هذا المنتج اليوم. سجّل اهتمامك ليرى المنتجون الطلب في مدينتك؛ وإذا كان الاهتمام كافيًا قد يؤدي إلى رحلة مقترحة. الاهتمام ليس طلبًا ولا حجزًا، ولن يتواصل معك أحد تلقائيًا.',
     'Retry reservation (safe, no duplicate)': 'أعد الحجز (آمن، دون تكرار)',
+    'Review & reserve': 'راجِع واحجز', 'Cancel this reservation?': 'إلغاء هذا الحجز؟', 'The producer will no longer count it.': 'لن يحسبه المنتج بعد الآن.',
+    'Yes, cancel': 'نعم، ألغِ الحجز', 'Keep it': 'أبقِه',
+    'This run is no longer taking reservations. Nothing was reserved. Reload the page to see the runs that are open now, or register interest.': 'هذه الرحلة لم تعد تقبل حجوزات. لم يُحجز شيء. أعد تحميل الصفحة لترى الرحلات المفتوحة الآن، أو سجّل اهتمامك.',
     'Tasted it here? Get it again in your city.': 'تذوقته هنا؟ احصل عليه مجددًا في مدينتك.', 'Scan to reserve for pickup in your city. Nothing to pay now.': 'امسح الرمز لتحجز للاستلام في مدينتك. لا شيء تدفعه الآن.',
     'DEMO · fictional product': 'تجريبي · منتج خيالي', 'QR code to the product page': 'رمز QR لصفحة المنتج'
   });
@@ -256,13 +259,13 @@
     [/^Invite others in (.+)$/, m => `ادعُ آخرين في ${city(m[1])}`],
     [/^Interest sent: (\d+) × (.+) for (.+?)\. Reference$/, m => `تم إرسال الاهتمام: ${m[1]} × ${EXACT[m[2]] || m[2]} إلى ${city(m[3])}. الرقم المرجعي`],
     [/^\. This is not a reservation; you can withdraw it in My Box\.$/, () => '. هذا ليس حجزًا؛ يمكنك سحبه من صندوقي.'],
-    [/^Interest registered: (\d+) × (.+) for (.+?)\. This is not an order\. You can withdraw it under “My reservations”\.$/, m => `تم تسجيل الاهتمام: ${m[1]} × ${m[2]} إلى ${city(m[3])}. هذا ليس طلبًا. يمكنك سحبه من "صندوقي".`],
+    [/^Interest registered: (\d+) × (.+) for (.+?)\. This is not an order\. You can withdraw it in My Box\.$/, m => `تم تسجيل الاهتمام: ${m[1]} × ${m[2]} إلى ${city(m[3])}. هذا ليس طلبًا. يمكنك سحبه من "صندوقي".`],
     [/^Today, (\d{1,2}) (\w+) (\d{4}): by the calendar,$/, m => `اليوم، ${m[1]} ${MON[m[2]] || m[2]} ${m[3]}: حسب التقويم،`],
     [/^Previewing: (.+)$/, m => `معاينة: ${STAGE[m[1]] || m[1]}`],
     [/^Calendar stage (\d) of 5$/, m => `مرحلة التقويم ${m[1]} من 5`],
     [/^Progress went down from (\d+)% to (\d+)% since you last looked, because of cancellations or a change in the producer's costs or delivery option\.$/, m => `انخفض التقدم من ${m[1]}% إلى ${m[2]}% منذ آخر زيارة لك، بسبب إلغاءات أو تغيير في تكاليف المنتج أو خيار التوصيل.`],
-    [/^This phone already has reservation (\w+) on this run\. To change it, cancel it under “My reservations” first\.$/, m => `لدى هذا الهاتف حجز ${m[1]} في هذه الرحلة. لتغييره، ألغِه أولًا من "صندوقي".`],
-    [/^This phone already registered interest for this product and city\. Withdraw it under “My reservations” to change the amount\.$/, () => 'سجّل هذا الهاتف اهتمامًا بهذا المنتج وهذه المدينة مسبقًا. اسحبه من "صندوقي" لتغيير الكمية.'],
+    [/^This phone already has reservation (\w+) on this run\. To change it, cancel it in My Box first\.$/, m => `لدى هذا الهاتف حجز ${m[1]} في هذه الرحلة. لتغييره، ألغِه أولًا من "صندوقي".`],
+    [/^This phone already registered interest for this product and city\. Withdraw it in My Box to change the amount\.$/, () => 'سجّل هذا الهاتف اهتمامًا بهذا المنتج وهذه المدينة مسبقًا. اسحبه من "صندوقي" لتغيير الكمية.'],
     [/^· reservation · (.+)$/, m => `· حجز · ${st(m[1])}`], [/^· harvest interest · (.+)$/, m => `· اهتمام بالحصاد · ${st(m[1])}`],
     [/^(\d+) × (.+) · (.+) · calendar stage now: (.+)$/, m => `${m[1]} × ${m[2]} · ${city(m[3])} · مرحلة التقويم الآن: ${STAGE[m[4]] || m[4]}`],
     [/^No reservation or harvest interest with that reference in the current (demo|pilot) data\.$/, m => `لا يوجد حجز أو اهتمام بالحصاد بهذا الرقم المرجعي في بيانات ${m[1] === 'demo' ? 'الوضع التجريبي' : 'التجربة الحية'} الحالية.`],
@@ -274,6 +277,8 @@
     [/^(.+)\. Your reservation code is kept on this phone; tap “Retry submission” when you have signal\. It will not be added twice\.$/, m => `${EXACT[m[1] + '.'] || m[1] + '.'} رمز حجزك محفوظ على هذا الهاتف؛ اضغط "أعد الإرسال" عند توفر الشبكة. لن يُضاف مرتين.`],
     [/^It is not in the current (demo|pilot) data\. The link may be for (demo|pilot) mode, or the producer may have removed the product\. Nothing was reserved\.$/, m => `ليس ضمن بيانات ${m[1] === 'demo' ? 'الوضع التجريبي' : 'التجربة'} الحالية. قد يكون الرابط لوضع ${m[2] === 'demo' ? 'التجريبي' : 'التجربة'}، أو ربما أزال المنتج هذا المنتج. لم يُحجز شيء.`],
     [/^About (\d+) g packed \(size as in the product name\)$/, m => `نحو ${m[1]} غرام بعد التعبئة (الحجم كما في اسم المنتج)`],
+    [/^About (\d+) g packed$/, m => `نحو ${m[1]} غرام بعد التعبئة`],
+    [/^(\d+(?:[.,]\d+)?) (kg|g|ml|l)$/, m => `${m[1]} ${{ kg: 'كغ', g: 'غرام', ml: 'مل', l: 'لتر' }[m[2]]}`],
     [/^estimated (AED [\d.,]+), confirmed at harvest$/, m => `سعر تقديري ${m[1]}، يُؤكَّد عند الحصاد`],
     [/^\. (\d+) × (.+) · (AED [\d.,]+) to pay on pickup, only if the run goes ahead\.$/, m => `. ${m[1]} × ${m[2]} · ${m[3]} تُدفع عند الاستلام، فقط إذا تمت الرحلة.`],
     [/^Liwa → ([^·]+?) · (\d+)% of the estimated target · (.+)$/, m => `ليوا ← ${city(m[1])} · ${m[2]}% من الهدف التقديري · ${st(m[3])}`],
@@ -296,6 +301,14 @@
     return out == null ? null : mm[1] + out + mm[3];
   }
 
+  /** Wrap each run of Latin text (product names, "AED 90", "250 g") in Unicode isolates (FSI…PDI), so an English
+   *  name inside an Arabic sentence keeps its own order instead of being scattered. Display only; already isolated text is left alone. */
+  const LATIN_RUN = /[A-Za-z0-9][A-Za-z0-9 .,'’&()\/+-]*[A-Za-z0-9)]|[A-Za-z]/g;
+  function isolate(x) {
+    if (!/[\u0600-\u06FF]/.test(x) || /[\u2066-\u2069]/.test(x)) return x;
+    return x.replace(LATIN_RUN, r => /[A-Za-z]/.test(r) ? '\u2068' + r + '\u2069' : r);
+  }
+
   /* ---------- applying it to the page, and undoing it ---------- */
   const SKIP = '#askPanel, #askFab, script, style, textarea, [data-noi18n], .code';
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
@@ -306,7 +319,7 @@
     const v = t.nodeValue;
     if (isAr()) {
       if (wroteText.get(t) === v) return;
-      const x = tr(v); if (x == null || x === v) return;
+      let x = tr(v); if (x == null) return; x = isolate(x); if (x === v) return;
       origText.set(t, v); wroteText.set(t, x); t.nodeValue = x;
     } else if (origText.has(t) && wroteText.get(t) === v) { t.nodeValue = origText.get(t); origText.delete(t); wroteText.delete(t); }
   }

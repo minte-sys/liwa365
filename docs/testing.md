@@ -179,3 +179,12 @@ Not tested: real phones, screen readers, a real Supabase project, printing on pa
 - `node tests/p0-acceptance.mjs` → 16 passed, 0 failed (demo data, fresh storage per scan, English and Arabic).
 - `node tests/p0-two-device.mjs` → 9 passed, 0 failed. It needs local PostgreSQL 16 (`PGHOST`, `PGPORT`, `PGUSER`; defaults `/tmp/pg`, 5544, postgres). It creates a throwaway database from `supabase/schema.sql` and the example seed, sets a random throwaway PIN, and serves the app with a test `config.js` that points at `tests/pg-rest-shim.mjs`. Two separate browser profiles act as two phones. This checks the app's shared-mode code against the real SQL functions and privileges; it is **not** a test of the live Supabase project, its network or real phones.
 - `supabase/test-schema.sql` re-run 14 Dec on a fresh database → 85 passed, 0 failed (no SQL changed in v0.7).
+
+
+## 3g. v0.7.1 UI review fixes (14 Dec 2026, evening)
+All run from the unzipped delivery copy on 14 Dec:
+- Unit: 52 passed (finance 23, journey 14, rescue 15).
+- Browser: original 29 (+1 not run: real Supabase), redesign 27, v0.5 32, assist 17, languages 17, P0 22, P0 two-device 9 → 153 passed, 0 failed.
+- SQL `supabase/test-schema.sql` on a fresh PostgreSQL 16 database → 85 passed, 0 failed (no SQL changed).
+- New P0 UI checks: sticky bar visible on arrival and hidden once the real button shows; it never reserves; Ask Liwa hidden on the product page only; Cancel confirm with "Keep it"; pack size from the name; no Retry advice for a closed run; Arabic isolates around English names and amounts; reference placeholder direction; header buttons ≥ 44 px at 320 and 390 px with no sideways scroll.
+- Not tested: real phones, iOS Safari, screen readers, the live Supabase project, real users. Arabic/Hindi not native-speaker checked.

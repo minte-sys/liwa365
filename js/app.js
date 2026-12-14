@@ -87,7 +87,7 @@
   }
   function sub(t) {
     if ($('v-visitor').hidden) go('visitor');
-    curPanel = t;
+    curPanel = t; document.body.dataset.panel = t;
     PANELS.forEach(x => { $('p-' + x).hidden = x !== t; const tb = $('t-' + x); if (tb) tb.setAttribute('aria-current', x === t ? 'page' : 'false'); });
     if (t === 'mine') renderMine();
     if (t === 'pledge') renderHarvestJourney();
@@ -243,7 +243,7 @@
     let pend = mine.pending().reservation;
     if (!pend || pend.runId !== run.id) {
       const active = mine.all().find(m => m.type === 'reservation' && m.runId === run.id && (db.reservations.find(r => r.id === m.id) || {}).status !== 'cancelled' && db.reservations.some(r => r.id === m.id));
-      if (active) { show([`This phone already has reservation ${active.id.slice(0, 8).toUpperCase()} on this run. To change it, cancel it under “My reservations” first.`]); return null; }
+      if (active) { show([`This phone already has reservation ${active.id.slice(0, 8).toUpperCase()} on this run. To change it, cancel it in My Box first.`]); return null; }
       pend = { id: LiwaData.uuid(), tok: LiwaData.token(), runId: run.id, items: Object.assign({}, items) };
     } else pend.items = Object.assign({}, items);
     try { mine.setPending('reservation', pend); } catch (e) { show([e.message]); return null; }
@@ -259,6 +259,11 @@
       const runNow = db.runs.find(r => r.id === run.id) || run;
       return { id, code: LJ.refOf(id), jBefore, jNow: LJ.journeyState(runNow, analyse(runNow)), runNow };
     } catch (e) {
+      if (/no longer taking reservations|not taking reservations|unknown run/i.test(e.message)) { // a definite refusal: retrying cannot help
+        mine.setPending('reservation', null); busy = false; btn.hidden = true;
+        show(['This run is no longer taking reservations. Nothing was reserved. Reload the page to see the runs that are open now, or register interest.']);
+        return null;
+      }
       show([e.message + ' Your reservation code is kept on this phone; tap “Retry submission” when you have signal. It will not be added twice.']);
       busy = false; btn.disabled = false; btn.textContent = labels.retry;
       return null;
@@ -391,7 +396,15 @@
   function openProduct(id) { if (productId !== id) { productRunId = null; productQty = 1; productDone = null; } productId = id; sub('product'); renderProduct(); window.scrollTo(0, 0); }
   const openRunsNow = () => db.runs.filter(r => OPEN_STATUSES.includes(r.status));
   function activeResOn(runId) { return mine.all().find(m => m.type === 'reservation' && m.runId === runId && db.reservations.some(r => r.id === m.id && r.status !== 'cancelled')); }
+  /** The pack size the visitor sees is the one in the product name (e.g. "250 g"); the packed weight is only a fallback. */
+  function packSize(p) {
+    const m = /(\d+(?:[.,]\d+)?)\s?(kg|g|ml|l)\b/i.exec(p.name || '');
+    if (m) return esc(m[1] + ' ' + m[2].toLowerCase());
+    return p.weightG ? `About ${esc(p.weightG)} g packed` : 'As in the product name';
+  }
+  let prodIO = null;
   function renderProduct() {
+    if (prodIO) { prodIO.disconnect(); prodIO = null; }
     const el = $('product'); if (!el) return;
     const p = productId && prodOf(productId);
     if (!p) {
@@ -413,7 +426,7 @@
     const run = runs.find(r => r.id === productRunId) || null;
     const facts = `<dl class="pfacts">
         <div><dt>Made by</dt><dd><button type="button" class="linkbtn" data-producer="${esc(pr.id)}">${esc(pr.name)}</button>${pr.place ? ` · ${esc(pr.place)}` : ''}</dd></div>
-        <div><dt>Pack</dt><dd>${p.weightG ? `About ${esc(p.weightG)} g packed (size as in the product name)` : 'As in the product name'}</dd></div>
+        <div><dt>Pack</dt><dd>${packSize(p)}</dd></div>
         <div><dt>Price</dt><dd><b>${summer ? 'estimated ' + aed(p.price) + ', confirmed at harvest' : aed(p.price)}</b></dd></div>
       </dl>`;
     const head = `<article class="card product-card"><div class="prod-head">${Art.productArt(LJ.productKind(p.name))}<div><p class="kicker">${esc(LF.CATEGORIES[LF.categoryOf(p)] || 'Liwa product')}</p><h2 class="display">${esc(p.name)}</h2></div></div>${facts}
@@ -450,7 +463,14 @@
         <p class="muted">${summer ? 'This product is picked in summer, so it cannot be reserved yet. Register interest so the producer sees demand before the harvest.' : 'You cannot reserve this item today. Register interest so producers see demand in your city; enough interest can lead to a proposed run.'} Interest is not an order and not a reservation, and nobody contacts you automatically.</p>
         <button type="button" class="btn primary big" id="btnProdInterest">Register interest</button></div>`;
     }
-    el.innerHTML = head + action + `<p class="center"><button type="button" class="btn ghost small" data-copy="${esc(productUrl(p.id, 'link', true))}">${Art.icon('i-link')} Copy link</button></p>`;
+    const showBar = !productDone && run && !activeResOn(run.id);
+    const bar = showBar ? `<div class="prod-sticky" id="prodSticky"><span><b>${aed(Math.round(productQty * p.price * 100) / 100)}</b> · ${productQty} × ${esc(p.name)}</span><button type="button" class="btn primary small" id="prodStickyGo">Review &amp; reserve</button></div>` : '';
+    el.innerHTML = head + action + `<p class="center"><button type="button" class="btn ghost small" data-copy="${esc(productUrl(p.id, 'link', true))}">${Art.icon('i-link')} Copy link</button></p>` + bar;
+    if (showBar && $('btnProdReserve')) {
+      const st = $('prodSticky');
+      $('prodStickyGo').addEventListener('click', () => { $('prodSum').scrollIntoView({ block: 'start' }); $('btnProdReserve').focus({ preventScroll: true }); });
+      if ('IntersectionObserver' in window) { prodIO = new IntersectionObserver(es => { st.hidden = es[es.length - 1].isIntersecting; }); prodIO.observe($('btnProdReserve')); }
+    }
     el.querySelectorAll('input[name=prodRun]').forEach(r => r.addEventListener('change', () => { productRunId = r.value; renderProduct(); }));
     if ($('prodMinus')) { $('prodMinus').addEventListener('click', () => { productQty = Math.max(1, productQty - 1); renderProduct(); }); $('prodPlus').addEventListener('click', () => { productQty = Math.min(10, productQty + 1); renderProduct(); }); }
     if ($('btnProdReserve')) $('btnProdReserve').addEventListener('click', () => reserveProduct(p, run));
@@ -488,7 +508,7 @@
     if (!(qty >= 1 && qty <= 10)) return block('plBlock', ['Choose between 1 and 10 boxes.']);
     const same = mine.all().find(m => m.type === 'pledge' && m.productId === productId && m.city === city && (db.pledges.find(x => x.id === m.id) || {}).status === 'interest');
     let pend = mine.pending().pledge;
-    if (same && !(pend && pend.productId === productId && pend.city === city)) return block('plBlock', ['This phone already registered interest for this product and city. Withdraw it under “My reservations” to change the amount.']);
+    if (same && !(pend && pend.productId === productId && pend.city === city)) return block('plBlock', ['This phone already registered interest for this product and city. Withdraw it in My Box to change the amount.']);
     if (!pend || pend.productId !== productId || pend.city !== city) pend = { id: LiwaData.uuid(), tok: LiwaData.token(), city, productId, qty };
     pend.qty = qty;
     try { mine.setPending('pledge', pend); } catch (e) { return block('plBlock', [e.message]); }
@@ -500,12 +520,13 @@
       mine.setPending('pledge', null);
       if (r === 'exists') toast('Already received. Nothing was added twice.');
       await reload();
-      $('plDone').textContent = `Interest registered: ${qty} × ${prodOf(productId).name} for ${city}. This is not an order. You can withdraw it under “My reservations”.`;
+      $('plDone').textContent = `Interest registered: ${qty} × ${prodOf(productId).name} for ${city}. This is not an order. You can withdraw it in My Box.`;
     } catch (e) { block('plBlock', [e.message]); }
     busy = false; $('btnPledge').disabled = false;
   }
 
   /* ---------------- visitor: my items ---------------- */
+  let confirmCancel = null; // id of the reservation whose cancel needs a second tap
   function renderMine() {
     const items = mine.all();
     $('mineList').innerHTML = items.length ? items.map(m => {
@@ -531,7 +552,8 @@
         <br><span class="fine">Your reservation: ${esc(label)}${m.sharedAt ? ' · WhatsApp share opened' : ''} · Run: ${esc(run ? LF.STAGE_TEXT[rs] : 'unknown')}</span>
         ${j && st !== 'cancelled' ? `<div class="mini" aria-hidden="true"><i style="width:${j.pct}%"></i></div><span class="fine">${j.pct}% of the estimated target · ${esc(j.label)}</span>` : ''}
         ${canRe ? `<p class="callout">The producer has reviewed this run. Please reconfirm if you still want your box, or cancel.</p><button type="button" class="btn primary small" data-reconfirm="${esc(m.id)}">Reconfirm: I still want this</button>` : ''}
-        ${canCancel ? `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel</button>` : ''}
+        ${canCancel ? (confirmCancel === m.id ? `<div class="confirm-row" role="group" aria-label="Cancel this reservation?"><p><b>Cancel this reservation?</b> The producer will no longer count it.</p><button type="button" class="btn danger small" data-cancel-yes="${esc(m.id)}">Yes, cancel</button><button type="button" class="btn ghost small" data-cancel-no="${esc(m.id)}">Keep it</button></div>`
+          : `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel</button>`) : ''}
         ${run ? `<button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}</div></li>`;
     }).join('') : `<li class="empty-state">${Art.icon('i-box')}<p><b>Your box is empty.</b></p><p class="muted">Reservations and harvest interest made on this phone appear here.</p><button type="button" class="btn primary small" data-sub="runs">Find a run</button></li>`;
   }
@@ -1066,7 +1088,7 @@
     $('fairShare').addEventListener('change', e => { const id = e.target.dataset.manual; if (!id) return; manualShares[id] = e.target.value === '' ? null : Number(e.target.value); const r = curRun(); if (r) { renderFairShare(r); const el = $('ms-' + id); if (el) el.focus(); } });
     document.querySelector('.ptabs').addEventListener('keydown', e => { const i = PTABS.indexOf(ptab); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = PTABS[(i + (e.key === 'ArrowRight' ? 1 : PTABS.length - 1)) % PTABS.length]; showPTab(n); $('pt-' + n).focus(); e.preventDefault(); } });
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product]'); if (!t) return;
+      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-cancel-yes],[data-cancel-no],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product]'); if (!t) return;
       if (t.dataset.product) return openProduct(t.dataset.product);
       if (t.dataset.producer) return openProducer(t.dataset.producer);
       if (t.dataset.copy) return copyLink(t.dataset.copy);
@@ -1085,7 +1107,9 @@
       if (t.dataset.stage) { previewStage = +t.dataset.stage; renderHarvestJourney(); }
       if (t.dataset.run) openRun(t.dataset.run, t.dataset.withProduct ? { [t.dataset.withProduct]: +t.dataset.withQty || 1 } : undefined);
       if (t.dataset.add) { const [id, d] = t.dataset.add.split(':'); addToCart(id, +d); }
-      if (t.dataset.cancel) act('cancel', t.dataset.cancel);
+      if (t.dataset.cancel) { confirmCancel = t.dataset.cancel; renderMine(); const k = document.querySelector(`[data-cancel-no="${CSS.escape(confirmCancel)}"]`); if (k) k.focus(); }
+      if (t.dataset.cancelNo) { const id = t.dataset.cancelNo; confirmCancel = null; renderMine(); const c = document.querySelector(`[data-cancel="${CSS.escape(id)}"]`); if (c) c.focus(); }
+      if (t.dataset.cancelYes) { confirmCancel = null; act('cancel', t.dataset.cancelYes); }
       if (t.dataset.reconfirm) act('reconfirm', t.dataset.reconfirm);
       if (t.dataset.withdraw) act('withdraw', t.dataset.withdraw);
     });

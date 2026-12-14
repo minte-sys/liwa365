@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.1 (14 Dec 2026) · UI review fixes before the real-user test
+From a review against Nielsen's heuristics, touch-target guidance, WCAG AA and Arabic right-to-left checks (390 px, Arabic and English). The reservation path (`placeReservation`, data layer, SQL) is unchanged.
+- **Main action in reach**: on the product page a sticky bar shows the total and "Review & reserve" until the real "Reserve for pickup" button is on screen. Tapping it scrolls to the summary and focuses the button; it never reserves by itself.
+- **Ask Liwa round button hidden on the product page** (it covered the run list); phones get extra bottom room on other screens so nothing stays under it.
+- **Arabic mixed text**: English names, "AED" amounts and sizes inside Arabic sentences are wrapped in Unicode isolates, so they keep their order. The reference box placeholder reads right to left; typed codes stay left to right.
+- **Cancel asks once** in My Box ("Cancel this reservation?" · "Yes, cancel" · "Keep it"), inside the page with no browser dialog; focus goes to "Keep it".
+- **Pack** shows the size from the product name (e.g. "250 g"); packed weight is only a fallback.
+- **Plain statuses**: "Taking reservations", "Almost enough orders to go ahead", "Waiting for buyers to reconfirm", "Approved by the organiser" (Arabic and Hindi helper wording updated too).
+- "My Box" is used everywhere (no more "My reservations"). A closed run says "Nothing was reserved" and no longer suggests Retry.
+- Header buttons (language, Demo/Pilot, Producers) are at least 44 × 44 px; My Box status lines no longer wrap into the buttons.
+- Tests: `tests/p0-acceptance.mjs` now 22 (6 new UI checks; the pack-size expectation changed on purpose). Cancel tests in three suites now tap "Yes, cancel".
+- Not done: native-speaker check of Arabic and Hindi; product names stay as the producer enters them (not translated).
+
 ## 0.7.0 (14 Dec 2026) · P0: stall QR → product → reservation
 - **Product page** `#product=<id>`: product, maker, pack size, price and one main action: "Reserve for pickup" (when a run accepts reservations) or "Register interest" (no reservable run → city wish with the product preselected; summer product → harvest interest). Missing product: explanation and ways forward, nothing reserved.
 - **Reserve one item**: choose the run if several, quantity 1–10; total, pickup city, pickup place or "Location not yet confirmed", date, run status and "not a payment / not a pickup confirmation" are shown before the button. Reference and the way back to My Box afterwards. "Add other products to the same run" opens that run's box with the item in it.

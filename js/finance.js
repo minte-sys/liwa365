@@ -271,10 +271,10 @@
   /* ---------------- run lifecycle ---------------- */
   const STAGES = ['collecting', 'producer_review', 'reconfirmation', 'approved', 'scheduled', 'completed'];
   const STAGE_TEXT = {
-    collecting: 'Collecting purchase interest',
+    collecting: 'Taking reservations',
     producer_review: 'Awaiting producer review',
     reconfirmation: 'Customers asked to reconfirm',
-    approved: 'Approved by fulfilment organiser',
+    approved: 'Approved by the organiser',
     scheduled: 'Scheduled for delivery',
     completed: 'Completed',
     cancelled: 'Cancelled'
