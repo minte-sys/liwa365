@@ -138,6 +138,25 @@ try {
     x = await ev(`return window.__spoken.pop()`);
     assert(x && /^الشتاء\. اكتشف وسجّل اهتمامك\. موسم المهرجان/.test(x[0]), JSON.stringify(x));
   });
+  await R.t('v0.7.3 voices: natural/neural and Gulf Arabic voices are chosen first, Hindi natural voice first, slower Arabic rate; the visitor can pick another voice and it is remembered', async () => {
+    await fresh();
+    const V = `[{lang:'en-US',name:'Microsoft David'},{lang:'ar-EG',name:'Microsoft Hoda - Arabic (Egypt)'},{lang:'ar-SA',name:'Google العربية'},{lang:'ar-AE',name:'Microsoft Fatima Online (Natural) - Arabic (United Arab Emirates)'},{lang:'hi-IN',name:'Microsoft Kalpana - Hindi (India)'},{lang:'hi-IN',name:'Microsoft Swara Online (Natural) - Hindi (India)'},{lang:'hi-IN',name:'eSpeak Hindi'}]`;
+    await ev(`window.__spoken=[]; speechSynthesis.getVoices=()=>${V}; speechSynthesis.speak=u=>{window.__spoken.push([u.text,u.lang,u.rate]);}; speechSynthesis.cancel=()=>{}; Object.defineProperty(speechSynthesis,'speaking',{get:()=>false, configurable:true});`);
+    const x = await ev(`return [LiwaAssist.pickVoice('ar').name, LiwaAssist.pickVoice('hi').name]`);
+    assert(/Fatima Online \(Natural\)/.test(x[0]) && /Swara Online \(Natural\)/.test(x[1]), JSON.stringify(x));
+    await ev(`window.__lw.openRun('demo-auh')`); await b.sleep(200); await click('#runHead .speak');
+    const s1 = await ev(`return window.__spoken.pop()`);
+    assert(s1 && s1[1] === 'ar-AE' && s1[2] < 1, JSON.stringify(s1));
+    await click('#askFab'); await b.sleep(150);
+    const opts = await ev(`return [document.getElementById('askVPick').hidden, [...document.querySelectorAll('#askVoiceSel option')].map(o=>o.value), document.getElementById('askVoiceLbl').textContent]`);
+    assert(opts[0] === false && /Fatima/.test(opts[1][0]) && /Hoda/.test(opts[1][2]) && opts[2] === 'صوت القراءة', JSON.stringify(opts));
+    await ev(`const s=document.getElementById('askVoiceSel'); s.value='Google العربية'; s.dispatchEvent(new Event('change'))`);
+    assert(await ev(`return LiwaAssist.pickVoice('ar').name`) === 'Google العربية' && await ev(`return localStorage.getItem('liwa365_voice_ar')`) === 'Google العربية', 'choice not remembered');
+    await click('#askPanel [data-asklang="hi"]'); await b.sleep(100);
+    assert(/Swara/.test(await ev(`return document.getElementById('askVoiceSel').value`)), 'Hindi picker not first natural');
+    await click('#askClose');
+    await ev(`window.LiwaLang.set('ar')`); await b.sleep(150);
+  });
   await R.t('No Arabic or Hindi voice on the phone: nothing is spoken and the visitor is told so in their language', async () => {
     await ev(`window.__spoken=[]; speechSynthesis.getVoices=()=>[{lang:'en-US',name:'E'}];`);
     await ev(`window.__lw.openRun('demo-auh')`); await b.sleep(200);

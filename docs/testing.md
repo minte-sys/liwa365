@@ -188,3 +188,9 @@ All run from the unzipped delivery copy on 14 Dec:
 - SQL `supabase/test-schema.sql` on a fresh PostgreSQL 16 database → 85 passed, 0 failed (no SQL changed).
 - New P0 UI checks: sticky bar visible on arrival and hidden once the real button shows; it never reserves; Ask Liwa hidden on the product page only; Cancel confirm with "Keep it"; pack size from the name; no Retry advice for a closed run; Arabic isolates around English names and amounts; reference placeholder direction; header buttons ≥ 44 px at 320 and 390 px with no sideways scroll.
 - Not tested: real phones, iOS Safari, screen readers, the live Supabase project, real users. Arabic/Hindi not native-speaker checked.
+
+## 3h. v0.7.2 no-translate fix (15 Dec 2026)
+Run from the unzipped delivery copy: see the results reported in the delivery message (same suites as 3g; P0 now 24). Browser auto-translate itself cannot be tested headless; the check confirms the page carries `translate="no"`, the `notranslate` class and the `google` meta tag.
+
+## 3i. v0.7.3 voices (15 Dec 2026)
+`tests/lang-acceptance.mjs` now 18 (voice ranking, slower Arabic rate, picker saved per language) using stand-in voice lists. Real voices not judged by ear.

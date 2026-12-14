@@ -43,9 +43,30 @@
   const VOICE_PREFIX = { ar: 'ar', hi: 'hi', en: 'en' };
   const UTTER_LANG = { ar: 'ar-AE', hi: 'hi-IN', en: 'en-GB' };
   let speakingBtn = null;
+  /* Voice quality: the browser's own voices only (free, no keys). Natural / neural / online voices sound far more
+   * native than the old desktop ones, so they rank first; then the region (Gulf Arabic, Indian Hindi). The visitor
+   * can override the choice in Ask Liwa, saved per language on this phone. Quality still depends on the device. */
+  const VOICE_KEY = l => 'liwa365_voice_' + l;
+  const REGION = { ar: { 'ar-ae': 30, 'ar-sa': 26, 'ar-kw': 22, 'ar-qa': 22, 'ar-bh': 22, 'ar-om': 22, 'ar-jo': 10, 'ar-eg': 8 }, hi: { 'hi-in': 20 }, en: { 'en-gb': 10, 'en-ae': 12, 'en-in': 6 } };
+  const SPEECH = { ar: { rate: 0.92, pitch: 1 }, hi: { rate: 0.95, pitch: 1 }, en: { rate: 1, pitch: 1 } }; // a little slower reads more naturally in Arabic and Hindi
+  const normLang = v => String(v.lang || '').toLowerCase().replace('_', '-');
+  function voiceScore(v, lang) {
+    const n = String(v.name || ''), tag = normLang(v);
+    let sc = (REGION[lang] || {})[tag] || 0;
+    if (/natural|neural|premium|enhanced|siri|wavenet|online/i.test(n)) sc += 60; // Edge "Online (Natural)", Apple premium/enhanced, Siri
+    if (/google/i.test(n)) sc += 40;                                              // Chrome's Google voices
+    if (/compact|espeak|e-speak/i.test(n)) sc -= 30;                               // robotic engines
+    if (v.localService === false) sc += 5;
+    return sc;
+  }
+  function voicesFor(lang) {
+    let vs = []; try { vs = root.speechSynthesis.getVoices() || []; } catch (e) {}
+    return vs.filter(v => normLang(v).startsWith(VOICE_PREFIX[lang])).sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang));
+  }
   function pickVoice(lang) {
-    const vs = root.speechSynthesis.getVoices() || [];
-    return vs.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(VOICE_PREFIX[lang])) || null;
+    const list = voicesFor(lang); if (!list.length) return null;
+    let saved = null; try { saved = localStorage.getItem(VOICE_KEY(lang)); } catch (e) {}
+    return (saved && list.find(v => v.name === saved)) || list[0];
   }
   /** Spoken form: arrows and dots read badly, so replace them. */
   function forSpeech(text, lang) {
@@ -67,7 +88,7 @@
       return false;
     }
     if (v) { try { u.voice = v; } catch (e) { /* keep u.lang only */ } }
-    u.lang = v ? v.lang : UTTER_LANG[lang]; u.rate = 1;
+    u.lang = v ? v.lang : UTTER_LANG[lang]; u.rate = SPEECH[lang].rate; u.pitch = SPEECH[lang].pitch;
     u.onend = u.onerror = () => { if (btn) setBtn(btn, false); speakingBtn = null; };
     speakingBtn = btn || null; if (btn) setBtn(btn, true);
     ss.speak(u); return true;
@@ -233,7 +254,8 @@
       <form class="ask-form" id="askForm"><label class="vh" for="askIn" id="askInLbl"></label><input id="askIn" autocomplete="off" maxlength="200" dir="auto">
         ${VOICE_IN ? '<button type="button" class="ask-mic" id="askMic" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>' : ''}
         <button type="submit" class="btn primary small" id="askSend"></button></form>
-      <div class="ask-voice" id="askVoice" hidden></div>`;
+      <div class="ask-voice" id="askVoice" hidden></div>
+      ${AUDIO_ON ? '<div class="ask-vpick" id="askVPick" hidden><label for="askVoiceSel" id="askVoiceLbl"></label><select id="askVoiceSel"></select><p class="fine" id="askVoiceNote"></p></div>' : ''}`;
     document.body.appendChild(fab); document.body.appendChild(panel);
     fab.addEventListener('click', open);
     $('askClose').addEventListener('click', close);
@@ -241,6 +263,10 @@
     panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     panel.addEventListener('click', e => { const b = e.target.closest('[data-asklang]'); if (b) LG.set(b.dataset.asklang, { from: 'helper' }); });
     if (VOICE_IN) $('askMic').addEventListener('click', mic);
+    if (AUDIO_ON) {
+      $('askVoiceSel').addEventListener('change', e => { try { localStorage.setItem(VOICE_KEY(curLang()), e.target.value); } catch (er) {} });
+      try { root.speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) {}
+    }
     applyUi();
     LG.on((lang, o) => { applyUi(); if (!$('askPanel').hidden && !o.silent) say(Object.assign(help(curLang()), { text: T().t.hello + T().t.help }), curLang()); });
   }
@@ -253,9 +279,19 @@
     if ($('askMic')) $('askMic').setAttribute('aria-label', { en: 'Voice typing', ar: 'الكتابة الصوتية', hi: 'आवाज़ से लिखें' }[l]);
     p.querySelectorAll('[data-asklang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.asklang === l));
     if (history.length && $('askSugg').dataset.lang !== l) setSugg(T(l).sugg, l);
+    fillVoices();
+  }
+  /** Voice picker: the voices this device has for the helper's language, best-sounding first. */
+  function fillVoices() {
+    const box = $('askVPick'); if (!box) return;
+    const l = curLang(), ui = T(l).ui, list = voicesFor(l), cur = pickVoice(l);
+    box.hidden = list.length < 1;
+    $('askVoiceLbl').textContent = ui.voicePick; $('askVoiceNote').textContent = ui.voiceNote;
+    $('askVoiceSel').innerHTML = list.map(v => `<option value="${esc(v.name)}" ${cur && v.name === cur.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   }
   function open() {
     $('askPanel').hidden = false; $('askFab').setAttribute('aria-expanded', 'true');
+    fillVoices(); // voices often load after the page
     if (!history.length) { const l = curLang(); say(Object.assign(help(l), { text: T(l).t.hello + T(l).t.help }), l); }
     $('askIn').focus();
   }
@@ -316,5 +352,5 @@
     const ac = e.target.closest('[data-askact]'); if (ac) { const [id, i] = ac.dataset.askact.split(':'); const h = history.find(x => x.id === id); const a = h && h.actions && h.actions[+i]; if (a) { close(); a.do(); } }
   });
   if (ASSIST_ON) build();
-  root.LiwaAssist = { answer, speak, lang: curLang, setLang: l => LG.set(l), enabled: { assistant: ASSIST_ON, audio: AUDIO_ON, voiceInput: VOICE_IN } };
+  root.LiwaAssist = { answer, speak, pickVoice, lang: curLang, setLang: l => LG.set(l), enabled: { assistant: ASSIST_ON, audio: AUDIO_ON, voiceInput: VOICE_IN } };
 })(window);

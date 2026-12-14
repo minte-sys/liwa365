@@ -44,7 +44,7 @@
 
   const EXACT = Object.assign({}, STATUS, STAGE, STAGE_T, CITY, {
     /* header, modes, navigation */
-    'Skip to content': 'انتقل إلى المحتوى', 'Liwa365 home': 'الصفحة الرئيسية لليوا365', 'Data mode': 'وضع البيانات', 'Demo': 'تجريبي', 'Pilot': 'تجربة',
+    'Skip to content': 'انتقل إلى المحتوى', 'Liwa365 home': 'الصفحة الرئيسية لليوا365', 'Data mode': 'وضع البيانات', 'Demo': 'تجريبي', 'Pilot': 'مباشر',
     'Producers': 'المنتجون', 'For producers': 'للمنتجين', 'Visitor app': 'تطبيق الزوار', 'Back to the visitor app': 'العودة إلى تطبيق الزوار', 'Visitor': 'الزوار', 'Main': 'القائمة الرئيسية',
     'Discover': 'اكتشف', 'Runs': 'الرحلات', 'My Box': 'صندوقي', 'Liwa': 'ليوا',
     'DEMO MODE · fictional producers, prices and orders · not real demand': 'الوضع التجريبي · منتجون وأسعار وطلبات خيالية · ليس طلبًا حقيقيًا',
@@ -160,7 +160,9 @@
     /* about */
     'How Liwa365 works': 'كيف يعمل ليوا365', 'Winter:': 'الشتاء:', 'festival visitors reserve products for a city run, or register interest in the summer harvest.': 'يحجز زوار المهرجان منتجات لرحلة مدينة، أو يسجلون اهتمامهم بحصاد الصيف.',
     'Planning:': 'التخطيط:', 'the producer sees, per city, whether the orders cover the real cost of the trip (fuel, time, packaging, no-shows).': 'يرى المنتج، لكل مدينة، ما إذا كانت الطلبات تغطي التكلفة الحقيقية للرحلة (الوقود والوقت والتغليف وعدم الحضور).',
-    'Approval:': 'الموافقة:', 'Delivery:': 'التوصيل:', 'one trip, one pickup point, pay on pickup.': 'رحلة واحدة، نقطة استلام واحدة، والدفع عند الاستلام.', 'What the journey shows': 'ماذا تُظهر الرحلة',
+    'Approval:': 'الموافقة:',
+    'only when the numbers work and the producer confirms stock, customers are asked to reconfirm. The organiser approves only if the reconfirmed orders still cover the trip, even if some people do not turn up, and the app checks this again before scheduling. If people cancel later, the run goes back to review.': 'فقط عندما تكفي الأرقام ويؤكد المنتج توفر الكمية، يُطلب من العملاء إعادة التأكيد. يوافق المنظم فقط إذا ظلت الطلبات المؤكدة تغطي تكلفة الرحلة حتى لو لم يحضر بعض الأشخاص، ويتحقق التطبيق من ذلك مرة أخرى قبل تحديد الموعد. وإذا ألغى أشخاص لاحقًا، تعود الرحلة إلى المراجعة.',
+    'The van\'s position is the run\'s expected contribution divided by its break-even target, from the same calculation the producer sees. Visitors see the percentage and the number of reservations, never costs or margins. At 100 % the van stops at the gate: only producer review, customer reconfirmation and scheduling move it on to the city.': 'موقع الشاحنة هو المساهمة المتوقعة للرحلة مقسومة على هدف التعادل، من الحساب نفسه الذي يراه المنتج. يرى الزوار النسبة وعدد الحجوزات فقط، ولا يرون التكاليف أو الهوامش أبدًا. عند 100% تتوقف الشاحنة عند البوابة: لا يحركها نحو المدينة إلا مراجعة المنتج وإعادة تأكيد العملاء وتحديد الموعد.', 'Delivery:': 'التوصيل:', 'one trip, one pickup point, pay on pickup.': 'رحلة واحدة، نقطة استلام واحدة، والدفع عند الاستلام.', 'What the journey shows': 'ماذا تُظهر الرحلة',
     'What this prototype does not do': 'ما لا يفعله هذا النموذج الأولي', 'No payments, no delivery fleet, no warehouse.': 'لا مدفوعات، ولا أسطول توصيل، ولا مستودع.',
     'No automatic WhatsApp, SMS or push messages. “Share” only opens a message you send yourself.': 'لا رسائل واتساب أو SMS أو إشعارات تلقائية. "شارك" يفتح فقط رسالة ترسلها بنفسك.',
     'No farm-specific harvest updates; the harvest timeline is a general calendar.': 'لا تحديثات حصاد خاصة بالمزارع؛ الخط الزمني للحصاد تقويم عام.', 'Pilot mode shares data across phones only after the Supabase setup in': 'يشارك وضع التجربة الحية البيانات بين الهواتف فقط بعد إعداد Supabase في',

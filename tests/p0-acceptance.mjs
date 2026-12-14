@@ -189,6 +189,22 @@ try {
     }
     await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   });
+  await R.t('v0.7.2: the browser is told not to machine-translate (the site has its own switch); Arabic Demo/Pilot labels are distinct and not clipped at 320 px', async () => {
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 760, deviceScaleFactor: 1, mobile: true });
+    await scan('', '#product=demo-honey');
+    const x = await ev(`const h=document.documentElement; return [h.getAttribute('translate'), h.classList.contains('notranslate'), document.querySelector('meta[name=google]')?.content, h.lang, document.getElementById('m-demo').textContent, document.getElementById('m-pilot').textContent, ...['m-demo','m-pilot','langBtn'].map(id=>{const e=document.getElementById(id); return e.scrollWidth <= e.clientWidth + 1;}), document.documentElement.scrollWidth]`);
+    assert(x[0] === 'no' && x[1] && x[2] === 'notranslate' && x[3] === 'ar' && x[4] === 'تجريبي' && x[5] === 'مباشر' && x[6] && x[7] && x[8] && x[9] <= 320, JSON.stringify(x));
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  });
+  await R.t('v0.7.2: "How Liwa365 works" is fully Arabic in Arabic and fully English after switching', async () => {
+    await scan('', '');
+    await click('#n-about');
+    const ar = await ev(`const out=[]; const w=document.createTreeWalker(document.querySelector('#v-about .card'), NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(n.parentElement.closest('code')) continue; const t=n.nodeValue.trim(); if(/[A-Za-z]{4,}/.test(t) && !/[؀-ۿ]/.test(t)) out.push(t); } return out`);
+    assert(ar.length === 0, JSON.stringify(ar));
+    await click('#langBtn');
+    const en = await ev(`return document.querySelector('#v-about .card').textContent`);
+    assert(!/[؀-ۿ]/.test(en) && /The van's position/.test(en) && /only when the numbers work/.test(en), en.slice(0, 200));
+  });
   await R.t('No uncaught JavaScript errors during the run', async () => { assert(b.errors.length === 0, b.errors.join(' | ')); });
 } finally {
   const out = R.print(); await b.close(); server.kill(); process.exitCode = out.failed ? 1 : 0;

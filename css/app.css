@@ -458,3 +458,13 @@ li.mine>div>.btn,li.mine>div>.linkbtn{margin-top:6px}
 /* header targets meet the 44 px touch guideline (WCAG 2.2 AA needs 24 px; Apple/Google guidance is 44–48 px) */
 .modes button,.to-prod,.lang-btn{min-height:44px}.to-prod,.modes button{min-width:44px;justify-content:center}
 @media(max-width:400px){.top-r{gap:6px}.lang-btn{padding:0 8px}}
+/* mode labels never wrap or get clipped (Arabic words are wider than "Demo"/"Pilot") */
+.modes,.modes button{white-space:nowrap;flex:none}.brand{min-width:0;overflow:hidden}
+@media(max-width:360px){.top-r{gap:4px}.modes button{padding:2px 6px;font-size:12.5px}.lang-btn{padding:0 6px;font-size:13px}.top{padding-left:10px;padding-right:10px}}
+.lang-btn{white-space:nowrap;flex:none}
+@media(max-width:340px){.brand .wm{display:none}.brand{min-width:44px;justify-content:center}} /* very narrow phones: logo only, so every header button keeps its full label */
+/* v0.7.3 helper voice picker */
+.ask-vpick{border-top:1px solid var(--line);padding:8px 0 0;margin-top:8px;font-size:14px}
+.ask-vpick label{display:block;font-weight:700;margin-bottom:4px}
+.ask-vpick select{width:100%;min-height:44px;font:inherit;direction:ltr;unicode-bidi:plaintext}
+.ask-vpick .fine{margin:4px 0 0}

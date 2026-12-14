@@ -9,7 +9,7 @@ Liwa Festival visitors meet dates, honey and craft producers once a year, then g
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
 - **Try it:** https://minte-sys.github.io/liwa365/?lang=en (English) or https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top). Both open in **Demo** mode with fictional producers.
-- **Status (14 Dec 2026, v0.7.1):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper; 52 unit tests, 153 browser tests and 85 database checks passed when run on 13–14 Dec; the automated cross-device test was not run. A Supabase pilot database is set up with clearly labelled TEST producers and a two-phone check passed on 13 Dec. **No real producer or visitor has used it yet.**
+- **Status (15 Dec 2026, v0.7.3):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper; 52 unit tests, 156 browser tests and 85 database checks passed when run on 13–14 Dec; the automated cross-device test was not run. A Supabase pilot database is set up with clearly labelled TEST producers and a two-phone check passed on 13 Dec. **No real producer or visitor has used it yet.**
 
 ---
 
@@ -137,7 +137,7 @@ Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
 - `node tests/redesign-acceptance.mjs` (journey, box, harvest, receipt, privacy, layout) → 27 passed, 0 failed.
 - `node tests/v05-acceptance.mjs` (Intelligence, Smart Rescue, Fair Share, wishes, proposed runs, seal success and failure, reduced motion, profiles, QR decoding, Oasis, onboarding, privacy, 320–1280 px) → 32 passed, 0 failed.
 - `node tests/assist-acceptance.mjs` (helper and audio) → 17 passed, 0 failed.
-- `node tests/p0-acceptance.mjs` (v0.7 stall QR → product → one-item reservation → My Box → cancel, closed and missing runs, English and Arabic, plus the v0.7.1 UI checks; run 14 Dec) → 22 passed, 0 failed.
+- `node tests/p0-acceptance.mjs` (v0.7 stall QR → product → one-item reservation → My Box → cancel, closed and missing runs, English and Arabic, plus the v0.7.1 UI checks and the v0.7.2 no-translate check; run 15 Dec) → 24 passed, 0 failed.
 - `node tests/p0-two-device.mjs` (two browser profiles against the real `supabase/schema.sql` on LOCAL PostgreSQL 16 through `tests/pg-rest-shim.mjs`, a test-only stand-in for Supabase's REST API; not the real Supabase project; run 14 Dec) → 9 passed, 0 failed.
 - `node tests/lang-acceptance.mjs` (Arabic default, English switch, Hindi helper, voices, privacy in three languages; run 14 Dec) → 17 passed, 0 failed.
 - `supabase/test-schema.sql` on local PostgreSQL 16 → 85 passed, 0 failed (not a real Supabase project).

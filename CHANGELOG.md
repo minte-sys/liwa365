@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.3 (15 Dec 2026) · More native-sounding Arabic and Hindi read-aloud
+- Read-aloud still uses only the device's built-in voices (free, no API key, nothing sent by Liwa365). Voices are now ranked: natural / neural / online voices first (Microsoft "Online (Natural)" in Edge, Google voices in Chrome, Apple premium/enhanced/Siri), then the region (Arabic: UAE, then Saudi and other Gulf, then others; Hindi: India). Robotic engines (eSpeak, compact) go last.
+- Arabic reads slightly slower (rate 0.92) and Hindi 0.95, which sounds more natural.
+- Ask Liwa has a "Reading voice" list for the chosen language, best first; the choice is saved per language on this phone. The note under it says quality depends on the voices installed and how to add better ones.
+- Not verified by ear: headless tests use stand-in voice lists. A native speaker should listen on the real phones.
+- Tests: one new language test (18 in `tests/lang-acceptance.mjs`).
+
+## 0.7.2 (15 Dec 2026) · Stop the browser translating the Arabic page
+- Cause of "English still there in Arabic": Chrome's own Translate was turning the Arabic page back into English ("find out", "Trips", "an experience / experimental"), and parts the app redrew stayed Arabic, so the page looked mixed. None of those English phrases are in the code.
+- `index.html`: `<html translate="no" class="notranslate">` and `<meta name="google" content="notranslate">`. The site's own عربي / English switch is the way to change language.
+- Arabic mode labels are now distinct: Demo = تجريبي, Pilot = مباشر (before: تجريبي / تجربة, which looked alike). Header labels never wrap or clip; on phones narrower than 340 px the header shows the logo without the word mark.
+- "How Liwa365 works": the Approval step and the "What the journey shows" paragraph now have Arabic (they were the only untranslated interface text found by a scan of every visitor screen; producer data such as product names stays as entered). If Chrome Translate had run on the page, the language switch could not restore the text it had replaced; blocking Translate fixes that too.
+- Tests: two new P0 checks (24 in `tests/p0-acceptance.mjs`).
+
 ## 0.7.1 (14 Dec 2026) · UI review fixes before the real-user test
 From a review against Nielsen's heuristics, touch-target guidance, WCAG AA and Arabic right-to-left checks (390 px, Arabic and English). The reservation path (`placeReservation`, data layer, SQL) is unchanged.
 - **Main action in reach**: on the product page a sticky bar shows the total and "Review & reserve" until the real "Reserve for pickup" button is on screen. Tapping it scrolls to the summary and focuses the button; it never reserves by itself.
