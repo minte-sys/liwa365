@@ -70,9 +70,25 @@ One friend opened the link inside Telegram. My Box is saved per browser, so if t
 Note on test data
 The producers, products, prices, pickup point and run in Pilot are simulated test data. They are based on real Liwa products (Khalas dates, Sidr honey) and the real distance from Liwa to Abu Dhabi (about 230 km). No real producer has used Liwa365 yet. The reservations themselves were real: my friends made them in the shared pilot database on their own phones. No names, numbers or faces are included here.
 
-Screenshots
-All in testing/:
+## Screenshots
 
-Tester 1: liwa-t1-1-product-page.png, liwa-t1-2-reference-CB669180.png, liwa-t1-3-mybox-cancelled.png
-Tester 2: liwa-t2-1-product-and-reference-6E2076D2.png, liwa-t2-2-mybox-cancel.png
-Producer side: liwa-org-1-qr-card-honey.png, liwa-org-2-packing-honey-4-at-1317.png, liwa-org-3-packing-honey-5-at-1334.png
+**Tester 1** (product page, reference, My Box after cancelling)
+
+| | | |
+|---|---|---|
+| ![](testing/liwa-t1-1-product-page.png) | ![](testing/liwa-t1-2-reference-CB669180.png) | ![](testing/liwa-t1-3-mybox-cancelled.png) |
+
+**Tester 2** (product and reference, cancelling in My Box)
+
+| | |
+|---|---|
+| ![](testing/liwa-t2-1-product-and-reference-6E2076D2.png) | ![](testing/liwa-t2-2-mybox-cancel.png) |
+
+**Producer side:** the QR card for the honey, then the packing list at 13:17 (4 honey) and at 13:34 (5 honey, after Tester 2).
+
+![QR card for the honey](testing/liwa-org-1-qr-card-honey.png)
+
+![Packing list with 4 honey reservations](testing/liwa-org-2-packing-honey-4-at-1317.png)
+
+![Packing list with 5 honey reservations](testing/liwa-org-3-packing-honey-5-at-1334.png)
+
