@@ -1,1 +1,3 @@
 date,session_id,type,participant_role,city,consent,action,time_taken_min,orders_or_pledges,producer_decision,issue_found,notes_anonymised
+2026-12-15,LW-T1,real-user test (pilot),Friend,Abu Dhabi (pickup city),not recorded,remote link: QR product link -> reserve -> My Box -> cancel,,1 reservation CB669180 (cancelled),n/a (TEST producer),voice chat can be improved,"Telegram in-app browser; run 44% -> 48%"
+2026-12-15,LW-T2,real-user test (pilot),Friend,Abu Dhabi (pickup city),not recorded,remote link: QR product link -> reserve -> My Box -> cancel,,1 reservation 6E2076D2 (cancelled),n/a (TEST producer),voice chat can be improved,"Chrome; organiser packing list honey 4 -> 5"
