@@ -2,6 +2,8 @@
 
 Tatweer Hackathon Edition 2, Track 2 (Community), Milestone 3.
 
+**Try it live:** https://minte-sys.github.io/liwa365/?lang=en
+
 ## What works today
 
 Liwa365 is at v0.7.4. A visitor scans a QR card at a festival stall and it opens that exact product: who made it, the pack size, the price, the pickup city and place, the date and how close the run is to its target. They can reserve it for pickup in their own city on a shared "city run" (for now Liwa → Abu Dhabi). They get an 8-character reference, can find it again in My Box and can cancel it. On my side, I open the producer view with a PIN and see the reservations in the run's packing list.
