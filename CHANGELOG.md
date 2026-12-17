@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.8.0 (17 Dec 2026) · Keep your reservation, pickup card, and "the box that makes the trip possible"
+What the 15 Dec testers and the judges' feedback pointed to, in the order we built it.
+
+**1. Keep your reservation when you switch browser**
+- The problem: a link opened from Telegram, Instagram or WhatsApp opens in that app's own browser. My Box is saved in that browser only, so after switching to Safari or Chrome the visitor could no longer see or cancel the reservation.
+- After reserving (product page and run page), two buttons: **Copy your reference** (the 8-character code) and **Copy private link for Safari or Chrome**. Opening the private link in another browser adds the reservation to My Box there, with the same right to reconfirm or cancel. The secret part of the link is removed from the address bar right away.
+- The private link holds the reservation's secret key (and its items, which the shared database keeps private). The app says plainly that anyone with the link can cancel it.
+- In Telegram, Instagram, WhatsApp and other in-app browsers (detected where the app identifies itself), a notice explains this and the private-link button becomes the main button. If the app blocks copying, the link is shown selected so it can be copied by hand.
+- My Box: "Look up a reference" is now **Find my reservation**. The reference shows the status and the pickup card and can be followed in My Box (view only). Pasting the private link instead gives full control in this browser.
+- No database change: it uses the existing secret-key check in `cancel_reservation` and `reconfirm_reservation`.
+
+**2. Clearer promise and a pickup card**
+- Before and after reserving: "Reserve now. No payment today. If the run goes ahead, you'll be asked to reconfirm."
+- Each reservation in My Box has a **pickup card**: where, when, what to collect (with the amount to pay on pickup), and "Confirmed?" in plain words (not yet → your turn to reconfirm → waiting for the organiser → yes, confirmed; or cancelled, nothing to pay). It turns green only when the run is scheduled and you reconfirmed.
+
+**3. "The box that makes the trip possible" (Demo mode only)**
+- After a reservation on a run that is still short, the receipt can show one optional suggestion: one in-stock item from a **different** Liwa maker that would bring the run to its estimated target. Example: 1 box of Khalas dates on the demo Dubai run (79%) → adding one Sidr honey from another maker reaches 100%.
+- It uses the same calculation as Smart Rescue (`LF.tripMaker`, built on `compareFulfilment`), so the visitor and producer screens agree. It shows the run before and after, your total now and the new total, before anything changes. Nothing changes unless you tap **Add it to my box**; the reference stays the same.
+- It is hidden when it does not apply: run no longer open, target already reached, no single item closes the gap (e.g. Abu Dhabi), item out of stock, after "No thanks", and always in Pilot mode (the pilot database cannot change a reservation this way).
+- Labelled "Demo run". The text says the makers, numbers and van are fictional and that pickup isn't confirmed until the organiser approves it.
+
+**4. Calmer read-aloud**
+- Slower default pace in every language (Arabic 0.88, Hindi 0.9, English 0.92), and a **Reading speed** choice in Ask Liwa (Normal or Slower), saved on this phone.
+- Long text is read sentence by sentence. Phones often cut off long speech, and the short pauses make it easier to follow. Still uses only the phone's own voices; not judged by ear on a real phone.
+
+**Languages:** all new wording has Arabic (written with an AI assistant, not yet checked by a native speaker). Ask Liwa's speed labels also in Hindi.
+
+**Tests (17 Dec):** new `tests/v08.test.js` (9) and `tests/v08-acceptance.mjs` (18); one new two-phone test in `tests/p0-two-device.mjs` (A reserves in a Telegram browser, B opens the private link and cancels in the real database code). One assist test changed on purpose: long answers are now spoken in several pieces. All suites: 61 unit + 176 browser tests passed, 0 failed, 1 not run (needs the real Supabase project).
+
+**Not done / not tested:** real iPhones in the Telegram or Instagram browser (only simulated by user agent), the live Supabase project, a native-speaker check of the new Arabic, voices by ear.
+
 ## 0.7.4 (15 Dec 2026) · iPhone voices no longer robotic by choice
 - Cause: iPhones list Apple's joke voices (Albert, Bubbles, Zarvox…) and old "Eloquence" voices (Eddy, Flo, Rocko, Grandpa…). In v0.7.3 the UK-English region bonus could rank an Eloquence voice such as Rocko (en-GB) above Samantha.
 - These voices are now never chosen and never offered in the list. Ranking: Premium, then Enhanced, then natural/online/Google, then the standard voice for the language (Samantha, Daniel, Majed, Lekha…), then the rest.

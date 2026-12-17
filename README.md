@@ -9,7 +9,7 @@ Liwa Festival visitors meet dates, honey and craft producers once a year, then g
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
 - **Try it:** https://minte-sys.github.io/liwa365/?lang=en (English) or https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top). Both open in **Demo** mode with fictional producers.
-- **Status (15 Dec 2026, v0.7.4):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper; 52 unit tests, 157 browser tests and 85 database checks passed when run on 13–14 Dec; the automated cross-device test was not run. A Supabase pilot database is set up with clearly labelled TEST producers and a two-phone check passed on 13 Dec. **No real producer or visitor has used it yet.**
+- **Status (17 Dec 2026, v0.8.0):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper. v0.8 adds "Find my reservation" and a private link to move a reservation from Telegram, Instagram or WhatsApp to Safari or Chrome, a pickup card in My Box, and the demo "box that makes the trip possible". On 17 Dec: 61 unit tests and 176 browser tests passed (including a two-phone test against the real database code on a local PostgreSQL). On 15 Dec two friends tested the live pilot on their iPhones (see `docs/user-testing-15dec.md`). **No real producer has joined yet.**
 
 ---
 
@@ -27,11 +27,21 @@ A festival stall shows a QR card for **one product**. Scanning it opens that pro
 
 **Pilot (shared database, TEST data):** in Pilot mode, go to Producers → Operations → Festival QR cards and pick a product. The card's link has the form `https://minte-sys.github.io/liwa365/?src=qr&mode=pilot#product=<product id>`. Phone A scans it and reserves; phone B (organiser, PIN) sees it under Operations → Packing list.
 
+**New in v0.8 (17 Dec): "the box that makes the trip possible" (Demo only)**
+1. Open https://minte-sys.github.io/liwa365/?src=qr&lang=en#product=demo-khalas
+2. Under "Pickup city", choose **Liwa → Dubai** and tap **Reserve for pickup** (1 box of Khalas dates).
+3. The receipt shows one optional suggestion: *This honey could make the trip possible*. Adding one jar of Sidr honey from another (fictional) Liwa maker would take the Dubai run from 79% to 100% of its estimated target. Your total now (AED 45) and the new total (AED 135) are both shown **before** anything changes.
+4. Tap **Add it to my box**. The same reference now holds both items, and the van moves to the target. It still says the pickup isn't confirmed until the organiser approves it, and that nothing is paid today.
+
+The suggestion uses the same calculation as Smart Rescue, so the producer screen and the visitor screen agree. It only appears when one in-stock item from a different maker really closes the gap. It disappears once the run reaches its target, on Abu Dhabi (one item is not enough there), after "No thanks", and always in Pilot mode, where reservations cannot be changed this way. The makers, numbers and van are fictional.
+
+**Also new in v0.8: keep your reservation when you switch browser.** A link opened from Telegram, Instagram or WhatsApp opens in that app's own browser, which keeps its own My Box. After reserving, **Copy your reference** copies the 8-character code. **Copy private link for Safari or Chrome** copies a link that adds the reservation to My Box in the other browser, with the same right to reconfirm or cancel (the link holds the reservation's secret key, so the app tells people to keep it to themselves). In My Box, **Find my reservation** accepts either the reference (status and pickup card, view only) or the private link (full control). Each reservation in My Box now has a **pickup card**: where, when, what to collect, and whether it is confirmed yet. Before and after reserving, the app says: "Reserve now. No payment today. If the run goes ahead, you'll be asked to reconfirm."
+
 **15 Dec real-phone checklist** (tick each one on a real phone; none of this has been tried on a real phone yet)
 1. Phone A, private/incognito tab: scan the Pilot QR card. The product opens (not the home page), in Arabic. Tap "English" and it stays on the same product.
 2. Without help, the tester can say the price, the pickup city and place (or that it is not confirmed yet), and that nothing is paid now.
 3. Tap **Reserve for pickup**. A reference appears. Write it down.
-4. My Box shows the same reference. "Look up a reference" finds it.
+4. My Box shows the same reference. "Find my reservation" finds it.
 5. Phone B: Pilot → Producers → PIN → Operations: the item is in the packing list.
 6. Phone A: Cancel in My Box. Phone B: reload; the order is gone from the packing list.
 7. A product link with a wrong ID shows "This product is not available here" and nothing is reserved.
@@ -141,6 +151,7 @@ Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
 - `node tests/p0-two-device.mjs` (two browser profiles against the real `supabase/schema.sql` on LOCAL PostgreSQL 16 through `tests/pg-rest-shim.mjs`, a test-only stand-in for Supabase's REST API; not the real Supabase project; run 14 Dec) → 9 passed, 0 failed.
 - `node tests/lang-acceptance.mjs` (Arabic default, English switch, Hindi helper, voices, privacy in three languages; run 14 Dec) → 17 passed, 0 failed.
 - `supabase/test-schema.sql` on local PostgreSQL 16 → 85 passed, 0 failed (not a real Supabase project).
+- **17 Dec, v0.8.0, all suites re-run:** `node --test tests/finance.test.js tests/journey.test.js tests/rescue.test.js tests/v08.test.js` → 61 passed; browser suites (original, redesign, v0.5, assist, languages, P0, `tests/v08-acceptance.mjs`, P0 two-device) → 176 passed, 0 failed, 1 not run (needs the real Supabase project).
 Details: [docs/testing.md](docs/testing.md). Two-phone test plan: [docs/two-phone-test.md](docs/two-phone-test.md).
 
 ## 16. Limitations and sustainability
