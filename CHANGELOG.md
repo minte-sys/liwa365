@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1 (17 Dec 2026) · Order deadline, rutab reminder, photo-first product page
+- **"Orders close in N days"** on every run card, on the run page and in the product page summary, with the date. Orders close 3 days before the run at 23:59 UAE time (or on a run's own `ordersClose` date), so producers have time to pick, pack and confirm stock. It turns amber in the last 3 days. After the deadline it says so; in this version the app and database still accept a reservation until the organiser closes the run, and the screen says the organiser decides whether late reservations count. No database change.
+- **"Remind me when rutab is in season"** on summer products and after registering harvest interest. Liwa365 collects no phone numbers and sends no messages, so the reminder is saved on the visitor's own phone: **Add to my calendar (1 July)** downloads a calendar entry with an alert and the product link, and **Send myself a WhatsApp note** opens WhatsApp with a ready note. Neither creates an order or any data in Liwa365.
+- **Product page leads with the product**: a large picture first, then four tiles: pack size, price, the named maker and place, and the pickup city with the date. The picture is the product's photo or the maker's profile photo when one is entered (https only), with a caption saying whose photo it is. Without one, the drawing is labelled "Illustration, not a photo of the product". Demo products have no photos.
+- Arabic for all new wording. Tests: 3 new unit tests in `tests/v08.test.js` (12) and 4 new browser tests in `tests/v08-acceptance.mjs` (22). All suites: 64 unit + 180 browser passed, 0 failed, 1 not run.
+- Not done: real producer photos (none yet), WhatsApp messages sent by the app, producer onboarding by WhatsApp.
+
 ## 0.8.0 (17 Dec 2026) · Keep your reservation, pickup card, and "the box that makes the trip possible"
 What the 15 Dec testers and the judges' feedback pointed to, in the order we built it.
 

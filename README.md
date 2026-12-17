@@ -9,7 +9,7 @@ Liwa Festival visitors meet dates, honey and craft producers once a year, then g
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
 - **Try it:** https://minte-sys.github.io/liwa365/?lang=en (English) or https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top). Both open in **Demo** mode with fictional producers.
-- **Status (17 Dec 2026, v0.8.0):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper. v0.8 adds "Find my reservation" and a private link to move a reservation from Telegram, Instagram or WhatsApp to Safari or Chrome, a pickup card in My Box, and the demo "box that makes the trip possible". On 17 Dec: 61 unit tests and 176 browser tests passed (including a two-phone test against the real database code on a local PostgreSQL). On 15 Dec two friends tested the live pilot on their iPhones (see `docs/user-testing-15dec.md`). **No real producer has joined yet.**
+- **Status (17 Dec 2026, v0.8.1):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper. v0.8 adds "Find my reservation" and a private link to move a reservation from Telegram, Instagram or WhatsApp to Safari or Chrome, a pickup card in My Box, and the demo "box that makes the trip possible". v0.8.1 adds an "Orders close in N days" countdown, a "Remind me when rutab is in season" calendar or WhatsApp note, and a product page that leads with the picture, pack size, price, maker and pickup city. On 17 Dec: 64 unit tests and 180 browser tests passed (including a two-phone test against the real database code on a local PostgreSQL). On 15 Dec two friends tested the live pilot on their iPhones (see `docs/user-testing-15dec.md`). **No real producer has joined yet.**
 
 ---
 
@@ -151,7 +151,7 @@ Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
 - `node tests/p0-two-device.mjs` (two browser profiles against the real `supabase/schema.sql` on LOCAL PostgreSQL 16 through `tests/pg-rest-shim.mjs`, a test-only stand-in for Supabase's REST API; not the real Supabase project; run 14 Dec) → 9 passed, 0 failed.
 - `node tests/lang-acceptance.mjs` (Arabic default, English switch, Hindi helper, voices, privacy in three languages; run 14 Dec) → 17 passed, 0 failed.
 - `supabase/test-schema.sql` on local PostgreSQL 16 → 85 passed, 0 failed (not a real Supabase project).
-- **17 Dec, v0.8.0, all suites re-run:** `node --test tests/finance.test.js tests/journey.test.js tests/rescue.test.js tests/v08.test.js` → 61 passed; browser suites (original, redesign, v0.5, assist, languages, P0, `tests/v08-acceptance.mjs`, P0 two-device) → 176 passed, 0 failed, 1 not run (needs the real Supabase project).
+- **17 Dec, v0.8.1, all suites re-run:** `node --test tests/finance.test.js tests/journey.test.js tests/rescue.test.js tests/v08.test.js` → 64 passed; browser suites (original, redesign, v0.5, assist, languages, P0, `tests/v08-acceptance.mjs`, P0 two-device) → 180 passed, 0 failed, 1 not run (needs the real Supabase project).
 Details: [docs/testing.md](docs/testing.md). Two-phone test plan: [docs/two-phone-test.md](docs/two-phone-test.md).
 
 ## 16. Limitations and sustainability
