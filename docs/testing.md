@@ -194,3 +194,13 @@ Run from the unzipped delivery copy: see the results reported in the delivery me
 
 ## 3i. v0.7.3 voices (15 Dec 2026)
 `tests/lang-acceptance.mjs` now 18 (voice ranking, slower Arabic rate, picker saved per language) using stand-in voice lists. Real voices not judged by ear.
+
+## 3j. v0.8.0 keep, pickup card, trip maker, voice (17 Dec 2026)
+Run from the working copy on 17 Dec (Node 22, headless Chrome, PostgreSQL 16):
+- Unit: `node --test tests/finance.test.js tests/journey.test.js tests/rescue.test.js tests/v08.test.js` → 61 passed, 0 failed (new: trip maker agrees with Smart Rescue and never changes orders; cheapest item from another maker; hidden when it does not apply; private-link round trip and broken links; in-app browser detection; pickup card states).
+- Browser: original 29 (+1 not run: real Supabase), redesign 27, v0.5 32, assist 17, languages 19, P0 24, v0.8 18, P0 two-device 10 → 176 passed, 0 failed.
+- `tests/v08-acceptance.mjs` (18): reconfirm wording before and after reserving; Copy your reference copies the exact code; the private link carries mode, language, ID, key and items; opening it in "another browser" adds it to My Box with Cancel and clears the address bar; Cancel from there works; Find my reservation by reference (view only) and by private link (full control); broken and unknown links refused; Telegram user agent shows the notice; pickup card through every stage; trip maker numbers, Add keeps the same reference, hidden on Abu Dhabi / after the target / No thanks / in Pilot; trip maker on the run-page receipt; Arabic for the new screens; no sideways scroll at 320 px; slower voice, Slower option, sentence-by-sentence reading.
+- `tests/p0-two-device.mjs` new check: phone A in a Telegram user agent reserves on the Pilot database and copies the private link; phone B (a separate browser profile) opens it, sees it in My Box and cancels it; the database row is cancelled. This proves the secret key in the link passes the real SQL check.
+- No SQL changed in v0.8, so `supabase/test-schema.sql` was not re-run.
+- Not tested: real phones inside Telegram, Instagram or WhatsApp; the live Supabase project; voices by ear; native-speaker Arabic.
+

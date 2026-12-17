@@ -149,6 +149,48 @@
     return (list || []).find(x => refOf(x.id) === r.slice(0, 8)) || null;
   }
 
-  const api = { GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
+  /* ---------------- moving My Box to another browser ----------------
+   * Telegram, Instagram and WhatsApp open links in their own browser, which keeps its own storage. A reservation
+   * made there is invisible in Safari or Chrome. The private link carries the reservation's ID and its secret key
+   * (and the items, which the shared database keeps private), so opening it in another browser adds the
+   * reservation to My Box there, with the same right to cancel or reconfirm. Anyone with the link has that right. */
+  function keepLink(base, mode, m, lang) {
+    const items = Object.entries(m.items || {}).filter(([, q]) => q > 0).map(([id, q]) => encodeURIComponent(id) + '*' + q).join(',');
+    return base + '?mode=' + (mode === 'pilot' ? 'pilot' : 'demo') + (lang === 'ar' || lang === 'en' ? '&lang=' + lang : '') + '#keep=' + encodeURIComponent(m.id) + '~' + m.tok + (items ? '~' + items : '');
+  }
+  /** Read a private link (or just the part after #keep=). Returns {id, tok, items, mode} or null. */
+  function parseKeep(text) {
+    const s = String(text || '').trim();
+    const k = /#?keep=([^\s#]+)/.exec(s); if (!k) return null;
+    const parts = k[1].split('~'); if (parts.length < 2) return null;
+    let id; try { id = decodeURIComponent(parts[0]).toLowerCase(); } catch (e) { return null; }
+    const tok = parts[1].toLowerCase();
+    if (!id || !/^[0-9a-f]{16,128}$/i.test(tok)) return null;
+    const items = {};
+    if (parts[2]) for (const x of parts[2].split(',')) { const m = /^(.+)\*(\d{1,2})$/.exec(x); if (!m) continue; try { items[decodeURIComponent(m[1])] = +m[2]; } catch (e) {} }
+    const md = /[?&]mode=(pilot|demo)\b/.exec(s);
+    return { id, tok, items, mode: md ? md[1] : null };
+  }
+  /** Telegram, Instagram, Facebook, WhatsApp, Snapchat, TikTok, LinkedIn and Android web views (best effort: not every app says so). */
+  const IN_APP = /\b(Telegram|Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Snapchat|TikTok|musical_ly|BytedanceWebview|LinkedInApp|Line\/|MicroMessenger)\b|; wv\)/i;
+  const inAppBrowser = ua => IN_APP.test(String(ua || ''));
+
+  /** The REKO-style pickup card for one reservation: where, when, what, confirmed? Plain words, no money maths.
+   *  res: {status} or null when unknown; run: {status, pickup, date, time, proposed}. */
+  function pickupState(res, run) {
+    const st = res ? res.status : 'unknown', rs = run ? run.status : 'unknown';
+    if (st === 'cancelled') return { key: 'cancelled', confirmed: false, text: 'You cancelled this reservation. Nothing to collect and nothing to pay.' };
+    if (rs === 'cancelled') return { key: 'run_cancelled', confirmed: false, text: 'This run was cancelled. Nothing to collect and nothing to pay.' };
+    if (rs === 'completed') return { key: 'completed', confirmed: true, text: 'This run is completed.' };
+    if (rs === 'scheduled') return st === 'reconfirmed' ? { key: 'confirmed', confirmed: true, text: 'Yes. Your pickup is confirmed. Come to the place and time above and pay on pickup.' }
+      : { key: 'not_reconfirmed', confirmed: false, text: 'The run is scheduled, but you did not reconfirm, so your box may not be packed. Ask the organiser.' };
+    if (rs === 'approved') return { key: 'approved', confirmed: false, text: st === 'reconfirmed' ? 'Almost. The organiser approved the run and is setting the final time.' : 'Not for you yet: you did not reconfirm in time.' };
+    if (rs === 'reconfirmation') return st === 'reconfirmed' ? { key: 'waiting_org', confirmed: false, text: 'Not yet. You reconfirmed. Now the organiser approves the run.' }
+      : { key: 'your_turn', confirmed: false, text: 'Not yet. Your turn: the run is going ahead, so please reconfirm below.' };
+    if (rs === 'collecting' || rs === 'producer_review') return { key: 'collecting', confirmed: false, text: 'Not yet. The run still needs enough orders and the producer\'s approval. If it goes ahead, you will be asked to reconfirm.' };
+    return { key: 'unknown', confirmed: false, text: 'Unknown. This run is not in the current data.' };
+  }
+
+  const api = { keepLink, parseKeep, inAppBrowser, pickupState, GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
   if (typeof module !== 'undefined') module.exports = api; else root.LJ = api;
 })(typeof window !== 'undefined' ? window : globalThis);

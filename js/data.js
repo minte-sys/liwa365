@@ -35,7 +35,7 @@
     }
     const save = () => { if (!safeStore.set(KEY, db)) throw new Error('This browser could not save data (storage full or blocked).'); };
     const fresh = () => { db = safeStore.get(KEY) || db; }; // pick up changes made in another tab
-    return {
+    const adapter = {
       kind: 'local', mode, shared: false,
       async load() { fresh(); return clone(db); },
       async createReservation({ id, runId, items, tok }) { fresh();
@@ -51,6 +51,15 @@
         const r = db.reservations.find(x => x.id === id); if (!r || r.tokenHash !== await sha256(tok) || r.status === 'cancelled') return false;
         const run = db.runs.find(x => x.id === r.runId); if (run && ['completed', 'cancelled'].includes(run.status)) return false;
         r.status = 'cancelled'; save(); return true;
+      },
+      /** DEMO ONLY ("the box that makes the trip possible"): add one item to this phone's own reservation.
+          Same token check as cancel. Fictional data on this device only; the shared pilot database has no such function. */
+      async addItemDemo(id, tok, productId) { fresh();
+        if (mode !== 'demo') throw new Error('Only available in demo mode.');
+        const r = db.reservations.find(x => x.id === id); if (!r || r.tokenHash !== await sha256(tok) || r.status !== 'submitted') return false;
+        const run = db.runs.find(x => x.id === r.runId); if (!run || !['collecting', 'producer_review'].includes(run.status)) return false;
+        const p = db.products.find(x => x.id === productId && x.season === 'now'); if (!p) return false;
+        r.items = Object.assign({}, r.items, { [productId]: (r.items[productId] || 0) + 1 }); save(); return true;
       },
       async reconfirmReservation(id, tok) { fresh();
         const r = db.reservations.find(x => x.id === id); if (!r || r.tokenHash !== await sha256(tok) || r.status !== 'submitted') return false;
@@ -95,6 +104,8 @@
       async saveProducer(p) { fresh(); const i = db.producers.findIndex(x => x.id === p.id); if (i >= 0) db.producers[i] = p; else db.producers.push(p); save(); },
       async reset() { db = initial(); save(); }
     };
+    if (mode !== 'demo') delete adapter.addItemDemo; // pilot data can never be changed this way
+    return adapter;
   }
 
   /* ---------------- Supabase (REST, no SDK) ---------------- */

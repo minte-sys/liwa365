@@ -468,3 +468,23 @@ li.mine>div>.btn,li.mine>div>.linkbtn{margin-top:6px}
 .ask-vpick label{display:block;font-weight:700;margin-bottom:4px}
 .ask-vpick select{width:100%;min-height:44px;font:inherit;direction:ltr;unicode-bidi:plaintext}
 .ask-vpick .fine{margin:4px 0 0}
+
+/* v0.8: keep a reservation across browsers, pickup card, the box that makes the trip possible */
+.promise{font-weight:700;color:var(--palm);margin:10px 0 6px}
+.keep{margin:12px 0 4px}.keep .run-actions{margin-top:6px}
+.keep-url{width:100%;font:13px ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--paper);direction:ltr;margin-top:6px}
+.inapp-note{background:var(--gold-tint);border-radius:var(--r-sm);padding:10px 12px}
+.keepd{margin-top:8px}.keepd summary{cursor:pointer;font-weight:700;color:var(--palm);min-height:44px;display:flex;align-items:center}
+.pickup-card{border:1.5px dashed var(--line-2);border-radius:var(--r-sm);padding:10px 12px;margin:10px 0;background:var(--paper)}
+.pickup-card.yes{border:2px solid var(--palm);background:var(--palm-tint)}
+.pickup-card dl{margin:4px 0 0;display:grid;gap:8px}.pickup-card dl>div{display:grid;grid-template-columns:1fr;gap:0}
+.pickup-card dt{font-size:13px;color:var(--muted);font-weight:700}.pickup-card dd{margin:0}
+.tripmaker{border:2px solid var(--gold);border-radius:var(--r-sm);padding:12px 14px;margin:14px 0;background:var(--gold-tint)}
+.tripmaker h4{margin:2px 0 6px;font-size:17px}
+.tripmaker.done{border-color:var(--palm);background:var(--palm-tint)}
+.tm-ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.tm-ba span{display:block;font-size:13px;color:var(--muted);font-weight:700}.tm-ba b{font-size:22px}
+.tm-ba .after b{color:var(--palm)}.tm-ba .mini{max-width:none}
+.tm-ba-line{font-weight:800;margin:6px 0 0}
+@media (min-width:600px){.pickup-card dl>div{grid-template-columns:9em 1fr;gap:8px}}
+.ask-vpick select+label{margin-top:8px}
+.pickup-card .pc-state{font-weight:700}.pickup-card.yes .pc-state{color:var(--palm)}

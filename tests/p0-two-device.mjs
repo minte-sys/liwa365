@@ -82,6 +82,24 @@ try {
     await B.goto(SITE + '?src=qr&mode=pilot&lang=ar#product=p1-honey-250g'); await B.sleep(800);
     assert(await B.evaluate(`return [document.documentElement.dir, document.getElementById('btnProdReserve')?.textContent].join()`) === 'rtl,احجز للاستلام', 'not Arabic');
   });
+  await R.t('v0.8: A reserves in Telegram\'s browser and copies the private link; B (another browser) opens it, sees it in My Box and can cancel it in the real database', async () => {
+    await A.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Telegram-iOS/11.4' });
+    await A.goto('about:blank'); await A.goto(SITE + '?src=qr&mode=pilot&lang=en#product=p1-honey-250g'); await A.sleep(800);
+    await A.evaluate(`window.__clip=[]; Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{window.__clip.push(t); return Promise.resolve();}}, configurable:true});`);
+    await click(A, '#btnProdReserve'); await A.sleep(800);
+    const code2 = await t(A, '#prodDone .code');
+    assert(/Telegram/.test(await t(A, '#prodDone .inapp-note')), await t(A, '#prodDone'));
+    assert(!(await A.evaluate(`return !!document.querySelector('#prodDone .tripmaker')`)), 'trip maker shown in pilot');
+    await click(A, '#prodDone [data-copykeep]'); const url = await A.evaluate(`return window.__clip[0]`);
+    assert(/\?mode=pilot&lang=en#keep=/.test(url), url);
+    await B.goto('about:blank'); await B.goto(url); await B.sleep(1000);
+    const x = await B.evaluate(`return [location.hash, document.getElementById('mineNote').textContent, document.getElementById('mineList').textContent, !!document.querySelector('#mineList [data-cancel]'), document.querySelector('#mineList .pickup-card')?.textContent || '']`);
+    assert(x[0] === '' && /is now in My Box in this browser/.test(x[1]) && x[2].includes(code2) && x[3] && /1 × Sidr honey, 250 g/.test(x[4]), JSON.stringify(x));
+    await click(B, '#mineList [data-cancel]'); await B.sleep(200); await click(B, '#mineList [data-cancel-yes]'); await B.sleep(800);
+    const row = JSON.parse(dbRes()).find(r => r.id.slice(0, 8).toUpperCase() === code2);
+    assert(row && row.status === 'cancelled', dbRes());
+    await A.send('Emulation.setUserAgentOverride', { userAgent: '' });
+  });
   await R.t('No uncaught JavaScript errors on either phone', async () => { assert(A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).join(' | ')); });
 } finally {
   const out = R.print(); await A.close(); await B.close(); server.close(); sql(`drop database if exists ${DB}`, 'postgres'); process.exitCode = out.failed ? 1 : 0;

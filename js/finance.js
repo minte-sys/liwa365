@@ -511,7 +511,45 @@
     return out;
   }
 
-  const api = { MODES, MODE_TEXT, modeOf, modeAvailable, compareFulfilment, fulfilmentChange, isPerishable, allocate, SHARE_METHODS, fairShare, CATEGORIES, categoryOf, CITY_KM, CITIES, demandPlan, demandOpportunity,
+
+  /* ---------------- "The box that makes the trip possible" ----------------
+   * After a visitor's reservation, is there ONE extra item from ANOTHER Liwa maker that would bring the run to its
+   * estimated target? Same engine as Smart Rescue (compareFulfilment → analyseRun with the run's current option,
+   * including journey capacity), so the visitor screen and the producer screen cannot disagree.
+   * Returns null when it does not apply: run not open, reservation missing or cancelled, target already reached,
+   * or no single in-stock item from another maker closes the gap. Otherwise the cheapest item that does.
+   * Pure: never changes the orders it is given. */
+  function tripMaker(run, orders, products, orderId) {
+    if (!run || !['collecting', 'producer_review'].includes(run.status)) return null;
+    const mine = (orders || []).find(o => o.id === orderId && o.status !== 'cancelled');
+    if (!mine || !mine.items || !Object.keys(mine.items).length) return null;
+    const now = (products || []).filter(p => p.season === 'now' && p.active !== false);
+    const before = compareFulfilment(run, orders, now).current;
+    if (before.viable || !before.available) return null;
+    const inBox = new Set(Object.keys(mine.items).map(id => (now.find(p => p.id === id) || {}).producerId).filter(Boolean));
+    const qtyMax = LIMITS.qty[1];
+    const fits = [];
+    for (const p of now) {
+      if (inBox.has(p.producerId)) continue;                       // from another maker only
+      if (p.stock != null && !(Number(p.stock) > 0)) continue;     // out of stock, when stock is known
+      if ((mine.items[p.id] || 0) + 1 > qtyMax) continue;
+      const items = Object.assign({}, mine.items, { [p.id]: (mine.items[p.id] || 0) + 1 });
+      const after = compareFulfilment(run, orders.map(o => (o === mine ? Object.assign({}, o, { items }) : o)), now).current;
+      if (after.viable) fits.push({ product: p, after });
+    }
+    if (!fits.length) return null;
+    fits.sort((x, y) => x.product.price - y.product.price || y.after.remainingAfter - x.after.remainingAfter);
+    const best = fits[0], oldTotal = orderFigures(mine.items, now, 0).sales;
+    const pctOf = a => Math.floor(Math.max(0, Math.min(1, a.progress)) * 100 + 1e-9);
+    return {
+      product: best.product, producerId: best.product.producerId, mode: before.mode,
+      beforePct: pctOf(before.analysis), afterPct: pctOf(best.after.analysis),
+      gapBefore: before.analysis.remaining, oldTotal, addPrice: r2(best.product.price), newTotal: r2(oldTotal + best.product.price),
+      alternatives: fits.length - 1
+    };
+  }
+
+  const api = { tripMaker, MODES, MODE_TEXT, modeOf, modeAvailable, compareFulfilment, fulfilmentChange, isPerishable, allocate, SHARE_METHODS, fairShare, CATEGORIES, categoryOf, CITY_KM, CITIES, demandPlan, demandOpportunity,
                 LIMITS, SCENARIOS, producerShares, revalidateStage, validateRun, validateProduct, validateItems, unitMargin, orderFigures, fixedCost, analyseRun, RECOMMENDATION_TEXT,
                 STAGES, STAGE_TEXT, canTransition, harvestPlan, cityOpportunity, ics, toCSV, csvCell, packingList };
   if (typeof module !== 'undefined') module.exports = api; else root.LF = api;

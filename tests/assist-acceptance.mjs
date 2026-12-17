@@ -95,8 +95,10 @@ try {
     await ev(`window.__lw.openProducer('demo-farm-a')`); await b.sleep(150); await click('#profile .speak');
     assert(/Date farm A \(fictional\)\. Fictional example/.test(await ev(`return window.__spoken[window.__spoken.length-1][0]`)), 'story not spoken');
     await click('#askFab'); await ask('How does the van work?');
+    const n0 = await ev(`return window.__spoken.length`);
     await ev(`document.querySelector('#askLog .msg.bot:last-child .speak').click()`); await b.sleep(100);
-    assert(/money progress, not where a vehicle is/.test(await ev(`return window.__spoken[window.__spoken.length-1][0]`)), 'answer not spoken');
+    // v0.8: long answers are read sentence by sentence, so join the pieces spoken for this one tap
+    assert(/money progress, not where a vehicle is/.test(await ev(`return window.__spoken.slice(${n0}).map(x=>x[0]).join(' ')`)), 'answer not spoken');
     await click('#askClose');
   });
   await R.t('Voice typing asks for consent first (explains where audio goes) and only then starts', async () => {

@@ -48,7 +48,19 @@
    * can override the choice in Ask Liwa, saved per language on this phone. Quality still depends on the device. */
   const VOICE_KEY = l => 'liwa365_voice_' + l;
   const REGION = { ar: { 'ar-ae': 30, 'ar-sa': 26, 'ar-kw': 22, 'ar-qa': 22, 'ar-bh': 22, 'ar-om': 22, 'ar-jo': 10, 'ar-eg': 8 }, hi: { 'hi-in': 20 }, en: { 'en-gb': 10, 'en-ae': 12, 'en-in': 6 } };
-  const SPEECH = { ar: { rate: 0.92, pitch: 1 }, hi: { rate: 0.95, pitch: 1 }, en: { rate: 1, pitch: 1 } }; // a little slower reads more naturally in Arabic and Hindi
+  // v0.8: a calmer pace in every language (testers found the voice hard to follow); "Slower" in Ask Liwa slows it further.
+  const SPEECH = { ar: { rate: 0.88, pitch: 1 }, hi: { rate: 0.9, pitch: 1 }, en: { rate: 0.92, pitch: 1 } };
+  const SPEED_KEY = 'liwa365_speech_speed', SPEED = { normal: 1, slow: 0.82 };
+  function speedOf() { let v = null; try { v = localStorage.getItem(SPEED_KEY); } catch (e) {} return SPEED[v] ? v : 'normal'; }
+  /** Long text is read sentence by sentence (up to ~220 characters a time): phones cut off long utterances, and short
+   *  pieces give natural pauses between sentences. Short text stays one piece. */
+  function chunks(t, max = 220) {
+    const parts = String(t).match(/[^.!?؟।]+[.!?؟।]*\s*/g) || [String(t)];
+    const out = []; let cur = '';
+    for (const p of parts) { if (cur && (cur + p).length > max) { out.push(cur.trim()); cur = ''; } cur += p; }
+    if (cur.trim()) out.push(cur.trim());
+    return out.length ? out : [String(t)];
+  }
   const normLang = v => String(v.lang || '').toLowerCase().replace('_', '-');
   /* Apple ships joke voices (Albert, Bubbles, Zarvox…) and old Eloquence voices (Eddy, Flo, Rocko…) that sound robotic.
    * They are never chosen and never offered. */
@@ -89,18 +101,24 @@
     if (speakingBtn && speakingBtn === btn && ss.speaking) { ss.cancel(); setBtn(btn, false); speakingBtn = null; return true; }
     ss.cancel(); if (speakingBtn) setBtn(speakingBtn, false);
     const lang = scriptLang(text) || 'en';
-    const u = new root.SpeechSynthesisUtterance(forSpeech(text, lang));
     const v = pickVoice(lang);
     if (lang !== 'en' && !v) {
       const tx = T(), names = tx ? tx.langName : { ar: 'Arabic', hi: 'Hindi' };
       note(tx ? tx.t.noVoice(names[lang]) : `This phone has no ${names[lang]} voice installed, so it cannot read this aloud.`);
       return false;
     }
-    if (v) { try { u.voice = v; } catch (e) { /* keep u.lang only */ } }
-    u.lang = v ? v.lang : UTTER_LANG[lang]; u.rate = SPEECH[lang].rate; u.pitch = SPEECH[lang].pitch;
-    u.onend = u.onerror = () => { if (btn) setBtn(btn, false); speakingBtn = null; };
+    const rate = Math.round(SPEECH[lang].rate * SPEED[speedOf()] * 100) / 100;
+    const done = () => { if (btn) setBtn(btn, false); if (speakingBtn === (btn || null)) speakingBtn = null; };
+    const parts = chunks(forSpeech(text, lang));
     speakingBtn = btn || null; if (btn) setBtn(btn, true);
-    ss.speak(u); return true;
+    parts.forEach((part, i) => {
+      const u = new root.SpeechSynthesisUtterance(part);
+      if (v) { try { u.voice = v; } catch (e) { /* keep u.lang only */ } }
+      u.lang = v ? v.lang : UTTER_LANG[lang]; u.rate = rate; u.pitch = SPEECH[lang].pitch;
+      u.onerror = done; if (i === parts.length - 1) u.onend = done;
+      ss.speak(u);
+    });
+    return true;
   }
   function setBtn(btn, on) {
     btn.setAttribute('aria-pressed', on);
@@ -264,7 +282,7 @@
         ${VOICE_IN ? '<button type="button" class="ask-mic" id="askMic" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>' : ''}
         <button type="submit" class="btn primary small" id="askSend"></button></form>
       <div class="ask-voice" id="askVoice" hidden></div>
-      ${AUDIO_ON ? '<div class="ask-vpick" id="askVPick" hidden><label for="askVoiceSel" id="askVoiceLbl"></label><select id="askVoiceSel"></select><p class="fine" id="askVoiceNote"></p></div>' : ''}`;
+      ${AUDIO_ON ? '<div class="ask-vpick" id="askVPick" hidden><label for="askVoiceSel" id="askVoiceLbl"></label><select id="askVoiceSel"></select><label for="askSpeedSel" id="askSpeedLbl"></label><select id="askSpeedSel"><option value="normal"></option><option value="slow"></option></select><p class="fine" id="askVoiceNote"></p></div>' : ''}`;
     document.body.appendChild(fab); document.body.appendChild(panel);
     fab.addEventListener('click', open);
     $('askClose').addEventListener('click', close);
@@ -274,6 +292,7 @@
     if (VOICE_IN) $('askMic').addEventListener('click', mic);
     if (AUDIO_ON) {
       $('askVoiceSel').addEventListener('change', e => { try { localStorage.setItem(VOICE_KEY(curLang()), e.target.value); } catch (er) {} });
+      $('askSpeedSel').addEventListener('change', e => { try { localStorage.setItem(SPEED_KEY, e.target.value); } catch (er) {} });
       try { root.speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) {}
     }
     applyUi();
@@ -296,6 +315,7 @@
     const l = curLang(), ui = T(l).ui, list = voicesFor(l), cur = pickVoice(l);
     box.hidden = list.length < 1;
     $('askVoiceLbl').textContent = ui.voicePick; $('askVoiceNote').textContent = ui.voiceNote;
+    const sp = $('askSpeedSel'); if (sp) { $('askSpeedLbl').textContent = ui.speed || 'Reading speed'; sp.options[0].textContent = ui.speedNormal || 'Normal'; sp.options[1].textContent = ui.speedSlow || 'Slower'; sp.value = speedOf(); }
     $('askVoiceSel').innerHTML = list.map(v => `<option value="${esc(v.name)}" ${cur && v.name === cur.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   }
   function open() {
@@ -361,5 +381,5 @@
     const ac = e.target.closest('[data-askact]'); if (ac) { const [id, i] = ac.dataset.askact.split(':'); const h = history.find(x => x.id === id); const a = h && h.actions && h.actions[+i]; if (a) { close(); a.do(); } }
   });
   if (ASSIST_ON) build();
-  root.LiwaAssist = { answer, speak, pickVoice, lang: curLang, setLang: l => LG.set(l), enabled: { assistant: ASSIST_ON, audio: AUDIO_ON, voiceInput: VOICE_IN } };
+  root.LiwaAssist = { answer, speak, pickVoice, chunks, lang: curLang, setLang: l => LG.set(l), enabled: { assistant: ASSIST_ON, audio: AUDIO_ON, voiceInput: VOICE_IN } };
 })(window);

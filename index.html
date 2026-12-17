@@ -135,7 +135,7 @@
         <div class="box-sticky" id="boxSticky" hidden></div>
         <div class="block" id="resBlock" role="alert"></div>
         <button type="button" class="btn primary big" id="btnReserve">Submit reservation</button>
-        <p class="fine center" id="reserveNote">A reservation is a request, not a confirmed order. No name, phone number or payment is collected.</p>
+        <p class="fine center" id="reserveNote"><b>Reserve now. No payment today. If the run goes ahead, you’ll be asked to reconfirm.</b> No name or phone number is collected.</p>
         <div class="card receipt" id="resDone" hidden></div>
       </div>
     </div>
@@ -177,12 +177,13 @@
     <!-- My Box -->
     <div id="p-mine" class="panel" hidden>
       <div class="sect-head"><p class="kicker">My Box</p><h2 class="sect">Your reservations and harvest interest</h2></div>
+      <div id="mineNote" role="status"></div>
       <div class="card"><h3>On this device</h3><ul class="list" id="mineList"></ul>
-        <p class="fine">If you clear your browser data you can no longer cancel from this device.</p></div>
+        <p class="fine">My Box lives in this browser. Opened the link in Telegram, Instagram or WhatsApp? Use “Copy private link” on your reservation and open it in Safari or Chrome. If you clear your browser data, you need that link to cancel.</p></div>
       <div class="card">
-        <h3>Look up a reference</h3>
-        <p class="muted">Check the current status of any reservation or harvest interest by its 8-character reference. Looking up does not let you change it; only the phone that made it can.</p>
-        <div class="lookup"><label class="vh" for="refInput">Reference</label><input id="refInput" maxlength="12" autocomplete="off" placeholder="e.g. 3F9A1C2B" spellcheck="false"><button type="button" class="btn ghost small" id="btnLookup">Look up</button></div>
+        <h3>Find my reservation</h3>
+        <p class="muted">Type your 8-character reference to see the status and pickup details. Paste your private link instead to reconfirm or cancel in this browser.</p>
+        <div class="lookup"><label class="vh" for="refInput">Reference or private link</label><input id="refInput" maxlength="600" autocomplete="off" placeholder="e.g. 3F9A1C2B" spellcheck="false"><button type="button" class="btn ghost small" id="btnLookup">Find</button></div>
         <div id="lookupOut" role="status"></div>
       </div>
     </div>

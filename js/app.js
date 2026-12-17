@@ -71,6 +71,7 @@
   function renderAll() {
     renderDiscover(); renderRuns(); if (openRunId) renderRunDetail(); renderPledgeForm(); renderPledgeStats(); renderHarvestJourney(); renderMine(); renderWish(); if (curPanel === 'profile' && profileId) renderProfile(profileId); if (curPanel === 'product' && !busy) renderProduct();
     if (!$('v-producer').hidden) renderProducer();
+    if (receiptId && !$('resDone').hidden) renderReceipt();
     placeRoutes();
   }
 
@@ -188,6 +189,50 @@
     try { await navigator.clipboard.writeText(url); toast('Link copied.'); }
     catch (e) { window.prompt('Copy this link:', url); }
   }
+  /* ---------------- keeping a reservation when switching browser (v0.8) ---------------- */
+  const IN_APP = LJ.inAppBrowser(navigator.userAgent);
+  const PROMISE = 'Reserve now. No payment today. If the run goes ahead, you\u2019ll be asked to reconfirm.';
+  const keepUrl = m => LJ.keepLink(location.origin + location.pathname, mode, m, window.LiwaLang ? window.LiwaLang.site() : null);
+  /** Copy text; where the app's browser blocks copying, show the text selected so it can be copied by hand. */
+  async function copyText(text, okMsg, fieldId) {
+    try { await navigator.clipboard.writeText(text); toast(okMsg); return true; }
+    catch (e) {
+      const f = fieldId && $(fieldId);
+      if (f) { f.hidden = false; f.focus(); f.select(); toast('Copying is blocked here. The text is selected: press and hold, then Copy.'); }
+      else window.prompt('Copy this:', text);
+      return false;
+    }
+  }
+  /** Copy the reference, and move My Box to another browser with a private link (needs this phone's secret key). */
+  function keepTools(m) {
+    if (!m || !m.tok) return '';
+    const code = LJ.refOf(m.id), fid = 'keep_' + String(m.id).replace(/[^0-9a-z]/gi, '');
+    return `<div class="keep">
+      ${IN_APP ? `<p class="callout inapp-note">You are in an app's own browser (Telegram, Instagram, WhatsApp…). Your box is saved only here. Copy your private link and open it in Safari or Chrome to keep it.</p>` : ''}
+      <div class="run-actions"><button type="button" class="btn ghost small" data-copyref="${esc(code)}">${Art.icon('i-link')} Copy your reference</button>
+      <button type="button" class="btn ${IN_APP ? 'primary' : 'ghost'} small" data-copykeep="${esc(fid)}">Copy private link for Safari or Chrome</button></div>
+      <input class="keep-url" id="${esc(fid)}" readonly value="${esc(keepUrl(m))}" aria-label="Private link" hidden>
+      <p class="fine">Opening the private link in another browser adds this to My Box there, so you can check, reconfirm or cancel it. Anyone with the link can do the same, so keep it to yourself.</p></div>`;
+  }
+  /** Add a reservation or interest from a private link to My Box in THIS browser. Returns 'added' | 'have' | 'missing'. */
+  async function claimKeep(k) {
+    if (k.mode && k.mode !== mode) await setMode(k.mode);
+    const r = db.reservations.find(x => x.id === k.id), p = r ? null : db.pledges.find(x => x.id === k.id);
+    if (!r && !p) return 'missing';
+    const have = mine.all().find(x => x.id === k.id);
+    if (have && have.tok) return 'have';
+    const items = Object.keys(k.items || {}).length ? k.items : (r && r.items) || {};
+    const entry = r ? { type: 'reservation', id: k.id, tok: k.tok, runId: r.runId, items, createdAt: r.createdAt || new Date().toISOString(), sharedAt: null, recovered: true }
+      : { type: p.kind === 'wish' ? 'wish' : 'pledge', id: k.id, tok: k.tok, city: p.city, productId: p.productId, category: p.category, qty: p.qty, createdAt: p.createdAt || new Date().toISOString(), recovered: true };
+    if (have) mine.update(k.id, Object.assign(entry, { viewOnly: false })); else mine.add(entry);
+    return 'added';
+  }
+  function keepMessage(res, id) {
+    const code = LJ.refOf(id);
+    return res === 'added' ? `Reservation ${code} is now in My Box in this browser. You can check, reconfirm or cancel it here.`
+      : res === 'have' ? `Reservation ${code} is already in My Box in this browser.`
+      : 'This private link is not for a reservation in the current data. Nothing was added.';
+  }
   function closeRun() { openRunId = null; $('runDetail').hidden = true; $('runList').hidden = false; $('runsIntro').hidden = false; renderRuns(); placeRoutes(); }
   function renderRunDetail() {
     const run = db.runs.find(r => r.id === openRunId); if (!run) return closeRun();
@@ -277,11 +322,25 @@
     if (!out) return;
     const { id, code, jBefore, jNow, runNow } = out;
     const sum = LJ.boxSummary(sent, db.products.filter(p => p.season === 'now'));
+    receiptId = id; renderReceipt();
+    cart = {}; prevItems = 0; prevQty = {}; renderRunDetail(); playSeal(code, sum, runNow, jBefore, jNow); $('resDone').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    busy = false; $('btnReserve').disabled = false; $('btnReserve').textContent = RES_LABELS.idle;
+  }
+
+  /** The receipt under the run page box. Rebuilt from this phone's entry, so it follows the demo add-on. */
+  let receiptId = null;
+  function renderReceipt() {
+    const el = $('resDone'), m = receiptId && mine.all().find(x => x.id === receiptId);
+    const run = m && db.runs.find(r => r.id === m.runId);
+    if (!m || !run) { el.hidden = true; return; }
+    const id = m.id, code = LJ.refOf(id), sum = LJ.boxSummary(m.items || {}, db.products.filter(p => p.season === 'now'));
+    const jNow = LJ.journeyState(run, analyse(run));
     const lines = sum.lines.map(l => `${l.qty} x ${l.name}`).join('\n');
-    const msg = `Liwa365 reservation ${code} (not yet confirmed)\nRun: Liwa to ${run.city}, ${fmtDay(run.date)} ${run.time}\nPickup: ${run.pickup}\n${lines}\nTotal on pickup: ${aed(sum.total)}`;
-    $('resDone').hidden = false;
-    $('resDone').innerHTML = `<div class="rc-head">${Art.logo()}<div><p class="kicker">Community participation receipt</p><h3 class="display">Your box is on the journey</h3></div></div>
+    const msg = `Liwa365 reservation ${code} (not yet confirmed)\nRun: Liwa to ${run.city}, ${fmtDay(run.date)} ${run.time}\nPickup: ${run.pickup}\n${lines}\nTotal on pickup: ${aed(sum.total)}\nNo payment today. If the run goes ahead, I will be asked to reconfirm.`;
+    el.hidden = false;
+    el.innerHTML = `<div class="rc-head">${Art.logo()}<div><p class="kicker">Community participation receipt</p><h3 class="display">Your box is on the journey</h3></div></div>
       <p><b>Reservation submitted.</b> Code <b class="code">${esc(code)}</b>. Status: <b>submitted, not yet confirmed</b>.</p>
+      <p class="promise">${esc(PROMISE)}</p>
       <dl class="rc">
         <div><dt>Run</dt><dd>Liwa → ${esc(run.city)}, ${fmtDay(run.date)} · ${esc(run.pickup)}</dd></div>
         <div><dt>In your box</dt><dd>${sum.lines.map(l => `${l.qty} × ${esc(l.name)}`).join('<br>')}</dd></div>
@@ -289,14 +348,65 @@
         <div><dt>Potential purchase value</dt><dd>${aed(sum.total)} <span class="fine">paid on pickup only if the run goes ahead. It is not income for any producer until the run is completed.</span></dd></div>
         <div><dt>The run now</dt><dd>${jNow.pct}% of the estimated target · ${esc(jNow.label)}</dd></div>
       </dl>
+      ${tripMakerHtml(id)}
       <p class="muted">Next: the producer reviews the run. If it goes ahead you will be asked to reconfirm in “My Box”. Nothing is sent to you automatically, so keep your code.</p>
+      ${keepTools(m)}
       <div class="run-actions"><a class="btn primary small" id="waShare" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share reservation via WhatsApp</a>
       <button type="button" class="btn ghost small" data-share="${esc(run.id)}">${Art.icon('i-share')} Invite others to this run</button>
       <button type="button" class="btn ghost small" id="icsBtn">${Art.icon('i-cal')} Add tentative calendar entry</button></div>`;
     $('waShare').addEventListener('click', () => mine.update(id, { sharedAt: new Date().toISOString() }));
     $('icsBtn').addEventListener('click', () => download(`liwa-run-${run.id}-tentative.ics`, LF.ics(run, run.status === 'scheduled'), 'text/calendar'));
-    cart = {}; prevItems = 0; prevQty = {}; renderRunDetail(); playSeal(code, sum, runNow, jBefore, jNow); $('resDone').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    busy = false; $('btnReserve').disabled = false; $('btnReserve').textContent = RES_LABELS.idle;
+    placeRoutes();
+  }
+
+  /* ---------------- "The box that makes the trip possible" (demo runs only) ---------------- */
+  const tmAdded = {}, tmDismissed = {};
+  const TM_HEAD = { honey: 'This honey could make the trip possible', dates: 'These dates could make the trip possible', syrup: 'This date syrup could make the trip possible',
+    craft: 'This craft piece could make the trip possible', rutab: 'This rutab could make the trip possible', other: 'This item could make the trip possible' };
+  /** One optional suggestion on a receipt: an in-stock item from another maker that brings the run to its estimated target.
+   *  Same engine as Smart Rescue (LF.tripMaker). Demo mode only; hidden as soon as it no longer applies. */
+  function tripMakerHtml(resId) {
+    if (mode !== 'demo' || !api || typeof api.addItemDemo !== 'function') return '';
+    const m = mine.all().find(x => x.id === resId); if (!m || !m.tok) return '';
+    const r = db.reservations.find(x => x.id === resId), run = r && db.runs.find(x => x.id === r.runId);
+    if (!run) return '';
+    if (tmAdded[resId]) {
+      const a = tmAdded[resId], j = LJ.journeyState(run, analyse(run));
+      return `<div class="tripmaker done" role="status"><p class="kicker">Demo run · simulation</p>
+        <p><b>Added: 1 × ${esc(a.name)}.</b></p>
+        ${Art.route(run, j, { key: 'tm-' + resId, from: a.fromT })}
+        <p class="tm-ba-line">${a.beforePct}% → ${j.pct}% of the estimated target</p>
+        <p class="fine">${esc(j.label)}</p>
+        <p class="fine">Pickup isn\u2019t confirmed until the organiser approves it. No payment today.</p>
+        <p class="fine">Demo only: fictional makers and numbers, and no real van. In the pilot, a reservation cannot be changed this way yet.</p></div>`;
+    }
+    if (tmDismissed[resId]) return '';
+    const t = LF.tripMaker(run, resOf(run.id), db.products, resId); if (!t) return '';
+    const p = t.product, head = TM_HEAD[LF.categoryOf(p)] || TM_HEAD.other;
+    return `<div class="tripmaker" id="tm-${esc(resId)}"><p class="kicker">Demo run · optional</p>
+      <h4>${esc(head)}</h4>
+      <p>Add 1 × ${esc(p.name)} from ${esc(producerName(p.producerId))}, another Liwa maker, to bring this run to its minimum.</p>
+      <div class="tm-ba"><div><span>Now</span><b>${t.beforePct}%</b><div class="mini" aria-hidden="true"><i style="width:${t.beforePct}%"></i></div></div>
+        <div class="after"><span>With it</span><b>${t.afterPct}%</b><div class="mini" aria-hidden="true"><i style="width:${t.afterPct}%"></i></div></div></div>
+      <dl class="rc"><div><dt>Your total now</dt><dd>${aed(t.oldTotal)}</dd></div><div><dt>New total if you add it</dt><dd><b>${aed(t.newTotal)}</b></dd></div></dl>
+      <p class="fine">Your reservation stays as it is unless you tap Add. Pickup isn\u2019t confirmed until the organiser approves it. No payment today.</p>
+      <div class="run-actions"><button type="button" class="btn primary small" data-tmadd="${esc(resId)}" data-tmprod="${esc(p.id)}">Add it to my box</button><button type="button" class="btn ghost small" data-tmno="${esc(resId)}">No thanks</button></div></div>`;
+  }
+  function refreshReceipts() { if (receiptId && !$('resDone').hidden) renderReceipt(); if (curPanel === 'product' && !busy) renderProduct(); }
+  async function tmAdd(resId, pid, btn) {
+    if (busy) return;
+    const m = mine.all().find(x => x.id === resId), r = db.reservations.find(x => x.id === resId), run = r && db.runs.find(x => x.id === r.runId);
+    const t = run && LF.tripMaker(run, resOf(run.id), db.products, resId);
+    if (!m || !t || t.product.id !== pid) { toast('This suggestion no longer applies. Nothing was changed.'); refreshReceipts(); return; }
+    busy = true; btn.disabled = true;
+    const jBefore = LJ.journeyState(run, analyse(run));
+    try {
+      const ok = await api.addItemDemo(resId, m.tok, pid);
+      if (ok) { mine.update(resId, { items: Object.assign({}, m.items, { [pid]: ((m.items || {})[pid] || 0) + 1 }) }); tmAdded[resId] = { name: t.product.name, fromT: jBefore.markerT, beforePct: jBefore.pct }; }
+      else toast('That change is not possible at this stage. Nothing was changed.');
+    } catch (e) { toast(e.message); }
+    busy = false; await reload();
+    const box = document.querySelector('.tripmaker.done'); if (box) { box.setAttribute('tabindex', '-1'); box.focus(); }
   }
 
   /* ---------------- Pack, Seal & Join (only after the reservation was saved) ---------------- */
@@ -433,11 +543,16 @@
       ${mode === 'demo' ? '<p class="fine tag-demo">Demo: fictional product, maker and price.</p>' : '<p class="fine tag-demo">Pilot: test data entered by the organiser.</p>'}</article>`;
     let action;
     if (productDone) {
-      const d = productDone;
+      const d = productDone, m = mine.all().find(x => x.id === d.id), dRun = db.runs.find(r => r.id === d.runId);
+      const its = (m && m.items) || { [p.id]: d.qty }, sum = LJ.boxSummary(its, db.products);
+      const jd = dRun ? LJ.journeyState(dRun, analyse(dRun)) : { pct: d.pct, label: d.label };
       action = `<div class="card prod-done" id="prodDone" tabindex="-1"><p class="kicker">Reservation submitted</p><h3>Your reference: <b class="code">${esc(d.code)}</b></h3>
-        <p>Status: <b>submitted, not yet confirmed</b>. ${d.qty} × ${esc(p.name)} · ${aed(d.total)} to pay on pickup, only if the run goes ahead.</p>
-        <p class="fine">Liwa → ${esc(d.city)} · ${d.pct}% of the estimated target · ${esc(d.label)}</p>
-        <p class="muted">Find it again in <b>My Box</b> on this phone, where you can also cancel it, or type the reference under “Look up a reference”. Nothing is sent to you automatically, so keep the reference.</p>
+        <p>Status: <b>submitted, not yet confirmed</b>. ${sum.lines.map(l => `${l.qty} × ${esc(l.name)}`).join(' + ')} · ${aed(sum.total)} to pay on pickup, only if the run goes ahead.</p>
+        <p class="fine">Liwa → ${esc(d.city)} · ${jd.pct}% of the estimated target · ${esc(jd.label)}</p>
+        <p class="promise">${esc(PROMISE)}</p>
+        ${tripMakerHtml(d.id)}
+        ${keepTools(m)}
+        <p class="muted">Find it again in <b>My Box</b> on this phone, where you can also cancel it, or type the reference under “Find my reservation”. Nothing is sent to you automatically, so keep the reference.</p>
         <div class="run-actions"><button type="button" class="btn primary small" data-sub="mine">Open My Box</button><button type="button" class="btn ghost small" data-run="${esc(d.runId)}">View the run</button></div></div>`;
     } else if (run) {
       const j = LJ.journeyState(run, analyse(run)), total = Math.round(productQty * p.price * 100) / 100;
@@ -453,6 +568,7 @@
           <div><dt>Date</dt><dd>${fmtDay(run.date)}${run.time ? ' · ' + esc(run.time) : ''}${run.proposed ? ' <b>(proposed, not confirmed)</b>' : ''}</dd></div>
           <div><dt>Run status now</dt><dd>${esc(j.label)} · ${j.pct}% of the estimated target</dd></div>
         </dl>
+        <p class="promise">${esc(PROMISE)}</p>
         <ul class="provisional"><li><b>Not a payment.</b> Nothing is paid in the app.</li><li><b>Not a pickup confirmation.</b> ${esc(LJ.nextStepText(j))} If it goes ahead, you reconfirm in My Box.</li></ul>
         <div id="prodBlock"></div>
         ${have ? `<p class="callout">This phone already has reservation <b class="code">${esc(LJ.refOf(have.id))}</b> on this run. To change it, cancel it in My Box first, or add products to it from the run page.</p><div class="run-actions"><button type="button" class="btn primary small" data-sub="mine">Open My Box</button></div>`
@@ -478,14 +594,14 @@
       if (summer) { sub('pledge'); renderPledgeForm(); $('plProduct').value = p.id; $('plProduct').focus(); }
       else { wishCat = LF.categoryOf(p); sub('wish'); $('wProduct').value = p.id; $('wProduct').focus(); }
     });
-    if (productDone && $('prodDone')) $('prodDone').focus();
+    if (productDone && $('prodDone') && !document.querySelector('#prodDone .tripmaker.done')) $('prodDone').focus();
   }
   async function reserveProduct(p, run) {
     if (busy) return;
     const items = { [p.id]: productQty };
     const out = await placeReservation(db.runs.find(r => r.id === run.id), items, l => block('prodBlock', l), $('btnProdReserve'), { idle: 'Reserve for pickup', retry: 'Retry reservation (safe, no duplicate)' });
     if (!out) return; // placeReservation shows why, and a safe retry label when sending failed
-    productDone = { code: out.code, qty: productQty, total: Math.round(productQty * p.price * 100) / 100, city: out.runNow.city, runId: out.runNow.id, pct: out.jNow.pct, label: out.jNow.label };
+    productDone = { id: out.id, code: out.code, qty: productQty, total: Math.round(productQty * p.price * 100) / 100, city: out.runNow.city, runId: out.runNow.id, pct: out.jNow.pct, label: out.jNow.label };
     busy = false; renderProduct();
   }
 
@@ -534,19 +650,19 @@
         const p = db.pledges.find(x => x.id === m.id), st = p ? p.status : 'unknown';
         return `<li class="mine pledge">${Art.productArt(m.category === 'other' ? 'gift' : (m.category || 'gift'))}<div><b>City wish</b> · ${m.qty} × ${esc(m.productId && prodOf(m.productId) ? prodOf(m.productId).name : LF.CATEGORIES[m.category] || m.category)} · ${esc(m.city)}
           <br><span class="fine">Reference <b class="code">${esc(LJ.refOf(m.id))}</b> · ${st === 'interest' ? 'interest sent (not a reservation)' : esc(st)}</span>
-          ${st === 'interest' ? `<br><button type="button" class="btn ghost small" data-withdraw="${esc(m.id)}">Withdraw</button>` : ''}</div></li>`;
+          ${st === 'interest' && m.tok ? `<br><button type="button" class="btn ghost small" data-withdraw="${esc(m.id)}">Withdraw</button>` : ''}${keepDetails(m)}</div></li>`;
       }
       if (m.type === 'pledge') {
         const p = db.pledges.find(x => x.id === m.id), st = p ? p.status : 'unknown';
         return `<li class="mine pledge">${Art.productArt('rutab')}<div><b>Harvest interest</b> · ${m.qty} × ${esc(prodOf(m.productId) ? prodOf(m.productId).name : m.productId)} · ${esc(m.city)}
           <br><span class="fine">Reference <b class="code">${esc(LJ.refOf(m.id))}</b> · Status: ${st === 'interest' ? 'interest registered (not an order)' : esc(st)}</span>
-          ${st === 'interest' ? `<br><button type="button" class="btn ghost small" data-withdraw="${esc(m.id)}">Withdraw</button>` : ''}</div></li>`;
+          ${st === 'interest' && m.tok ? `<br><button type="button" class="btn ghost small" data-withdraw="${esc(m.id)}">Withdraw</button>` : ''}${keepDetails(m)}</div></li>`;
       }
       const r = db.reservations.find(x => x.id === m.id), run = db.runs.find(x => x.id === m.runId);
       const st = r ? r.status : 'unknown', rs = run ? run.status : 'unknown';
       const j = run ? LJ.journeyState(run, analyse(run)) : null;
       const label = { submitted: 'Submitted, not yet confirmed', reconfirmed: 'Reconfirmed by you', cancelled: 'Cancelled' }[st] || 'Not found';
-      const canRe = st === 'submitted' && rs === 'reconfirmation', canCancel = st !== 'cancelled' && !['completed', 'cancelled'].includes(rs);
+      const own = !!m.tok, canRe = own && st === 'submitted' && rs === 'reconfirmation', canCancel = own && st !== 'cancelled' && !['completed', 'cancelled'].includes(rs);
       const n = Object.values(m.items || {}).reduce((t, q) => t + q, 0);
       return `<li class="mine${canRe ? ' attention' : ''}">${Art.productArt('gift')}<div><b class="code">${esc(LJ.refOf(m.id))}</b> · Liwa → ${esc(run ? run.city : '?')}${run ? ', ' + fmtDay(run.date) : ''}${n ? ` · ${n} item${n === 1 ? '' : 's'}` : ''}
         <br><span class="fine">Your reservation: ${esc(label)}${m.sharedAt ? ' · WhatsApp share opened' : ''} · Run: ${esc(run ? LF.STAGE_TEXT[rs] : 'unknown')}</span>
@@ -554,17 +670,37 @@
         ${canRe ? `<p class="callout">The producer has reviewed this run. Please reconfirm if you still want your box, or cancel.</p><button type="button" class="btn primary small" data-reconfirm="${esc(m.id)}">Reconfirm: I still want this</button>` : ''}
         ${canCancel ? (confirmCancel === m.id ? `<div class="confirm-row" role="group" aria-label="Cancel this reservation?"><p><b>Cancel this reservation?</b> The producer will no longer count it.</p><button type="button" class="btn danger small" data-cancel-yes="${esc(m.id)}">Yes, cancel</button><button type="button" class="btn ghost small" data-cancel-no="${esc(m.id)}">Keep it</button></div>`
           : `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel</button>`) : ''}
-        ${run ? `<button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}</div></li>`;
+        ${!own ? '<p class="fine">View only. To reconfirm or cancel in this browser, open your private link here.</p>' : ''}
+        ${pickupCard(m, r, run)}
+        ${run ? `<button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}${keepDetails(m)}</div></li>`;
     }).join('') : `<li class="empty-state">${Art.icon('i-box')}<p><b>Your box is empty.</b></p><p class="muted">Reservations and harvest interest made on this phone appear here.</p><button type="button" class="btn primary small" data-sub="runs">Find a run</button></li>`;
+  }
+  function keepDetails(m) { return m.tok ? `<details class="keepd"${IN_APP ? ' open' : ''}><summary>Copy reference or open in another browser</summary>${keepTools(m)}</details>` : ''; }
+  /** REKO-style pickup card: where, when, what to collect, and is it confirmed? */
+  function pickupCard(m, r, run) {
+    if (!run) return '';
+    const ps = LJ.pickupState(r || null, run); if (ps.key === 'cancelled') return '';
+    const its = m && m.items && Object.keys(m.items).length ? m.items : (r && r.items && Object.keys(r.items).length ? r.items : null);
+    const sum = its ? LJ.boxSummary(its, db.products) : null;
+    return `<div class="pickup-card ${ps.confirmed ? 'yes' : 'no'}"><p class="kicker">Pickup card</p><dl>
+      <div><dt>Where</dt><dd><span>${esc(run.city)}</span> · ${run.pickup && !run.proposed ? `<span>${esc(run.pickup)}</span>` : '<b>Location not yet confirmed</b>'}</dd></div>
+      <div><dt>When</dt><dd>${fmtDay(run.date)}${run.time ? ' · ' + esc(run.time) : ''}${run.proposed ? ' <b>(proposed, not confirmed)</b>' : ''}</dd></div>
+      <div><dt>What to collect</dt><dd>${sum && sum.lines.length ? sum.lines.map(l => `${l.qty} × ${esc(l.name)}`).join('<br>') + `<br><span class="fine">Pay on pickup: ${aed(sum.total)}</span>` : 'Listed on the phone that made the reservation.'}</dd></div>
+      <div><dt>Confirmed?</dt><dd class="pc-state">${esc(ps.text)}</dd></div></dl></div>`;
   }
   function lookup() {
     const ref = $('refInput').value, out = $('lookupOut');
+    const k = LJ.parseKeep(ref);
+    if (k) { claimKeep(k).then(res => { out.innerHTML = `<p class="${res === 'missing' ? 'block' : 'ok'}">${esc(keepMessage(res, k.id))}</p>`; $('refInput').value = ''; renderMine(); }); return; }
+    if (/keep=/.test(ref)) { out.innerHTML = '<p class="block">This private link is incomplete. Copy the whole link again.</p>'; return; }
     const r = LJ.findByRef(db.reservations, ref), p = r ? null : LJ.findByRef(db.pledges, ref);
     if (!r && !p) { out.innerHTML = `<p class="block">${String(ref).trim().replace(/[^0-9a-z]/gi, '').length < 8 ? 'Enter all 8 characters of the reference.' : 'No reservation or harvest interest with that reference in the current ' + (mode === 'demo' ? 'demo' : 'pilot') + ' data.'}</p>`; return; }
     if (r) {
       const run = db.runs.find(x => x.id === r.runId), j = run ? LJ.journeyState(run, analyse(run)) : null;
+      const inBox = mine.all().some(x => x.id === r.id);
       out.innerHTML = `<div class="found"><p><b class="code">${esc(LJ.refOf(r.id))}</b> · reservation · ${esc({ submitted: 'submitted, not yet confirmed', reconfirmed: 'reconfirmed', cancelled: 'cancelled' }[r.status] || r.status)}</p>
-        ${run ? `<p class="fine">Liwa → ${esc(run.city)}, ${fmtDay(run.date)} · ${j.pct}% of the estimated target · ${esc(j.label)}</p><button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}</div>`;
+        ${run ? `<p class="fine">Liwa → ${esc(run.city)}, ${fmtDay(run.date)} · ${j.pct}% of the estimated target · ${esc(j.label)}</p>${pickupCard(null, r, run)}<button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}
+        ${inBox ? '<p class="fine">This reservation is already in My Box in this browser.</p>' : `<p class="fine">To reconfirm or cancel from this browser, paste your private link above instead of the reference. Without it you can only follow the status.</p><button type="button" class="btn ghost small" data-keepview="${esc(r.id)}">Follow it in My Box (view only)</button>`}</div>`;
     } else {
       const prod = prodOf(p.productId), idx = LJ.harvestStageIndex(today().getMonth() + 1);
       out.innerHTML = `<div class="found"><p><b class="code">${esc(LJ.refOf(p.id))}</b> · harvest interest · ${esc(LJ.pledgeStatusText(p.status))}</p>
@@ -1088,7 +1224,12 @@
     $('fairShare').addEventListener('change', e => { const id = e.target.dataset.manual; if (!id) return; manualShares[id] = e.target.value === '' ? null : Number(e.target.value); const r = curRun(); if (r) { renderFairShare(r); const el = $('ms-' + id); if (el) el.focus(); } });
     document.querySelector('.ptabs').addEventListener('keydown', e => { const i = PTABS.indexOf(ptab); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = PTABS[(i + (e.key === 'ArrowRight' ? 1 : PTABS.length - 1)) % PTABS.length]; showPTab(n); $('pt-' + n).focus(); e.preventDefault(); } });
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-cancel-yes],[data-cancel-no],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product]'); if (!t) return;
+      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-cancel-yes],[data-cancel-no],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product],[data-copyref],[data-copykeep],[data-tmadd],[data-tmno],[data-keepview]'); if (!t) return;
+      if (t.dataset.copyref) return copyText(t.dataset.copyref, 'Reference copied.');
+      if (t.dataset.copykeep) { const f = $(t.dataset.copykeep); return f && copyText(f.value, 'Private link copied. Paste it in Safari or Chrome.', t.dataset.copykeep); }
+      if (t.dataset.tmadd) return tmAdd(t.dataset.tmadd, t.dataset.tmprod, t);
+      if (t.dataset.tmno) { tmDismissed[t.dataset.tmno] = true; refreshReceipts(); return; }
+      if (t.dataset.keepview) { const r = db.reservations.find(x => x.id === t.dataset.keepview); if (r && !mine.all().some(x => x.id === r.id)) mine.add({ type: 'reservation', id: r.id, runId: r.runId, items: Object.assign({}, r.items || {}), createdAt: r.createdAt || new Date().toISOString(), viewOnly: true }); $('lookupOut').innerHTML = ''; renderMine(); toast('Added to My Box (view only).'); return; }
       if (t.dataset.product) return openProduct(t.dataset.product);
       if (t.dataset.producer) return openProducer(t.dataset.producer);
       if (t.dataset.copy) return copyLink(t.dataset.copy);
@@ -1119,7 +1260,13 @@
   document.body.insertAdjacentHTML('afterbegin', Art.SYMBOLS);
   $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = Art.hero();
   bind(); go('visitor'); sub('discover');
-  setMode(mode).then(() => { // shared invite link: #run=<id>
+  setMode(mode).then(async () => { // shared invite link: #run=<id>
+    const km = /^#keep=/.test(location.hash) ? LJ.parseKeep(location.hash) : null;
+    if (km) { // private link from another browser: add to My Box here, then take the secret out of the address bar
+      const res = await claimKeep(km);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+      sub('mine'); renderMine(); $('mineNote').innerHTML = `<p class="${res === 'missing' ? 'block' : 'ok'}">${esc(keepMessage(res, km.id))}</p>`; window.scrollTo(0, 0);
+    }
     const m = /^#run=(.+)$/.exec(location.hash); if (m && db.runs.some(r => r.id === decodeURIComponent(m[1]))) openRun(decodeURIComponent(m[1]));
     const qp = /^#product=(.+)$/.exec(location.hash);
     if (qp) { const id = decodeURIComponent(qp[1]); openProduct(id);
