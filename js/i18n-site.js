@@ -6,7 +6,7 @@
  * - Only exact, known sentences (and a few patterns around live numbers, dates and city names)
  *   are translated. Anything not in this list stays in English, so a missing entry can never
  *   break the page. Product names, producer names, stories and pickup points are shown exactly
- *   as entered.
+ *   as entered, except the fictional DEMO data, which has Arabic names in demo mode.
  * - Producer console: headings, tabs, labels and buttons are translated; detailed analysis
  *   sentences (recommendations, breakdowns, Fair Share notes) and the pilot set-up form stay in
  *   English in this version.
@@ -59,7 +59,7 @@
     'Reserve dates, honey and crafts from': 'احجز التمور والعسل والحِرف من', 'several Liwa family producers in one box': 'عدة منتجين من عائلات ليوا في صندوق واحد',
     '. Instead of one costly delivery per order, neighbours in your city': '. بدلًا من توصيل مكلف لكل طلب، يقوم جيرانك في مدينتك', 'unlock one shared trip together': 'بفتح رحلة مشتركة واحدة معًا',
     ', and it only goes ahead when the numbers work for the producer.': '، ولا تتم إلا عندما تكون الأرقام مجدية للمنتج.',
-    'Find the run to your city': 'ابحث عن رحلة مدينتك', "Reserve next summer's rutab": 'احجز رطب الصيف القادم', 'Your city': 'مدينتك', 'Where should Liwa come?': 'إلى أين تأتي ليوا؟', 'Choose your city': 'اختر مدينتك',
+    'Find the run to your city': 'ابحث عن رحلة مدينتك', "Reserve next summer's rutab": 'سجّل اهتمامك برطب الصيف', 'Register interest in summer rutab': 'سجّل اهتمامك برطب الصيف', 'Tasted it in Liwa? Pick it up in your city.': 'تذوّقته في ليوا؟ استلمه في مدينتك.', 'See all city runs': 'كل رحلات المدن', 'Your city': 'مدينتك', 'Where should Liwa come?': 'إلى أين تأتي ليوا؟', 'Choose your city': 'اختر مدينتك',
     'Choose your city to see its run, or tell Liwa what you would like.': 'اختر مدينتك لترى رحلتها، أو أخبر ليوا بما تريد.',
     'No run to your city yet?': 'لا توجد رحلة إلى مدينتك بعد؟', 'What should Liwa bring to your city?': 'ماذا تُحضر ليوا إلى مدينتك؟',
     'Tell producers what you would like. Interest is not a reservation and costs nothing; enough of it can lead to a proposed run.': 'أخبر المنتجين بما تريده. الاهتمام ليس حجزًا ولا يكلّف شيئًا؛ وإذا كان كافيًا قد يؤدي إلى رحلة مقترحة.',
@@ -257,10 +257,63 @@
     'Type your 8-character reference to see the status and pickup details. Paste your private link instead to reconfirm or cancel in this browser.': 'اكتب رقمك المرجعي المكوّن من 8 خانات لترى الحالة وتفاصيل الاستلام. أو الصق رابطك الخاص لتعيد التأكيد أو تلغي من هذا المتصفح.',
     'This reservation is already in My Box in this browser.': 'هذا الحجز موجود في "صندوقي" في هذا المتصفح.',
     'To reconfirm or cancel from this browser, paste your private link above instead of the reference. Without it you can only follow the status.': 'لإعادة التأكيد أو الإلغاء من هذا المتصفح، الصق رابطك الخاص أعلاه بدل الرقم المرجعي. من دونه يمكنك متابعة الحالة فقط.',
-    'Follow it in My Box (view only)': 'تابعه في صندوقي (للمتابعة فقط)'
+    'Follow it in My Box (view only)': 'تابعه في صندوقي (للمتابعة فقط)',
+    /* v0.8.1 */
+    'Orders close tomorrow': 'تُغلق الطلبات غدًا', 'Orders close today at 23:59': 'تُغلق الطلبات اليوم الساعة 23:59',
+    'Order deadline passed. The organiser decides whether late reservations still count.': 'انتهى آخر موعد للطلب. يقرر المنظم إن كانت الحجوزات المتأخرة تُحتسب.',
+    'Order deadline': 'آخر موعد للطلب', 'Pickup in': 'الاستلام في', 'Summer harvest: register interest now': 'حصاد الصيف: سجّل اهتمامك الآن', 'No run open right now': 'لا توجد رحلة مفتوحة حاليًا',
+    'Illustration, not a photo of the product': 'رسم توضيحي، وليس صورة للمنتج', 'Photo of this product from the maker': 'صورة هذا المنتج من صاحبه',
+    'Remind me when rutab is in season': 'ذكّرني عندما يحين موسم الرطب',
+    'Liwa365 does not collect phone numbers or send messages. Save the reminder on your own phone instead: a calendar alert on 1 July, or a WhatsApp note to yourself.': 'لا يجمع ليوا365 أرقام الهواتف ولا يرسل رسائل. احفظ التذكير على هاتفك بدلًا من ذلك: تنبيه في التقويم يوم 1 يوليو، أو ملاحظة لنفسك على واتساب.',
+    'Add to my calendar (1 July)': 'أضف إلى تقويمي (1 يوليو)', 'Send myself a WhatsApp note': 'أرسل لنفسي ملاحظة على واتساب',
+    'Calendar reminder saved. Open the file to add it to your calendar.': 'تم حفظ التذكير. افتح الملف لإضافته إلى تقويمك.'
+  });
+
+
+  /* v1.0: loading/offline states, privacy page link, organiser numbers, A6 card button */
+  Object.assign(EXACT, {
+    'Privacy and pilot terms': 'الخصوصية وشروط التجربة', 'Loading the latest runs…': 'جارٍ تحميل أحدث الرحلات…',
+    'You are offline. What is on screen stays; changes need internet.': 'أنت غير متصل. ما يظهر على الشاشة يبقى؛ التغييرات تحتاج إلى الإنترنت.',
+    'Back online.': 'عاد الاتصال.',
+    'You are offline. Connect to the internet to see the runs. Your My Box list is still saved on this phone.': 'أنت غير متصل. اتصل بالإنترنت لرؤية الرحلات. قائمة "صندوقي" ما زالت محفوظة على هذا الهاتف.',
+    'Pilot numbers': 'أرقام التجربة', 'Print A6 card (Arabic + English)': 'اطبع بطاقة A6 (عربي + إنجليزي)',
+    'Demo: fictional sample data, plus anything added on this device. Do not quote these as real numbers.': 'تجريبي: بيانات نموذجية خيالية، مع ما أُضيف على هذا الجهاز. لا تستشهد بها كأرقام حقيقية.',
+    'Pilot: live counts from the shared database, at the moment this page loaded.': 'التجربة الحية: أعداد مباشرة من قاعدة البيانات المشتركة لحظة تحميل هذه الصفحة.',
+    'Pilot on this device only (no shared database set up).': 'تجربة على هذا الجهاز فقط (لم تُعدّ قاعدة بيانات مشتركة).',
+    'reservations made': 'حجوزات أُجريت', 'active now': 'نشطة الآن',
+    'items in active reservations': 'قطع في الحجوزات النشطة', 'harvest interests': 'اهتمامات بالحصاد', 'city wishes': 'رغبات المدن',
+    'QR scans': 'مسح رموز QR', 'link visits': 'زيارات الروابط', 'runs': 'الرحلات', 'producers': 'المنتجون',
+    'unlock to see': 'افتح القفل للعرض', 'counted only in the shared pilot': 'تُحسب فقط في التجربة المشتركة', 'one per phone per visit': 'مرة لكل هاتف في كل زيارة',
+    'product and profile links': 'روابط المنتجات والملفات',
+    'Download reservations (CSV)': 'نزّل الحجوزات (CSV)', 'Download these numbers (CSV)': 'نزّل هذه الأرقام (CSV)',
+    'The reservations file has no names or phone numbers, because Liwa365 never collects them.': 'ملف الحجوزات لا يحتوي أسماء أو أرقام هواتف، لأن ليوا365 لا يجمعها أبدًا.',
+    'Items and amounts are only included after the organiser PIN is checked.': 'لا تُضمَّن القطع والمبالغ إلا بعد التحقق من رمز المنظم.',
+    'Liwa365 home': 'الصفحة الرئيسية لليوا365'
+  });
+
+
+  /* v1.0 Trip Receipt */
+  const TRCAT = { 'Dates': 'التمر', 'Date syrup': 'دبس التمر', 'Honey': 'العسل', 'Sadu craft': 'السدو', 'Rutab': 'الرطب', 'Your box': 'صندوقك' };
+  Object.assign(EXACT, {
+    'Demo · fictional makers and numbers': 'تجريبي · منتجون وأرقام خيالية', 'Trip receipt': 'إيصال الرحلة', BOX: 'صندوق',
+    'Your maker': 'منتِج طلبك', 'Another Liwa maker': 'منتِج آخر من ليوا', 'One pickup point': 'نقطة استلام واحدة',
+    'Target reached. Awaiting producer review.': 'تم بلوغ الهدف. بانتظار مراجعة المنتِج.',
+    'One purchase from one Liwa maker can help another maker’s order reach the city.': 'شراء واحد من منتِج في ليوا قد يساعد طلب منتِج آخر على الوصول إلى المدينة.',
+    'Kept as it is. Nothing was added.': 'بقي كما هو. لم يُضَف شيء.', 'Keep my box as it is': 'أبقِ صندوقي كما هو'
   });
 
   const PATTERNS = [
+    [/^Keep my (.+) only$/, m => { const k = Object.keys(TRCAT).find(x => x.toLowerCase() === m[1]); return k ? `أكتفي ب${TRCAT[k]} فقط` : null; }],
+    [/^Add (.+) to my box$/, m => (/[\u0600-\u06FF]/.test(m[1]) ? `أضف ${m[1]} إلى صندوقي` : null)],
+    [/^(Dates|Date syrup|Honey|Sadu craft|Rutab|Your box) only$/, m => `${TRCAT[m[1]]} فقط`],
+    [/^(Dates|Date syrup|Honey|Sadu craft|Rutab|Your box) \+ (.+)$/, m => `${TRCAT[m[1]]} + ${m[2]}`],
+    [/^(.+) run at (\d+)%$/, m => (CITY[m[1]] ? `رحلة ${CITY[m[1]]} عند ${m[2]}%` : null)],
+    [/^No connection to the shared database\. Showing what this phone last loaded \((\d{1,2}) (\w{3}),? (\d\d:\d\d), UAE time\)\. Reserving, cancelling and reconfirming need internet\.$/, m => `لا يوجد اتصال بقاعدة البيانات المشتركة. نعرض آخر ما حمّله هذا الهاتف (${m[1]} ${MON[m[2]] || m[2]}، ${m[3]} بتوقيت الإمارات). الحجز والإلغاء وإعادة التأكيد تحتاج إلى الإنترنت.`],
+    [/^AED ([\d.,]+)$/, m => `${m[1]} درهم`],
+    [/^· (.+)$/, m => (isDemo() && DEMO_EXACT[m[1]] ? '· ' + DEMO_EXACT[m[1]] : (EXACT[m[1]] ? '· ' + EXACT[m[1]] : null))],
+    [/^Orders close in (\d+) days$/, m => `تُغلق الطلبات بعد ${m[1]} ${+m[1] <= 10 ? 'أيام' : 'يومًا'}`],
+    [/^Orders close (\d+) days before the run, so producers have time to pick, pack and confirm stock\.$/, m => `تُغلق الطلبات قبل الرحلة بـ ${m[1]} أيام، ليتسع للمنتجين وقت القطف والتعبئة وتأكيد المخزون.`],
+    [/^Photo from (.+)$/, m => `صورة من ${m[1]}`],
     [/^Add 1 × (.+) from (.+), another Liwa maker, to bring this run to its minimum\.$/, m => `أضف 1 × ${m[1]} من ${m[2]}، وهو منتج آخر من ليوا، لتصل هذه الرحلة إلى حدها الأدنى.`],
     [/^Added: 1 × (.+)\.$/, m => `تمت الإضافة: 1 × ${m[1]}.`],
     [/^(\d+)% → (\d+)% of the estimated target$/, m => `${m[1]}% ← ${m[2]}% من الهدف التقديري`],
@@ -345,11 +398,43 @@
     [/^(\d+)% of the break-even target$/, m => `${m[1]}% من هدف التعادل`]
   ];
 
+
+  /* Demo mode only: the FICTIONAL demo producers, products and pickup points (data/demo.js) in Arabic, so the
+   * Arabic demo reads as finished. Real pilot data is never touched: producer data stays as the producer typed it. */
+  const DEMO_SUB = {
+    'Date farm A (fictional)': 'مزرعة التمور أ (خيالية)', 'Home kitchen B (fictional)': 'المطبخ المنزلي ب (خيالي)',
+    'Sidr apiary C (fictional)': 'منحل السدر ج (خيالي)', 'Sadu weaver D (fictional)': 'نسّاجة السدو د (خيالية)',
+    'Khalas dates, 1 kg box': 'تمر خلاص، علبة 1 كغ', 'Almond-stuffed dates, 500 g': 'تمر محشو باللوز، 500 غرام',
+    'Dibs (date syrup), 500 ml': 'دبس التمر، 500 مل', 'Sidr honey, 250 g': 'عسل السدر، 250 غرام', 'Sadu-woven key holder': 'علّاقة مفاتيح بنسيج السدو',
+    'Fresh rutab, 2 kg (July harvest)': 'رطب طازج، 2 كغ (حصاد يوليو)', 'Fresh rutab, 5 kg (July harvest)': 'رطب طازج، 5 كغ (حصاد يوليو)',
+    'Khalifa City pickup point (fictional)': 'نقطة استلام مدينة خليفة (خيالية)', 'Al Jimi pickup point (fictional)': 'نقطة استلام الجيمي (خيالية)',
+    'Al Barsha pickup point (fictional)': 'نقطة استلام البرشاء (خيالية)',
+    'Khalas dates': 'تمر خلاص', 'Almond-stuffed dates': 'تمر محشو باللوز', 'Dibs (date syrup)': 'دبس التمر', 'Sidr honey': 'عسل السدر', 'Fresh rutab': 'رطب طازج',
+    'Fictional example: producer already drives to Abu Dhabi that weekend': 'مثال خيالي: المنتج يذهب إلى أبوظبي بسيارته في عطلة نهاية الأسبوع نفسها'
+  };
+  const DEMO_EXACT = {
+    DF: 'ت', HK: 'د', SA: 'ع', SW: 'س', // initials on the drawn producer badges
+    "Liwa, Mezaira'a": 'ليوا، مزيرعة', 'Liwa, Hameem': 'ليوا، حميم', 'Madinat Zayed': 'مدينة زايد',
+    'Dates all year; fresh rutab in July': 'تمور طوال العام؛ رطب طازج في يوليو', 'All year': 'طوال العام',
+    'Sidr honey after the autumn flowering': 'عسل السدر بعد إزهار الخريف', 'All year, made to order': 'طوال العام، حسب الطلب',
+    'Fictional example. A family date farm would describe here, in its own words, which palms it grows and how the dates are picked and packed.': 'مثال خيالي. هنا تصف مزرعة تمور عائلية، بكلماتها، أي النخيل تزرع وكيف تُجنى التمور وتُعبّأ.',
+    'Fictional example. A home kitchen would explain here how its date syrup is made and which licence it holds.': 'مثال خيالي. هنا يشرح مطبخ منزلي كيف يُصنع دبس التمر لديه وما الترخيص الذي يحمله.',
+    'Fictional example. A beekeeper would describe here where the hives are and when the honey is harvested.': 'مثال خيالي. هنا يصف النحّال مكان الخلايا وموعد جني العسل.',
+    'Fictional example. A weaver would describe here the Sadu patterns and how long each piece takes.': 'مثال خيالي. هنا تصف النسّاجة نقوش السدو والوقت الذي تستغرقه كل قطعة.'
+  };
+  const DEMO_KEYS = Object.keys(DEMO_SUB).sort((a, b) => b.length - a.length);
+  const isDemo = () => { const b = document.getElementById('modebar'); return !!(b && b.classList.contains('demo')); };
+  function demoSub(s) { let o = s; for (const k of DEMO_KEYS) if (o.indexOf(k) >= 0) o = o.split(k).join(DEMO_SUB[k]); return o; }
+
   function tr(s, attr) {
     const mm = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); const core = mm[2].replace(/\s+/g, ' ');
     if (!core || !/[A-Za-z]/.test(core)) return null;
     let out = EXACT[core];
-    if (out == null) for (const [re, f, only] of PATTERNS) { if (only === 'attr' && !attr) continue; const m = re.exec(core); if (m) { out = f(m); if (out != null) break; } }
+    let c = core;
+    if (out == null && isDemo()) { out = DEMO_EXACT[core]; if (out == null) { c = demoSub(core); if (c !== core) out = EXACT[c]; } }
+    if (out == null) for (const [re, f, only] of PATTERNS) { if (only === 'attr' && !attr) continue; const m = re.exec(c); if (m) { out = f(m); if (out != null) break; } }
+    if (out == null && c !== core) out = c;
+    if (out != null) out = out.replace(/AED ?([\d][\d.,]*)/g, '$1 درهم');
     return out == null ? null : mm[1] + out + mm[3];
   }
 
@@ -421,6 +506,7 @@
       p.textContent = 'العناوين والأزرار في لوحة المنتج بالعربية؛ أما جمل التحليل التفصيلية ونموذج إعداد التجربة فما زالت بالإنجليزية في هذه النسخة.'; pc.insertBefore(p, pc.firstChild); }
   }
   addSwitch(); all();
+  document.documentElement.classList.remove('i18n-pending');
   mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   LG.on(() => all());
   root.LiwaSite = { t: s => (isAr() ? (tr(s) || s) : s), tr, apply: all };

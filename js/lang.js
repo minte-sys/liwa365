@@ -30,5 +30,8 @@
     apply(); subs.forEach(f => { try { f(lang, opts || {}); } catch (e) {} });
   }
   apply();
+  // v1.0: in Arabic, keep the page invisible for the moment before js/i18n-site.js swaps our English wording,
+  // so text does not jump (layout shift). A safety timer shows it anyway if that script never runs.
+  if (site() === 'ar') { document.documentElement.classList.add('i18n-pending'); setTimeout(() => document.documentElement.classList.remove('i18n-pending'), 2500); }
   root.LiwaLang = { get: () => lang, site, set, on: f => subs.push(f), enabled: ON, LANGS };
 })(window);

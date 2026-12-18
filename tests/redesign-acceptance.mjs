@@ -18,6 +18,8 @@ async function fresh(hash = '') {
   await b.goto(BASE); await ev(`localStorage.clear(); localStorage.setItem('liwa365_lang','en');`);
   await b.goto('about:blank'); await b.goto(BASE + hash); await ev(`window.__lwToday='2026-12-13T10:00:00+04:00'; await window.__lw.reload();`); await b.sleep(300);
 }
+/** Wait (up to ms) until the page expression returns something truthy; slower CI computers need more time than a laptop. */
+async function until(expr, ms = 5000) { const t0 = Date.now(); let v; while (Date.now() - t0 < ms) { v = await ev(expr); if (v) return v; await b.sleep(150); } return v; }
 async function addItems(list) { for (const k of list) await ev(`document.querySelector('#runDetail [data-add="${k}"]').click()`); await b.sleep(150); }
 const viewport = (w, h = 844) => b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
 
@@ -25,8 +27,8 @@ try {
   await viewport(390);
   await fresh();
   await R.t('Opens on Discover with the editorial headline, tagline and no console errors', async () => {
-    assert(/A little piece of Liwa, wherever you are\./.test(await $t('#p-discover h1')), 'headline');
-    assert(/One visit\. A lasting connection\./.test(await $t('.tagline')), 'tagline');
+    assert(/Tasted it in Liwa\? Pick it up in your city\./.test(await $t('#p-discover h1')), 'headline');
+    assert(/One visit\. A lasting connection\./.test(await $t('.tagline')) && !!(await ev(`return document.querySelector('.hero #cityChips [data-city]')`)), 'tagline / city choices in the hero');
     assert(!(await ev(`return document.getElementById('p-discover').hidden`)), 'discover hidden');
     assert(b.errors.length === 0, b.errors.join(' | '));
   });
@@ -42,7 +44,9 @@ try {
     for (const x of r) assert(x[1] === x[2] && x[3] === x[4], JSON.stringify(x));
   });
   await R.t('The van is drawn exactly on the road at the journey position (measured SVG path)', async () => {
-    await click('#t-runs'); await b.sleep(1300);
+    await click('#t-runs');
+    // the van animates for 0.9 s: wait until it has stopped moving (up to 5 s on a slow computer)
+    await until(`const svg=document.querySelector('#runList svg.route'); const v=svg && svg.querySelector('.rt-van').getAttribute('transform'); const same = v && v === window.__vanLast; window.__vanLast = v; return same`);
     const d = await ev(`const svg=document.querySelector('#runList svg.route'); const p=svg.querySelector('.rt-prog'); const L=p.getTotalLength(); const pt=p.getPointAtLength(L*Number(svg.dataset.t));
       const m=/translate\\(([-\\d.]+),([-\\d.]+)\\)/.exec(svg.querySelector('.rt-van').getAttribute('transform')); return [pt.x, pt.y-9, +m[1], +m[2]];`);
     assert(Math.abs(d[0] - d[2]) < 0.6 && Math.abs(d[1] - d[3]) < 0.6, JSON.stringify(d));
@@ -69,14 +73,14 @@ try {
   await R.t('Over-full box (31 items) is refused by the existing validation', async () => {
     await ev(`for (let i=0;i<20;i++) document.querySelector('#runDetail [data-add="demo-dibs:1"]').click(); for (let i=0;i<9;i++) document.querySelector('#runDetail [data-add="demo-sadu:1"]').click();`);
     const before = await ev(`return window.__lw.db.reservations.length`);
-    await click('#btnReserve');
+    await click('#btnReserve'); await until(`return /at most 30 items/.test(document.getElementById('resBlock').textContent)`, 3000);
     assert(/at most 30 items/.test(await $t('#resBlock')), await $t('#resBlock'));
     assert(await ev(`return window.__lw.db.reservations.length`) === before, 'stored');
   });
   await R.t('Receipt: real code, products, distinct producers, potential (not earned) value; journey advances', async () => {
     await fresh(); await click('[data-run="demo-auh"]');
     const pctBefore = await ev(`return window.__lw.journey('demo-auh').pct`);
-    await addItems(['demo-khalas:1', 'demo-honey:1', 'demo-dibs:1']); await click('#btnReserve'); await b.sleep(400);
+    await addItems(['demo-khalas:1', 'demo-honey:1', 'demo-dibs:1']); await click('#btnReserve'); await until(`return !document.getElementById('resDone').hidden && /Producers you are supporting/.test(document.getElementById('resDone').textContent) && !!localStorage.getItem('liwa365_mine_demo')`);
     const t = await $t('#resDone'), id = await ev(`return JSON.parse(localStorage.getItem('liwa365_mine_demo'))[0].id`);
     assert(t.includes(id.slice(0, 8).toUpperCase()), 'code'); assert(/Producers you are supporting\s*3/.test(t), 'producers');
     assert(/AED 165/.test(t) && /not income for any producer/.test(t) && /not yet confirmed/.test(t), t.slice(0, 300));

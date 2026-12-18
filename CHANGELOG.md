@@ -4,6 +4,8 @@
 - The GitHub test workflow now replaces `config.js` with the blank template on GitHub's test computer before any test runs (never committed). Before, it used the repository's live `config.js`, so the browser tests ran against the live pilot database and 6 failed.
 - Every app file in `index.html` is loaded with a version (`?v=1.0.1`), so after an upload a phone or browser can't mix new pages with old cached files (this is why the live Arabic page showed the English headline and the old layout). Service worker cache renamed to `liwa365-v1.0.1`.
 - An English headline inside the Arabic page keeps its full stop at the end (no ".city"); on wide screens in Arabic the oasis drawing now sits on the left, behind the text's empty side.
+- The redesign test suite now waits for the van animation and the receipt to finish instead of fixed pauses, so it is steady on GitHub's slower computers.
+- README: "Changes since Milestone 3" section linking each change to what the 15 Dec testers showed.
 - Tests: `tests/v10-acceptance.mjs` 15; all suites 64 unit + 197 browser passed, 0 failed, 1 not run; SQL unchanged.
 
 ## 1.0.0 (17 Dec 2026) · "Tasted it in Liwa? Pick it up in your city."

@@ -204,3 +204,24 @@ Run from the working copy on 17 Dec (Node 22, headless Chrome, PostgreSQL 16):
 - No SQL changed in v0.8, so `supabase/test-schema.sql` was not re-run.
 - Not tested: real phones inside Telegram, Instagram or WhatsApp; the live Supabase project; voices by ear; native-speaker Arabic.
 
+## 3k. v0.8.1 deadline, reminder, photo-first (17 Dec 2026)
+- Unit (finance, journey, rescue, v0.8) → 64 passed, 0 failed. New: deadline date and UAE-day countdown including the 23:59 boundary; a run's own `ordersClose` wins; no countdown after collecting; rutab reminder date (next 1 July), calendar alarm, WhatsApp note.
+- Browser: original 29 (+1 not run), redesign 27, v0.5 32, assist 17, languages 19, P0 24, v0.8 22, P0 two-device 10 → 180 passed, 0 failed. New v0.8 checks: countdown on cards, run page and product page (27 days, today, passed, never blocks); picture first with honest caption, maker photo used when present, non-https photo refused; reminder downloads a calendar file and opens a WhatsApp note without creating data, also after registering interest; Arabic.
+- No SQL changed.
+
+
+## 3l. v1.0.0 homepage, Trip Receipt, Arabic demo, pro polish (17 Dec 2026)
+- Unit (finance, journey, rescue, v0.8) → 64 passed, 0 failed (no money rule changed).
+- Browser: original 29 (+1 not run, needs the real Supabase project), redesign 27, v0.5 32, assist 17, languages 19, P0 24, v0.8 22, **v1.0 14 (new, `tests/v10-acceptance.mjs`)**, P0 two-device 12 → **196 passed, 0 failed**.
+- SQL `supabase/test-schema.sql` on a fresh PostgreSQL 16 database (schema + example seed) → 85 passed, 0 failed (no SQL changed).
+- New v1.0 checks: new headline with the city choices right under it; summer button says "Register interest" / "سجّل اهتمامك برطب الصيف"; no English words left in the Arabic demo on Discover, runs, run page, product, profile, harvest, wishes, receipt and My Box (brand names such as Safari and Chrome allowed); Arabic names for the fictional demo only, pilot names untouched; Trip Receipt in Arabic at 320 px with no sideways scrolling; "Keep my dates only" the same size as Add; privacy page in both languages and from `#privacy`; the Arabic first paint is never left hidden; manifest, icons, share-preview tags and a 1200×630 picture; service worker on localhost: the app opens with no signal and My Box is still there; the service worker only handles this site's own GET requests; A6 card (A6 page, Arabic + English, QR for that product, DEMO label); demo numbers labelled and equal to the data.
+- Two-device additions: organiser numbers equal the database counts (reservations, cancelled, QR scans) and the reservations CSV has one line per reservation and no name or phone column; offline, a phone keeps the last loaded runs with a dated notice and no cost data.
+- Older tests changed on purpose: the headline and tagline checks (redesign, languages), the Arabic product name and amount (P0: now "عسل السدر، 250 غرام" and "90 درهم"; a Latin name is still checked for isolation), and the trip-maker checks (v0.8: the side-by-side Trip Receipt replaces "Now / With it / Your total now"; "Keep my dates only" replaces "No thanks").
+- Lighthouse (mobile, local copy served with gzip like GitHub Pages): Arabic home 95, English home 96, product page 95 performance; accessibility, best practices and SEO 100 on all three. Measured locally, not on the live site.
+- No sideways scrolling at 320, 375, 768, 1024 and 1440 px in Arabic and English on every visitor screen, the privacy page and the producer tabs.
+- Not tested here: the GitHub Actions workflow itself (it runs the first time the files are uploaded to GitHub), installing to a real phone's home screen, printing the A6 card on a real printer.
+
+## 3m. v1.0.1 CI config, cache-busting, headline direction (18 Dec 2026)
+- Cause of the first GitHub run's 6 failures, reproduced here: with the repository's live `config.js` (a Supabase address) the original browser suite runs in shared-pilot mode → 24 passed, 5 failed (6 on GitHub, where the live database was reachable). With the blank `config.js` the workflow now writes → 29 passed.
+- All suites with the blank config, as the workflow runs them: unit 64; browser 29 (+1 not run), 27, 32, 17, 19, 24, 22, v1.0 15, two-device 12 → 197 passed, 0 failed.
+- New checks: every `js/`, `css/` and `data/` reference in `index.html` carries the same `?v=` version; the hero headline uses `unicode-bidi: plaintext`.

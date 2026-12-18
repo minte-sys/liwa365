@@ -238,7 +238,7 @@
 
   /* ---------- hero ---------- */
   function hero() {
-    return `<svg class="hero-art" viewBox="0 0 400 250" role="img" aria-label="Illustration: palms of a Liwa oasis, dunes and a road leading to a distant city">
+    return `<svg class="hero-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: palms of a Liwa oasis, dunes and a road leading to a distant city">
       <rect width="400" height="250" fill="${C.ivory}"/>
       <circle cx="300" cy="78" r="38" fill="${C.gold}" opacity=".9"/><circle cx="300" cy="78" r="56" fill="${C.gold}" opacity=".12"/><circle cx="300" cy="78" r="76" fill="${C.gold}" opacity=".06"/>
       <g transform="translate(360,146) scale(.62)" opacity=".55">${city('Abu Dhabi', false)}</g>

@@ -100,6 +100,27 @@ try {
     assert(row && row.status === 'cancelled', dbRes());
     await A.send('Emulation.setUserAgentOverride', { userAgent: '' });
   });
+  await R.t('v1.0 organiser numbers: real counts from the database (no invented figures) and a reservations CSV without names or phone numbers', async () => {
+    await B.goto('about:blank'); await B.goto(SITE + '?mode=pilot&lang=en'); await B.sleep(800);
+    await click(B, '#n-producer');
+    if (await B.evaluate(`return !!document.getElementById('unlockPin') && !document.getElementById('unlockPin').closest('[hidden]')`)) { await B.evaluate(`document.getElementById('unlockPin').value=${JSON.stringify(PIN)}`); await click(B, '#btnUnlock'); await B.sleep(800); }
+    await click(B, '#pt-ops');
+    const n = await B.evaluate(`return window.__lw.pilotNumbers()`), txt = await t(B, '#pilotNumbers');
+    const dbN = +sql(`select count(*) from reservations`), dbCancelled = +sql(`select count(*) from reservations where status = 'cancelled'`), dbQr = +sql(`select coalesce(sum(n), 0) from visit_counts where source = 'qr'`);
+    assert(n.reservations === dbN && n.cancelled === dbCancelled && n.qr === dbQr && /Pilot: live counts from the shared database/.test(txt), JSON.stringify([n, dbN, dbCancelled, dbQr, txt.slice(0, 200)]));
+    await B.evaluate(`window.__blobs=[]; const o=URL.createObjectURL; URL.createObjectURL=b=>{ window.__blobs.push(b); return o.call(URL,b); };`);
+    await click(B, '#btnResCsv');
+    const csv = await B.evaluate(`return await window.__blobs[0].text()`), lines = csv.trim().split(/\r?\n/);
+    assert(/^reference,run,city,run_date,reservation_status,run_status,created_at,items,total_aed_on_pickup/.test(lines[0]) && lines.length === dbN + 1 && /Sidr honey, 250 g/.test(csv) && !/name|phone/i.test(lines[0]), csv);
+  });
+  await R.t('v1.0 offline: the phone keeps showing the last loaded runs with a dated notice; reserving still needs internet', async () => {
+    await A.goto('about:blank'); await A.goto(SITE + '?mode=pilot&lang=en'); await A.sleep(800);
+    const runs = await A.evaluate(`return window.__lw.db.runs.length`);
+    await A.offline(true); await A.evaluate(`await window.__lw.reload()`); await A.sleep(300);
+    const x = await A.evaluate(`return [document.getElementById('errBanner').hidden, document.getElementById('errBanner').textContent, window.__lw.db.runs.length, window.__lw.db.products.some(p=>p.unitCost!=null)]`);
+    await A.offline(false); await A.sleep(300);
+    assert(x[0] === false && /No connection to the shared database\. Showing what this phone last loaded \(.+, UAE time\)\. Reserving, cancelling and reconfirming need internet\./.test(x[1]) && x[2] === runs && runs > 0 && !x[3], JSON.stringify(x));
+  });
   await R.t('No uncaught JavaScript errors on either phone', async () => { assert(A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).join(' | ')); });
 } finally {
   const out = R.print(); await A.close(); await B.close(); server.close(); sql(`drop database if exists ${DB}`, 'postgres'); process.exitCode = out.failed ? 1 : 0;

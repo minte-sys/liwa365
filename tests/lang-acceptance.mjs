@@ -32,13 +32,13 @@ try {
     await fresh();
     const x = await ev(`return [document.documentElement.lang, document.documentElement.dir, document.getElementById('langBtn').textContent, document.querySelector('#t-runs span').textContent, document.title]`);
     assert(x[0] === 'ar' && x[1] === 'rtl' && x[2] === 'English' && x[3] === 'الرحلات' && /ليوا365/.test(x[4]), JSON.stringify(x));
-    assert(/ابحث عن رحلة مدينتك/.test(await $t('#p-discover')), 'discover not Arabic');
+    assert(/تذوّقته في ليوا؟ استلمه في مدينتك/.test(await $t('#p-discover')) && /سجّل اهتمامك برطب الصيف/.test(await $t('#p-discover')), 'discover not Arabic');
   });
   await R.t('One tap on "English" shows the English site exactly as before; the choice is remembered after reload', async () => {
     await click('#langBtn');
     let x = await ev(`return [document.documentElement.lang, document.documentElement.dir, document.getElementById('langBtn').textContent, document.querySelector('#t-runs span').textContent]`);
     assert(x[0] === 'en' && x[1] === 'ltr' && x[2] === 'عربي' && x[3] === 'Runs', JSON.stringify(x));
-    assert(/Find the run to your city/.test(await $t('#p-discover')) && !/[؀-ۿ]/.test(await $t('#p-discover')), 'Arabic left on the English page');
+    assert(/Tasted it in Liwa\? Pick it up in your city\./.test(await $t('#p-discover')) && !/[؀-ۿ]/.test(await $t('#p-discover')), 'Arabic left on the English page');
     await b.reload(); await b.sleep(400);
     x = await ev(`return [document.documentElement.lang, localStorage.getItem('liwa365_lang')]`);
     assert(x[0] === 'en' && x[1] === 'en', JSON.stringify(x));

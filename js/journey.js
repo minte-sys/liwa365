@@ -191,6 +191,54 @@
     return { key: 'unknown', confirmed: false, text: 'Unknown. This run is not in the current data.' };
   }
 
-  const api = { keepLink, parseKeep, inAppBrowser, pickupState, GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
+  /* ---------------- order deadline (v0.8.1) ----------------
+   * Orders close CUTOFF_DAYS days before the run, at 23:59 UAE time, unless the run has its own `ordersClose` date.
+   * Shown as a countdown. In this version it is a stated deadline: the app and database do not refuse a reservation
+   * after it; the organiser closes the run (moves it past producer review). */
+  const CUTOFF_DAYS = 3;
+  function orderCutoff(run) {
+    if (!run) return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(run.ordersClose || '')) return run.ordersClose;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(run.date || '')) return null;
+    const d = new Date(run.date + 'T12:00:00+04:00'); d.setUTCDate(d.getUTCDate() - CUTOFF_DAYS);
+    return d.toISOString().slice(0, 10);
+  }
+  const uaeDay = t => Math.floor((t.getTime() + 4 * 3600e3) / 86400e3);
+  /** Countdown for runs that take reservations. Returns null for other stages. */
+  function cutoffState(run, now) {
+    if (!run || !['collecting', 'producer_review'].includes(run.status)) return null;
+    const c = orderCutoff(run); if (!c) return null;
+    now = now || new Date();
+    const end = new Date(c + 'T23:59:59+04:00'), days = uaeDay(end) - uaeDay(now);
+    if (now > end) return { key: 'passed', days: 0, date: c, text: 'Order deadline passed. The organiser decides whether late reservations still count.' };
+    if (days === 0) return { key: 'today', days: 0, date: c, text: 'Orders close today at 23:59' };
+    if (days === 1) return { key: 'soon', days: 1, date: c, text: 'Orders close tomorrow' };
+    return { key: days <= 3 ? 'soon' : 'days', days, date: c, text: `Orders close in ${days} days` };
+  }
+
+  /* ---------------- "Remind me when rutab is in season" (v0.8.1) ----------------
+   * Liwa365 collects no phone numbers and sends no messages. The reminder is saved on the visitor's own phone:
+   * a calendar entry for 1 July (start of the rutab season) or a note they send to themselves on WhatsApp. */
+  function seasonStart(now) {
+    now = now || new Date();
+    const y = new Date(now.getTime() + 4 * 3600e3).getUTCFullYear();
+    const thisYear = new Date(y + '-07-01T09:00:00+04:00');
+    return now < thisYear ? thisYear : new Date((y + 1) + '-07-01T09:00:00+04:00');
+  }
+  function seasonReminder(product, city, url, now) {
+    const start = seasonStart(now), end = new Date(start.getTime() + 1800e3);
+    const d = x => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const e = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+    const name = product ? product.name : 'Fresh Liwa rutab';
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Liwa365//Rutab reminder//EN', 'BEGIN:VEVENT',
+      `UID:rutab-${start.getUTCFullYear()}-${product ? product.id : 'any'}@liwa365`, `DTSTAMP:${d(now || new Date())}`, `DTSTART:${d(start)}`, `DTEND:${d(end)}`,
+      `SUMMARY:${e('Liwa rutab season: ' + name)}`,
+      `DESCRIPTION:${e(`Reminder you saved from Liwa365${city ? ' for ' + city : ''}. Fresh rutab is usually picked from late June to August. This is not an order. Open Liwa365 to see if a run is taking reservations: ${url}`)}`,
+      `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${e('Liwa rutab season')}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const text = `Reminder from Liwa365: fresh Liwa rutab (${name}) is usually in season from late June to August. Check for a run${city ? ' to ' + city : ''}: ${url}`;
+    return { start, ics, whatsapp: 'https://wa.me/?text=' + encodeURIComponent(text), text };
+  }
+
+  const api = { CUTOFF_DAYS, orderCutoff, cutoffState, seasonStart, seasonReminder, keepLink, parseKeep, inAppBrowser, pickupState, GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
   if (typeof module !== 'undefined') module.exports = api; else root.LJ = api;
 })(typeof window !== 'undefined' ? window : globalThis);

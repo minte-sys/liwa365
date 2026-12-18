@@ -69,7 +69,7 @@ try {
   await R.t('Arabic QR link (no ?lang): opens the same product in Arabic, right to left, and reserves', async () => {
     await scan('?src=qr', '#product=demo-honey');
     const x = await ev(`return [document.documentElement.dir, document.querySelector('#product h2').textContent, document.getElementById('btnProdReserve').textContent, document.getElementById('prodSum').textContent]`);
-    assert(x[0] === 'rtl' && x[1] === 'Sidr honey, 250 g' && x[2] === 'احجز للاستلام' && /المجموع/.test(x[3]) && /مدينة الاستلام\s*أبوظبي/.test(x[3]) && /مكان الاستلام/.test(x[3]), JSON.stringify(x));
+    assert(x[0] === 'rtl' && x[1] === 'عسل السدر، 250 غرام' && x[2] === 'احجز للاستلام' && /المجموع/.test(x[3]) && /مدينة الاستلام\s*أبوظبي/.test(x[3]) && /مكان الاستلام/.test(x[3]), JSON.stringify(x));
     assert(/ليس دفعًا/.test(await $t('#product .provisional')) && /ليس تأكيدًا للاستلام/.test(await $t('#product .provisional')), await $t('#product .provisional'));
     const before = await resCount(); await click('#btnProdReserve'); await b.sleep(400);
     assert(await resCount() === before + 1 && /تم إرسال الحجز/.test(await $t('#prodDone')) && /رقمك المرجعي/.test(await $t('#prodDone')), await $t('#prodDone'));
@@ -175,7 +175,10 @@ try {
   await R.t('UI 14 Dec Arabic: English names and amounts are isolated so they keep their order; the reference box reads right to left until typed', async () => {
     await scan('?lang=ar', '#product=demo-honey'); await click('#btnProdReserve'); await b.sleep(400);
     const line = await ev(`return document.querySelector('#prodDone h3 + p').textContent`);
-    assert(line.includes('⁨Sidr honey, 250 g⁩') && line.includes('⁨AED 90⁩'), line);
+    // v1.0: the fictional demo names and amounts are now Arabic; a Latin name (as in the pilot) is still isolated
+    assert(line.includes('عسل السدر، 250 غرام') && line.includes('90 درهم') && !/[A-Za-z]/.test(line), line);
+    const iso = await ev(`const p=document.createElement('p'); p.textContent='Photo approved by Test Maker'; document.getElementById('prodDone').appendChild(p); await new Promise(r=>setTimeout(r,80)); const t=p.textContent; p.remove(); return t`);
+    assert(iso === 'صورة وافق عليها ⁨Test Maker⁩', iso);
     await click('#prodDone [data-sub="mine"]');
     const x = await ev(`const i=document.getElementById('refInput'); const a=getComputedStyle(i).direction; i.value='3F9A1C2B'; const b2=getComputedStyle(i).direction; return [i.placeholder, a, b2]`);
     assert(x[0] === 'مثال: ⁨3F9A1C2B⁩' && x[1] === 'rtl' && x[2] === 'ltr', JSON.stringify(x));

@@ -102,7 +102,7 @@ input[aria-invalid=true]{border-color:var(--red);background:#FFF4F2}
 .tagline{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--date-ink);margin:0 0 10px}
 .lede{font-size:16.5px;margin:0 0 6px;color:#33392F}
 .cta-row .btn{margin-top:10px}
-.hero-art-wrap{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--ivory);order:-1}
+.hero-art-wrap{aspect-ratio:400/250;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--ivory);order:-1}
 .hero-art{display:block;width:100%;height:auto}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:s}
 .steps li{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
@@ -488,3 +488,99 @@ li.mine>div>.btn,li.mine>div>.linkbtn{margin-top:6px}
 @media (min-width:600px){.pickup-card dl>div{grid-template-columns:9em 1fr;gap:8px}}
 .ask-vpick select+label{margin-top:8px}
 .pickup-card .pc-state{font-weight:700}.pickup-card.yes .pc-state{color:var(--palm)}
+
+/* v0.8.1: order deadline, photo-first product page, rutab reminder */
+.cutoff{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0;font-size:14px;color:var(--palm)}
+.cutoff .ic{width:18px;height:18px;flex:none}.cutoff .cut-txt{font-weight:800}
+.cutoff .cut-date{color:var(--muted)}.cutoff .cut-date::before{content:"· "}
+.cutoff.soon{color:var(--date-ink)}.cutoff.passed{color:var(--red)}
+dd.cutoff{margin:0}
+.prod-media{margin:-4px -4px 12px;border-radius:var(--r-sm);overflow:hidden;background:var(--sand)}
+.prod-media img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.prod-media.art{display:flex;flex-direction:column;align-items:center;padding:14px 10px 8px}
+.prod-media.art .pa{width:132px;height:132px}
+.prod-media figcaption{padding:4px 10px 8px;text-align:center}
+.product-card .pfacts{grid-template-columns:1fr 1fr;gap:8px}
+.product-card .pfacts div{flex-direction:column;gap:0;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
+.product-card .pfacts dt{flex:none}
+.remind{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.i18n-pending body>*{visibility:hidden}
+.loadnote{text-align:center;font-size:14px;color:var(--muted);margin:8px 0}
+.numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0 10px}
+.numbers>div{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;background:var(--paper)}
+.numbers b{display:block;font-size:22px;color:var(--palm)}.numbers span{display:block;font-size:13px}.numbers small{display:block;font-size:11.5px;color:var(--muted)}
+.numbers-src.demo{color:var(--demo);font-weight:700}
+html[lang=ar] .pv-en{display:none}html:not([lang=ar]) .pv-ar{display:none}
+.privacy h3{margin:18px 0 6px}.privacy ul{padding-inline-start:20px;margin:0}.privacy li{margin:4px 0}
+/* v1.0 hero: the visitor's job first, the oasis behind it */
+.hero2{position:relative;display:block;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--ivory);margin:0 0 14px}
+.hero2 .hero-art-wrap{position:absolute;top:0;left:0;right:0;border:0;border-radius:0;order:0}
+.hero2 .hero-copy{position:relative;padding:52% 16px 16px;background:linear-gradient(to bottom,rgba(248,243,233,0) 0,rgba(248,243,233,0) 34%,rgba(248,243,233,.8) 44%,var(--ivory) 52%)}
+.hero2 h1{font-size:clamp(30px,8.4vw,50px);margin:4px 0 12px}
+.hero2 .citypick{margin:0}.hero2 .citypick .sect{font-size:17px;font-family:inherit;font-weight:700;color:var(--palm);margin:0 0 2px}
+.hero2 .chips .chip{min-height:44px;font-size:16px;padding:8px 14px}
+.hero2 .cta-row{margin-top:12px}
+@media (min-width:900px){
+  .hero2 .hero-art-wrap{left:auto;width:54%;height:100%;aspect-ratio:auto}
+  .hero2 .hero-art-wrap .hero-art{height:100%;width:100%;object-fit:cover}
+  .hero2 .hero-copy{padding:36px 32px;width:62%;background:linear-gradient(to right,var(--ivory) 70%,rgba(248,243,233,0))}
+}
+/* v1.0 Trip Receipt */
+.trip-receipt{background:var(--paper)}
+.tr-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tr-col{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:10px;background:var(--ivory);min-width:0}
+.tr-col.after,.tr-col.chosen{border:2px solid var(--palm);background:var(--palm-tint)}
+.tr-col.was{opacity:.75}
+.tr-t{display:block;font-weight:800;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.tr-aed{display:block;font-size:24px;line-height:1.2;margin:4px 0 2px}
+.tr-run{display:block;font-size:13.5px;font-weight:700;color:var(--muted)}
+.tr-col .mini{max-width:none;margin-top:6px}
+.tr-meet{margin:8px 0 4px;text-align:center}
+.tr-makers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tr-maker{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px;background:#fff;display:flex;flex-direction:column;gap:1px;min-width:0;overflow-wrap:anywhere}
+.tr-maker b{font-size:14px;line-height:1.25}.tr-maker.pending{border-style:dashed}
+.tr-who{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--date-ink)}
+.tr-what{font-size:13px;font-weight:700;color:var(--palm)}
+.tr-lines{display:block;width:100%;height:46px}
+.tr-lines path{fill:none;stroke:var(--palm);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.tr-lines path.dash{stroke:var(--gold);stroke-dasharray:6 5}.tr-lines circle{fill:var(--palm)}
+.tr-pin{margin:0;display:flex;flex-direction:column;align-items:center}.tr-pin b{font-size:16px}
+.tr-gate{font-weight:800;font-size:17px;color:var(--palm);margin:6px 0 0}
+.tr-idea{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--palm);margin:8px 0}
+.tr-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.tr-actions .btn{width:100%;min-height:48px;border-width:2px;border-style:solid}
+.btn.keep{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+@media (min-width:520px){.tr-actions{grid-template-columns:1fr 1fr}}
+:lang(ar) .tr-who{letter-spacing:0;text-transform:none}:lang(ar) .tr-idea{font-style:normal}
+.tm-kept{margin:10px 0}
+html[dir=rtl] .tr-lines{transform:scaleX(-1)}
+/* v1.0.1 Ask Liwa: its own "desert night" colours, so the chat is clearly separate from the page.
+   Same gold and ivory as the site; every text colour below is at least 7:1 on its background (WCAG AA needs 4.5:1). */
+.ask-panel,.ask-fab{--n-bg:#1C2640;--n-bg2:#27345A;--n-line:#3E4D78;--n-text:#F8F3E9;--n-muted:#C8CEDF;--n-gold:#E6C77E;--n-gold-ink:#1C2640}
+.ask-fab{background:var(--n-bg);color:var(--n-text);border:2px solid var(--n-gold)}
+.ask-panel{background:var(--n-bg);color:var(--n-text);border-top-color:var(--n-gold);color-scheme:dark}
+.ask-panel h2,.ask-panel h3,.ask-panel b,.ask-panel label{color:var(--n-text)}
+.ask-panel .fine,.ask-panel .muted,.ask-panel .ask-disc{color:var(--n-muted)}
+.ask-panel .kicker{color:var(--n-gold)}
+.ask-panel a{color:var(--n-gold)}
+.ask-panel .ask-x{color:var(--n-text)}
+.ask-panel .msg.bot{background:var(--n-bg2);border-color:var(--n-line);color:var(--n-text)}
+.ask-panel .msg.me{background:var(--n-gold);color:var(--n-gold-ink)}
+.ask-panel .msg.me b{color:var(--n-gold-ink)}
+.ask-panel .chip{background:var(--n-bg2);color:var(--n-text);border-color:var(--n-line)}
+.ask-panel .chip[aria-pressed=true]{background:var(--n-gold);color:var(--n-gold-ink);border-color:var(--n-gold)}
+.ask-panel .btn.primary{background:var(--n-gold);color:var(--n-gold-ink);border-color:var(--n-gold)}
+.ask-panel .btn.ghost{background:transparent;color:var(--n-text);border-color:var(--n-muted)}
+.ask-panel input,.ask-panel select{background:var(--n-bg2);color:var(--n-text);border:1.5px solid var(--n-line)}
+.ask-panel input::placeholder{color:var(--n-muted);opacity:1}
+.ask-panel .ask-mic{background:var(--n-bg2);color:var(--n-gold);border-color:var(--n-line)}
+.ask-panel .ask-voice{background:var(--n-bg2);color:var(--n-text)}
+.ask-panel .ask-vpick{border-top-color:var(--n-line)}
+.ask-panel .speak{color:var(--n-gold);border-color:var(--n-line);background:transparent}
+.ask-panel :focus-visible{outline:3px solid var(--n-gold);outline-offset:2px}
+/* v1.0.1: a heading that is still English inside the Arabic page keeps its own direction (no ".city") */
+.hero h1{unicode-bidi:plaintext}
+@media (min-width:900px){
+  [dir=rtl] .hero2 .hero-art-wrap{left:0;right:auto}
+  [dir=rtl] .hero2 .hero-copy{background:linear-gradient(to left,var(--ivory) 70%,rgba(248,243,233,0))}
+}

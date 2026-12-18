@@ -13,7 +13,7 @@ Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, 
 
 - **Try it:** https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top) or https://minte-sys.github.io/liwa365/?lang=en. Both open in **Demo** mode with fictional producers, clearly labelled.
 - **Install it:** on a phone, open the link and choose "Add to Home Screen". It then opens like an app and still shows My Box without signal.
-- **Status (17 Dec 2026, v1.0.0):** working prototype in Arabic and English. On 15 Dec two friends tested the live pilot on their iPhones ([record](docs/user-testing-15dec.md)). **No real producer has joined yet.** Demo makers, prices and orders are fictional.
+- **Status (18 Dec 2026, v1.0.1):** working prototype in Arabic and English. On 15 Dec two friends tested the live pilot on their iPhones ([record](docs/user-testing-15dec.md)). **No real producer has joined yet.** Demo makers, prices and orders are fictional.
 
 <p align="center"><img src="docs/demo.gif" width="300" alt="Demo: choose Dubai, open Khalas dates, reserve, see the Trip Receipt (dates only at 79% against dates plus Sidr honey at 100%), add the honey, the van waits at the gate, the pickup card in My Box, then the Arabic home page"></p>
 
@@ -25,6 +25,21 @@ In the demo, one box of Khalas dates (AED 45) leaves the Dubai run at **79%** of
 | AED 45 · Dubai run at 79% | AED 135 · Dubai run at 100% |
 
 The date farm and the beekeeper appear as two maker cards whose routes meet at one Dubai pickup point. If the visitor adds the honey, the van reaches the gate: **"Target reached. Awaiting producer review."** It does not drive away, because reaching the number is not a delivery promise. "Keep my dates only" is as big and clear as the add button. A purchase from one Liwa maker can help another maker's order reach the city. (Demo only; the numbers come from the same break-even engine the producer sees.)
+
+### Changes since Milestone 3 (15 Dec)
+On 15 Dec two friends tested the live pilot on their own iPhones ([record](docs/user-testing-15dec.md)). Both reserved, found the reservation in My Box and cancelled it. What I changed after that:
+
+| What the testers showed me | What I changed | Version |
+|---|---|---|
+| Both said the voice chat could be better | Calmer, slower read-aloud (Arabic 0.88, Hindi 0.9, English 0.92), a "Slower" option that is remembered, long answers read sentence by sentence, better device voices picked first | v0.8.0 |
+| Tester 1 opened the link inside Telegram's browser, which keeps its own My Box | "Copy your reference" and "Copy private link for Safari or Chrome": the private link moves the reservation to the other browser with the right to cancel; a notice in Telegram, Instagram and WhatsApp browsers; "Find my reservation" in My Box | v0.8.0 |
+| It was not always clear what happens after reserving | "Reserve now. No payment today. If the run goes ahead, you'll be asked to reconfirm." and a pickup card in My Box (where, when, what, confirmed or not) | v0.8.0 |
+| Visitors need to know how long they have | "Orders close in N days" on runs and products; a "remind me when rutab is in season" calendar file or WhatsApp note to yourself; product page starts with the picture, pack, price, maker and pickup city | v0.8.1 |
+| The page should say the visitor's job in seconds | New headline "Tasted it in Liwa? Pick it up in your city." with the cities right under it; the Trip Receipt (one jar of honey can make a shared trip possible); the Arabic demo fully in Arabic; "Register interest" instead of "reserve" for summer rutab | v1.0.0 |
+| A pilot has to be trustworthy and easy to use at a stall | Works offline and can be added to the home screen; WhatsApp share preview; printable A6 QR card in Arabic and English; privacy and pilot terms page; organiser numbers and CSV straight from the data; the chat has its own colours | v1.0.0 |
+| The tests must run on GitHub too | Automatic tests on every upload (blank config, so tests never touch the live pilot), files loaded with a version so old cached files can't mix in, Arabic headline direction fixed, test waits made steady for slower computers | v1.0.1 |
+
+Not changed yet: no real producer has joined, and the voices have not been re-tested by the same friends on their iPhones.
 
 ### What's new in v1.0.0
 - New homepage that leads with the visitor's job: "Tasted it in Liwa? Pick it up in your city.", with the city choices right under it.

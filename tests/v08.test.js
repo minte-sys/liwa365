@@ -67,3 +67,25 @@ test('pickup card: "confirmed" only when the run is scheduled and the buyer reco
   assert.equal(st('cancelled', 'scheduled').key, 'cancelled');
   assert.equal(st('submitted', 'cancelled').key, 'run_cancelled');
 });
+
+// ---------------- v0.8.1 ----------------
+test('order deadline: 3 days before the run at 23:59 UAE time, counted in UAE days', () => {
+  const r = { status: 'collecting', date: '2027-01-16' };
+  assert.equal(J.orderCutoff(r), '2027-01-13');
+  assert.equal(J.cutoffState(r, new Date('2026-12-17T10:00:00Z')).text, 'Orders close in 27 days');
+  assert.equal(J.cutoffState(r, new Date('2027-01-12T10:00:00Z')).text, 'Orders close tomorrow');
+  assert.equal(J.cutoffState(r, new Date('2027-01-13T19:59:00Z')).key, 'today');   // 23:59 in the UAE
+  assert.equal(J.cutoffState(r, new Date('2027-01-13T20:00:30Z')).key, 'passed');  // 00:00 next day in the UAE
+});
+test('order deadline: a run\'s own ordersClose date wins; no countdown once the run stops taking reservations', () => {
+  assert.equal(J.orderCutoff({ date: '2027-01-16', ordersClose: '2027-01-10' }), '2027-01-10');
+  for (const status of ['reconfirmation', 'approved', 'scheduled', 'completed', 'cancelled']) assert.equal(J.cutoffState({ status, date: '2027-01-16' }, new Date('2026-12-17')), null, status);
+  assert.equal(J.cutoffState({ status: 'collecting' }, new Date()), null, 'no date');
+});
+test('rutab reminder: next 1 July 09:00 UAE, calendar file with alarm, WhatsApp note to yourself, says it is not an order', () => {
+  assert.equal(J.seasonStart(new Date('2026-12-17T10:00:00Z')).toISOString(), '2027-07-01T05:00:00.000Z');
+  assert.equal(J.seasonStart(new Date('2027-07-02T10:00:00Z')).toISOString(), '2028-07-01T05:00:00.000Z');
+  const r = J.seasonReminder({ id: 'demo-rutab2', name: 'Fresh rutab, 2 kg' }, 'Dubai', 'https://example.org/#product=demo-rutab2', new Date('2026-12-17T10:00:00Z'));
+  assert.match(r.ics, /DTSTART:20270701T050000Z/); assert.match(r.ics, /BEGIN:VALARM/); assert.match(r.ics, /not an order/);
+  assert.match(r.whatsapp, /^https:\/\/wa\.me\/\?text=/); assert.match(decodeURIComponent(r.whatsapp), /to Dubai: https:\/\/example\.org/);
+});
