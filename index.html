@@ -9,9 +9,26 @@
 <meta name="description" content="Reserve dates, honey and crafts from several Liwa producers for a shared run to your city. The run only goes ahead when enough people join, the producer approves and everyone reconfirms.">
 <meta name="theme-color" content="#214E3B">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liwa365">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Liwa365">
+<meta property="og:title" content="Liwa365 · Bring Liwa to your city">
+<meta property="og:description" content="Reserve dates, honey and crafts from Liwa family producers. One shared run, many makers. No payment today.">
+<meta property="og:url" content="https://minte-sys.github.io/liwa365/">
+<meta property="og:image" content="https://minte-sys.github.io/liwa365/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Liwa365: palms of a Liwa oasis and a road leading to a city">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<script src="config.js"></script>
+<script src="js/lang.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,36 +47,33 @@
     </div>
   </div>
 </header>
-<div class="modebar" id="modebar" role="status" aria-live="polite"></div>
+<div class="modebar demo" id="modebar" role="status" aria-live="polite">DEMO MODE · fictional producers, prices and orders · not real demand</div>
 
 <main id="main">
   <div class="banner" id="errBanner" role="alert" hidden></div>
+  <p class="loadnote" id="loadNote" role="status" hidden>Loading the latest runs…</p>
 
   <!-- ===================== VISITOR ===================== -->
   <section id="v-visitor" aria-label="Visitor">
 
     <!-- Discover -->
     <div id="p-discover" class="panel">
-      <div class="hero">
+      <div class="hero hero2">
+        <div class="hero-art-wrap" id="heroArt"></div>
         <div class="hero-copy">
           <p class="kicker">From the oases of Liwa · Al Dhafra</p>
-          <h1>A little piece of Liwa, wherever you are.</h1>
-          <p class="support">Together, bring Liwa to your city. One shared delivery, many local producers.</p>
-          <p class="tagline">One visit. A lasting connection.</p>
-          <p class="lede">Reserve dates, honey and crafts from <b>several Liwa family producers in one box</b>. Instead of one costly delivery per order, neighbours in your city <b>unlock one shared trip together</b>, and it only goes ahead when the numbers work for the producer.</p>
+          <h1>Tasted it in Liwa? Pick it up in your city.</h1>
+          <section class="citypick" aria-labelledby="h-city">
+            <h2 id="h-city" class="sect">Choose your city</h2>
+            <div class="chips" id="cityChips" role="group" aria-label="Choose your city"></div>
+            <div id="cityRun"></div>
+          </section>
           <div class="cta-row">
-            <button type="button" class="btn primary" data-sub="runs">Find the run to your city</button>
-            <button type="button" class="btn ghost" data-sub="pledge">Reserve next summer's rutab</button>
+            <button type="button" class="btn ghost" data-sub="runs">See all city runs</button>
+            <button type="button" class="btn ghost" data-sub="pledge">Register interest in summer rutab</button>
           </div>
         </div>
-        <div class="hero-art-wrap" id="heroArt"></div>
       </div>
-
-      <section class="citypick card" aria-labelledby="h-city">
-        <p class="kicker">Your city</p><h2 id="h-city" class="sect">Where should Liwa come?</h2>
-        <div class="chips" id="cityChips" role="group" aria-label="Choose your city"></div>
-        <div id="cityRun"></div>
-      </section>
 
       <section class="wish-teaser" aria-labelledby="h-wt">
         <div><p class="kicker">No run to your city yet?</p><h2 id="h-wt" class="sect">What should Liwa bring to your city?</h2>
@@ -71,7 +85,8 @@
 
       <details class="how howd">
         <summary><h2 id="h-how" class="sect">Not a shop. A shared journey.</h2><span class="fine">How a shared run works</span></summary>
-        <h2 id="h-how" class="sect">Not a shop. A shared journey.</h2>
+        <p class="tagline">One visit. A lasting connection.</p>
+        <p class="lede">Reserve dates, honey and crafts from <b>several Liwa family producers in one box</b>. Instead of one costly delivery per order, neighbours in your city <b>unlock one shared trip together</b>, and it only goes ahead when the numbers work for the producer.</p>
         <ol class="steps">
           <li><span class="n">1</span><div><b>Fill a Liwa Box</b><p>Mix products from different producers in one reservation. Nothing to pay now.</p></div></li>
           <li><span class="n">2</span><div><b>Unlock your city's run</b><p>Each reservation moves the run closer to covering the real cost of the trip from Liwa.</p></div></li>
@@ -108,7 +123,7 @@
         <p class="fine" id="oasisNote"></p>
       </section>
 
-      <p class="center"><button type="button" class="linkbtn" data-go="about" id="n-about">How Liwa365 works, and what it does not do</button></p>
+      <p class="center"><button type="button" class="linkbtn" data-go="about" id="n-about">How Liwa365 works, and what it does not do</button> · <button type="button" class="linkbtn" data-go="privacy" id="n-privacy">Privacy and pilot terms</button></p>
     </div>
 
     <!-- Runs -->
@@ -292,6 +307,7 @@
 
     <!-- Operations -->
     <div id="pp-ops" class="ppanel" role="tabpanel" aria-labelledby="pt-ops" hidden>
+      <div class="card"><h3>Pilot numbers</h3><div id="pilotNumbers"></div></div>
       <div class="card"><h3>Lifecycle</h3><div id="stage"></div></div>
       <div class="card">
         <h3>Packing list</h3>
@@ -299,7 +315,7 @@
         <div id="packing"></div>
         <button type="button" class="btn ghost small" id="btnPackCsv">Download packing list (CSV)</button>
       </div>
-      <div class="card"><h3>Festival QR cards</h3><p class="muted">A printable card for each producer's stall. The QR code opens the producer's profile in this app. Only total scans per day are counted, never who scanned.</p><div id="qrCards"></div></div>
+      <div class="card"><h3>Festival QR cards</h3><p class="muted">A printable A6 card for each product on a producer's stall. The QR code opens that product's page. Only total scans per day are counted, never who scanned.</p><div id="qrCards"></div></div>
       <div class="card" id="setupCard">
         <h3>Pilot setup</h3>
         <div id="setup"></div>
@@ -338,7 +354,68 @@
         <li>No farm-specific harvest updates; the harvest timeline is a general calendar.</li>
         <li>Pilot mode shares data across phones only after the Supabase setup in <code>docs/supabase-setup.md</code>.</li>
       </ul>
-      <p class="fine">Illustrations are original artwork, not photos of real producers or products. Open source, MIT licence. <a href="https://github.com/minte-sys/liwa365/blob/main/docs/PLAN.md">Plan</a> · <a href="https://github.com/minte-sys/liwa365">Source</a></p>
+      <p class="fine">Illustrations are original artwork, not photos of real producers or products. Open source, MIT licence. <button type="button" class="linkbtn" data-go="privacy">Privacy and pilot terms</button> · <a href="https://github.com/minte-sys/liwa365/blob/main/docs/PLAN.md">Plan</a> · <a href="https://github.com/minte-sys/liwa365">Source</a></p>
+    </div>
+  </section>
+  <section id="v-privacy" hidden aria-label="Privacy and pilot terms">
+    <button type="button" class="back" data-go="visitor"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+    <div class="card privacy pv-en" lang="en" dir="ltr" data-noi18n>
+      <h2 id="h-privacy" class="sect">Privacy and pilot terms</h2>
+      <p class="muted">Last updated 17 December 2026. Liwa365 is a student project built for the Tatweer Hackathon (Edition 2). It is a free pilot, not a shop.</p>
+      <h3>What Liwa365 never asks for</h3>
+      <ul><li>No name, phone number, email, address or ID.</li><li>No payment and no card details. Nothing is paid in the app.</li><li>No accounts, no cookies, no advertising, no tracking or analytics tools. Fonts and pictures load from this site only.</li></ul>
+      <h3>What is saved on your phone (in this browser only)</h3>
+      <ul><li>My Box: your reservations and interests, with a secret key for each one. The key is what lets you cancel or reconfirm. Anyone with your private link has that key, so keep the link to yourself.</li>
+        <li>Your choices: language, Demo or Pilot, city, reading voice and speed, saved producers, and the last run progress you saw.</li>
+        <li>In Pilot mode, a copy of the public run data, so runs and My Box still show without signal.</li>
+        <li>Clearing your browser data deletes all of this. Nothing is sent to us when you do.</li></ul>
+      <h3>What is saved in the shared pilot database</h3>
+      <ul><li>A reservation: a random ID, the run, the products and quantities, its status (submitted, reconfirmed, cancelled), when it was made, and a scrambled (hashed) copy of its secret key. Not the key itself.</li>
+        <li>Harvest interest and city wishes: the city, the product or category, the quantity, when you would like it, an optional price you would pay, and the same kind of hashed key.</li>
+        <li>QR scans: only a number per producer per day (for example "12 scans today"). Not who scanned, not the phone, not the location.</li>
+        <li>The database runs on Supabase (Singapore region). Like any web service, Supabase and GitHub Pages keep short technical logs such as IP addresses. Liwa365 does not copy these into its own tables or use them.</li>
+        <li>In Demo mode nothing leaves your phone: all demo data is fictional and stays in this browser.</li></ul>
+      <h3>Optional features that use other services</h3>
+      <ul><li>Read-aloud uses your phone's own voices. Nothing is sent by Liwa365.</li>
+        <li>Voice typing in Ask Liwa uses your browser's speech service. In Chrome, the recording goes to Google to be turned into text. It only starts after you agree, and you can always type instead.</li>
+        <li>WhatsApp and calendar buttons only open WhatsApp or a calendar file on your phone. Liwa365 sends no messages.</li></ul>
+      <h3>Pilot terms</h3>
+      <ul><li>A reservation is a request, not a purchase. A run only goes ahead if enough people join, the producer approves and confirms stock, you reconfirm, and the organiser approves.</li>
+        <li>You pay the producer directly at pickup, and only if the run goes ahead. Prices are set by each producer.</li>
+        <li>You can cancel at any time before the run is completed, from My Box.</li>
+        <li>Runs, dates and pickup points can change or be cancelled. If a run is cancelled, nothing is owed by anyone.</li>
+        <li>Each producer is responsible for their products, including food safety and any licence they need. Liwa365 does not sell, store or transport anything itself.</li>
+        <li>Pilot data is test data for this hackathon. It will be deleted when the pilot ends. To ask for something to be deleted sooner, cancel or withdraw it in My Box, or open an issue on the project's GitHub page and quote only the 8-character reference.</li></ul>
+      <p class="fine">Open source (MIT licence): <a href="https://github.com/minte-sys/liwa365">github.com/minte-sys/liwa365</a> · Questions: <a href="https://github.com/minte-sys/liwa365/issues">GitHub issues</a></p>
+    </div>
+    <div class="card privacy pv-ar" lang="ar" dir="rtl" data-noi18n>
+      <h2 class="sect">الخصوصية وشروط التجربة</h2>
+      <p class="muted">آخر تحديث: 17 ديسمبر 2026. ليوا365 مشروع طلابي أُعدّ لهاكاثون تطوير (النسخة الثانية). إنه تجربة مجانية، وليس متجرًا.</p>
+      <h3>ما لا يطلبه ليوا365 أبدًا</h3>
+      <ul><li>لا اسم ولا رقم هاتف ولا بريد إلكتروني ولا عنوان ولا هوية.</li><li>لا دفع ولا بيانات بطاقات. لا يُدفع شيء في التطبيق.</li><li>لا حسابات ولا ملفات تعريف ارتباط (كوكيز) ولا إعلانات ولا أدوات تتبّع أو تحليلات. الخطوط والصور تُحمَّل من هذا الموقع فقط.</li></ul>
+      <h3>ما يُحفظ على هاتفك (في هذا المتصفح فقط)</h3>
+      <ul><li>"صندوقي": حجوزاتك واهتماماتك، مع مفتاح سري لكل منها. هذا المفتاح هو ما يتيح لك الإلغاء أو إعادة التأكيد. من يملك رابطك الخاص يملك هذا المفتاح، فاحتفظ بالرابط لنفسك.</li>
+        <li>اختياراتك: اللغة، والوضع التجريبي أو المباشر، والمدينة، وصوت القراءة وسرعتها، والمنتجون المحفوظون، وآخر تقدّم رأيته للرحلات.</li>
+        <li>في الوضع المباشر: نسخة من بيانات الرحلات العامة، لتظهر الرحلات و"صندوقي" حتى دون اتصال.</li>
+        <li>مسح بيانات المتصفح يحذف كل ذلك، ولا يُرسل إلينا شيء عند حذفه.</li></ul>
+      <h3>ما يُحفظ في قاعدة بيانات التجربة المشتركة</h3>
+      <ul><li>الحجز: رقم تعريف عشوائي، والرحلة، والمنتجات والكميات، وحالته (مُرسَل، أُعيد تأكيده، ملغى)، ووقت إنشائه، ونسخة مُشفّرة (مُجزّأة) من مفتاحه السري، وليس المفتاح نفسه.</li>
+        <li>الاهتمام بالحصاد وأمنيات المدن: المدينة، والمنتج أو الفئة، والكمية، والوقت الذي تريده، وسعر اختياري مستعد لدفعه، ونسخة مُجزّأة من المفتاح بالطريقة نفسها.</li>
+        <li>مسح رموز QR: رقم واحد فقط لكل منتج في اليوم (مثل "12 مسحًا اليوم"). لا من قام بالمسح، ولا الهاتف، ولا الموقع.</li>
+        <li>تعمل قاعدة البيانات على Supabase (منطقة سنغافورة). وكأي خدمة على الإنترنت، تحتفظ Supabase وGitHub Pages بسجلات تقنية قصيرة مثل عناوين IP. لا ينسخها ليوا365 إلى جداوله ولا يستخدمها.</li>
+        <li>في الوضع التجريبي لا يغادر شيء هاتفك: كل البيانات التجريبية خيالية وتبقى في هذا المتصفح.</li></ul>
+      <h3>ميزات اختيارية تستخدم خدمات أخرى</h3>
+      <ul><li>القراءة بصوت عالٍ تستخدم أصوات هاتفك. لا يرسل ليوا365 شيئًا.</li>
+        <li>الكتابة الصوتية في "اسأل ليوا" تستخدم خدمة الكلام في متصفحك. في Chrome يُرسل التسجيل إلى Google لتحويله إلى نص. لا تبدأ إلا بعد موافقتك، ويمكنك دائمًا الكتابة بدلًا منها.</li>
+        <li>أزرار واتساب والتقويم تفتح واتساب أو ملف تقويم على هاتفك فقط. لا يرسل ليوا365 أي رسائل.</li></ul>
+      <h3>شروط التجربة</h3>
+      <ul><li>الحجز طلب، وليس شراءً. لا تنطلق الرحلة إلا إذا انضم عدد كافٍ من الناس، ووافق المنتج وأكّد المخزون، وأعدتَ التأكيد، ووافق المنظم.</li>
+        <li>تدفع للمنتج مباشرة عند الاستلام، وفقط إذا انطلقت الرحلة. كل منتج يحدد أسعاره.</li>
+        <li>يمكنك الإلغاء في أي وقت قبل اكتمال الرحلة، من "صندوقي".</li>
+        <li>قد تتغير الرحلات ومواعيدها ونقاط الاستلام أو تُلغى. إذا أُلغيت رحلة فلا يدين أحد بشيء.</li>
+        <li>كل منتج مسؤول عن منتجاته، بما في ذلك سلامة الغذاء وأي ترخيص يحتاجه. ليوا365 لا يبيع ولا يخزّن ولا ينقل أي شيء بنفسه.</li>
+        <li>بيانات التجربة بيانات اختبار لهذا الهاكاثون، وستُحذف عند انتهاء التجربة. لطلب حذف شيء قبل ذلك، ألغِه أو اسحبه من "صندوقي"، أو افتح طلبًا (issue) في صفحة المشروع على GitHub واذكر الرقم المرجعي المكوّن من 8 خانات فقط.</li></ul>
+      <p class="fine">مفتوح المصدر (رخصة MIT): <a href="https://github.com/minte-sys/liwa365">github.com/minte-sys/liwa365</a> · للأسئلة: <a href="https://github.com/minte-sys/liwa365/issues">GitHub issues</a></p>
     </div>
   </section>
 </main>
@@ -361,20 +438,18 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
 <!-- Language choice (Arabic default, English, Hindi in the helper). Delete this line and the js/i18n-site.js line to keep everything in English. -->
-<script src="js/lang.js"></script>
-<script src="data/demo.js"></script>
-<script src="js/finance.js"></script>
-<script src="js/journey.js"></script>
-<script src="js/intelligence.js"></script>
-<script src="js/vendor/qrcode.js"></script>
-<script src="js/art.js"></script>
-<script src="js/data.js"></script>
-<script src="js/app.js"></script>
-<script src="js/i18n-site.js"></script>
+<script src="data/demo.js" defer></script>
+<script src="js/finance.js" defer></script>
+<script src="js/journey.js" defer></script>
+<script src="js/intelligence.js" defer></script>
+<script src="js/vendor/qrcode.js" defer></script>
+<script src="js/art.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/i18n-site.js" defer></script>
 <!-- Optional helper and read-aloud (English, Arabic, Hindi). Delete the next two lines to switch both off; the app works the same without them. -->
-<script src="js/assist-i18n.js"></script>
-<script src="js/assist.js"></script>
+<script src="js/assist-i18n.js" defer></script>
+<script src="js/assist.js" defer></script>
 </body>
 </html>

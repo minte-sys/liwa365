@@ -1,0 +1,54 @@
+# Runs every Liwa365 test on GitHub's own computers each time files are pushed (free for public repositories).
+# Nothing here touches the real Supabase project: the database tests use a throwaway PostgreSQL 16 inside the job.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      CHROME: google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          google-chrome --version && psql --version && node --version
+      - name: Unit tests (money rules, journey, rescue, v0.8)
+        run: node --test tests/*.test.js
+      - name: Database rules (schema + SQL tests on PostgreSQL 16)
+        run: |
+          psql -d postgres -v ON_ERROR_STOP=1 -c "create role anon nologin" -c "create role authenticated nologin" -c "create database liwa_sql_test"
+          psql -d liwa_sql_test -v ON_ERROR_STOP=1 -q -f supabase/schema.sql -f supabase/seed-pilot.example.sql -f supabase/test-schema.sql | tee sql-results.txt
+          echo "SQL: $(grep -c '^PASS' sql-results.txt) passed, $(grep -c '^FAIL' sql-results.txt || true) failed"
+          ! grep -q '^FAIL' sql-results.txt
+      - name: Browser tests (headless Chrome)
+        run: |
+          for t in browser-acceptance redesign-acceptance v05-acceptance assist-acceptance lang-acceptance p0-acceptance v08-acceptance v10-acceptance; do
+            echo "::group::$t"; node tests/$t.mjs; echo "::endgroup::"
+          done
+      - name: Two phones, one shared database (real schema on PostgreSQL 16)
+        run: node tests/p0-two-device.mjs

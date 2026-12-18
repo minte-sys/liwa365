@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.0 (17 Dec 2026) · "Tasted it in Liwa? Pick it up in your city."
+**Your three changes, first**
+- **Homepage leads with the visitor's job.** New headline "Tasted it in Liwa? Pick it up in your city." (Arabic: "تذوّقته في ليوا؟ استلمه في مدينتك."), with the city choices directly under it. The oasis drawing stays behind the headline. The delivery model moved into "How a shared run works".
+- **The Arabic demo looks finished.** In demo mode the fictional makers, products, places and pickup points have Arabic names (for example "مزرعة التمور أ (خيالية)", "عسل السدر، 250 غرام", "نقطة استلام البرشاء (خيالية)"), amounts read "45 درهم", and the drawn maker badges use Arabic letters. Real pilot data is still shown exactly as the producer typed it. The summer button only registers interest, so it now says so: "Register interest in summer rutab" / "سجّل اهتمامك برطب الصيف".
+- **The Trip Receipt.** The demo suggestion now shows two versions of the same route side by side ("Dates only: AED 45 · Dubai run at 79%" and "Dates + Sidr honey: AED 135 · Dubai run at 100%"), the two makers as small cards whose routes meet at one Dubai pickup point, and after adding, the van waiting at the gate: "Target reached. Awaiting producer review." "Keep my dates only" is a full-size button, as clear as the add button. Everything is labelled Demo. Same numbers as before (`LF.tripMaker`).
+
+**Pro polish**
+- Faster and steadier first load: scripts deferred, language set before the first paint, no layout jump (Lighthouse mobile on a local copy: performance 95–96; accessibility, best practices and SEO 100).
+- Loading, offline and error states: "Loading the latest runs…", a notice when the phone goes offline or comes back, and in Pilot a dated copy of the last loaded public run data, so runs and My Box still show without signal. Reserving, cancelling and reconfirming need internet.
+- Installable app: `manifest.webmanifest`, icons, Apple tags and a small service worker (`sw.js`, network first, this site's own files only; it never stores database answers).
+- Share preview for WhatsApp and social apps (`og-image.png`, title and description).
+- Printable A6 stall card in Arabic and English with the product's QR code (Producers → Operations → Festival QR cards → "Print A6 card"); sample PDFs in `docs/print/`.
+- Privacy and pilot terms page in Arabic and English (`#privacy`), matching what the app really stores.
+- Organiser "Pilot numbers": counts straight from the data (reservations, active, reconfirmed, cancelled, items, harvest interests, city wishes, QR scans, link visits), a numbers CSV and a reservations CSV with no names or phone numbers. Demo numbers are labelled "do not quote these as real numbers". QR and link counts only show in the shared pilot after the PIN.
+- **Ask Liwa has its own colours**: a dark "desert night" chat panel and button with the site's gold and ivory, so the helper is clearly separate from the page. Every text colour in it has a contrast of at least 7:1 (WCAG AA needs 4.5:1), in Arabic and English.
+- GitHub Actions workflow (`.github/workflows/tests.yml`) runs the unit, SQL, browser and two-phone tests on every upload; README badge, demo GIF, diagram and "How to run".
+- Tests: new `tests/v10-acceptance.mjs` (14) and 2 new two-phone tests; all suites 64 unit + 196 browser passed, 0 failed, 1 not run; SQL 85 passed. No database change.
+
 ## 0.8.1 (17 Dec 2026) · Order deadline, rutab reminder, photo-first product page
 - **"Orders close in N days"** on every run card, on the run page and in the product page summary, with the date. Orders close 3 days before the run at 23:59 UAE time (or on a run's own `ordersClose` date), so producers have time to pick, pack and confirm stock. It turns amber in the last 3 days. After the deadline it says so; in this version the app and database still accept a reservation until the organiser closes the run, and the screen says the organiser decides whether late reservations count. No database change.
 - **"Remind me when rutab is in season"** on summer products and after registering harvest interest. Liwa365 collects no phone numbers and sends no messages, so the reminder is saved on the visitor's own phone: **Add to my calendar (1 July)** downloads a calendar entry with an alert and the product link, and **Send myself a WhatsApp note** opens WhatsApp with a ready note. Neither creates an order or any data in Liwa365.

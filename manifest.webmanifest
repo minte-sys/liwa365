@@ -1,0 +1,17 @@
+{
+  "name": "Liwa365: bring Liwa to your city",
+  "short_name": "Liwa365",
+  "description": "Reserve dates, honey and crafts from Liwa family producers for a shared run to your city. No payment in the app.",
+  "start_url": "./?source=homescreen",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F3E9",
+  "theme_color": "#214E3B",
+  "lang": "ar",
+  "dir": "auto",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

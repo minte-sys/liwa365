@@ -123,7 +123,11 @@ try {
     await scan('?lang=en', '#product=demo-khalas'); const m = await reserveKhalasDubai();
     const t = await $t('#prodDone .tripmaker'), eng = await ev(`return LF.tripMaker(window.__lw.db.runs.find(r=>r.id==='demo-dxb'), window.__lw.db.reservations.filter(r=>r.runId==='demo-dxb'), window.__lw.db.products, ${JSON.stringify(m.id)})`);
     assert(/Demo run · optional/.test(t) && /This honey could make the trip possible/.test(t) && /Add 1 × Sidr honey, 250 g from Sidr apiary C \(fictional\), another Liwa maker/.test(t), t);
-    assert(eng.product.id === 'demo-honey' && eng.beforePct === 79 && eng.afterPct === 100 && new RegExp(`Now\\s*${eng.beforePct}%`).test(t) && /With it\s*100%/.test(t) && /Your total now\s*AED 45/.test(t) && /New total if you add it\s*AED 135/.test(t), JSON.stringify([eng, t]));
+    assert(eng.product.id === 'demo-honey' && eng.beforePct === 79 && eng.afterPct === 100 && /Dates only\s*AED 45\s*Dubai run at 79%/.test(t) && /Dates \+ Sidr honey\s*AED 135\s*Dubai run at 100%/.test(t), JSON.stringify([eng, t]));
+    // Trip Receipt: two makers whose routes meet at one pickup point; "Keep my dates only" is a full-size button next to Add
+    assert(/Your maker\s*Date farm A \(fictional\)/.test(t) && /Another Liwa maker\s*Sidr apiary C \(fictional\)/.test(t) && /One pickup point\s*Dubai\s*Al Barsha pickup point \(fictional\)/.test(t), t);
+    const bt = await ev(`const a=document.querySelector('#prodDone [data-tmadd]'), k=document.querySelector('#prodDone [data-tmno]'), ra=a.getBoundingClientRect(), rk=k.getBoundingClientRect(); return [a.textContent, k.textContent, Math.round(ra.width), Math.round(rk.width), Math.round(ra.height), Math.round(rk.height), k.classList.contains('small')]`);
+    assert(bt[0] === 'Add Sidr honey to my box' && bt[1] === 'Keep my dates only' && bt[2] === bt[3] && bt[4] === bt[5] && bt[4] >= 44 && !bt[6], JSON.stringify(bt));
     assert(/Pickup isn’t confirmed until the organiser approves it\. No payment today\./.test(t) && !/world first|van ran/i.test(t), t);
     assert(JSON.stringify(await ev(`return window.__lw.db.reservations.find(r=>r.id===${JSON.stringify(m.id)}).items`)) === '{"demo-khalas":1}', 'reservation changed before Add');
   });
@@ -133,14 +137,15 @@ try {
     const x = await ev(`const r=window.__lw.db.reservations.find(r=>r.id===${JSON.stringify(m.id)}); return [window.__lw.db.reservations.length, r.items, r.status, window.__lw.journey('demo-dxb').pct, window.__lw.db.runs.find(r=>r.id==='demo-dxb').status, document.querySelector('#prodDone .code').textContent]`);
     assert(x[0] === n && JSON.stringify(x[1]) === '{"demo-khalas":1,"demo-honey":1}' && x[2] === 'submitted' && x[3] === 100 && x[4] === 'collecting' && x[5] === m.id.slice(0, 8).toUpperCase(), JSON.stringify(x));
     const t = await $t('#prodDone');
-    assert(/Added: 1 × Sidr honey, 250 g\./.test(t) && /79% → 100% of the estimated target/.test(t) && /Estimated target reached · awaiting producer review/.test(t) && /no real van/.test(t) && /AED 135 to pay on pickup/.test(t), t);
+    assert(/Added: 1 × Sidr honey, 250 g\./.test(t) && /79% → 100% of the estimated target/.test(t) && /Target reached\. Awaiting producer review\./.test(t) && /One purchase from one Liwa maker can help another maker’s order reach the city\./.test(t) && /Dates \+ Sidr honey\s*AED 135/.test(t) && /no real van/.test(t) && /AED 135 to pay on pickup/.test(t), t);
     assert(/1 × Sidr honey, 250 g/.test(await ev(`window.__lw.sub('mine'); return document.querySelector('#mineList .pickup-card').textContent`)), 'pickup card not updated');
   });
-  await R.t('Trip maker hides when it does not apply: Abu Dhabi (one item cannot close the gap), target already reached, "No thanks", and Pilot mode', async () => {
+  await R.t('Trip maker hides when it does not apply: Abu Dhabi (one item cannot close the gap), target already reached, "Keep my dates only", and Pilot mode', async () => {
     await scan('?lang=en', '#product=demo-khalas'); await click('#btnProdReserve'); await b.sleep(400); // default run: Abu Dhabi
     assert(await ev(`return !document.querySelector('#prodDone .tripmaker')`), 'shown on Abu Dhabi');
     await scan('?lang=en', '#product=demo-khalas'); await reserveKhalasDubai();
-    await click('#prodDone [data-tmno]'); assert(await ev(`return !document.querySelector('#prodDone .tripmaker')`), 'No thanks did not hide it');
+    await click('#prodDone [data-tmno]'); assert(await ev(`return !document.querySelector('#prodDone .tripmaker')`), '"Keep my dates only" did not hide it');
+    assert(/Kept as it is\. Nothing was added\./.test(await $t('#prodDone')) && JSON.stringify(await ev(`return JSON.parse(localStorage.getItem('liwa365_mine_demo'))[0].items`)) === '{"demo-khalas":1}', 'keep changed the box');
     await scan('?lang=en', '#product=demo-khalas'); const m = await reserveKhalasDubai();
     await setRun('demo-dxb', `db.reservations.push({id:'test-extra', runId:'demo-dxb', items:{'demo-honey':3}, status:'submitted'})`); await ev(`window.__lw.openProduct('demo-khalas')`); await b.sleep(200);
     assert(await ev(`return !document.querySelector('#prodDone .tripmaker')`), 'shown after the target was reached');
@@ -159,7 +164,7 @@ try {
   await R.t('Arabic: reconfirm wording, trip maker, private-link buttons, pickup card and Find my reservation are in Arabic', async () => {
     await scan('', '#product=demo-khalas'); await reserveKhalasDubai();
     const t = await $t('#prodDone');
-    assert(/احجز الآن\. لا دفع اليوم\./.test(t) && /هذا العسل قد يجعل الرحلة ممكنة/.test(t) && /أضفه إلى صندوقي/.test(t) && /انسخ رقمك المرجعي/.test(t) && /مجموعك الآن/.test(t), t);
+    assert(/احجز الآن\. لا دفع اليوم\./.test(t) && /هذا العسل قد يجعل الرحلة ممكنة/.test(t) && /أضف عسل السدر إلى صندوقي/.test(t) && /أكتفي بالتمر فقط/.test(t) && /التمر فقط/.test(t) && /رحلة دبي عند 79%/.test(t) && /منتِج آخر من ليوا/.test(t) && /نقطة استلام البرشاء \(خيالية\)/.test(t) && /انسخ رقمك المرجعي/.test(t), t);
     await ev(`window.__lw.sub('mine')`); await b.sleep(200);
     const mb = await $t('#p-mine');
     assert(/بطاقة الاستلام/.test(mb) && /ماذا تستلم/.test(mb) && /ليس بعد\./.test(mb) && /ابحث عن حجزي/.test(mb), mb.slice(0, 600));

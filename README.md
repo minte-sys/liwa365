@@ -1,15 +1,66 @@
 # Liwa365 — Liwa Runs
 
-*One visit. A lasting connection.*
+[![tests](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml/badge.svg)](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml)
+![version](https://img.shields.io/badge/version-1.0.0-214E3B)
+![languages](https://img.shields.io/badge/languages-Arabic%20%7C%20English-C5A059)
+![licence](https://img.shields.io/badge/licence-MIT-555)
 
-**A seasonal demand-aggregation and fulfilment-planning tool that helps Al Dhafra family producers decide when a delivery trip to a city is worth making.**
+**Tasted it in Liwa? Pick it up in your city.**
 
-Liwa Festival visitors meet dates, honey and craft producers once a year, then go home two to four hours away. Liwa365 lets visitors reserve from several producers for a pooled **city run** (for example Liwa → Abu Dhabi) or pledge interest in next summer's fresh rutab. Producers see whether the run **covers its costs** before anyone is promised a delivery.
+Liwa365 helps Al Dhafra family producers decide when a delivery trip to a city is worth making. Festival visitors reserve dates, honey and crafts for a shared **city run** (for example Liwa → Dubai). The run only goes ahead when the reservations cover the real cost of the trip, the producer confirms stock and everyone reconfirms. No payment in the app, no names, no phone numbers.
 
 Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE
 
-- **Try it:** https://minte-sys.github.io/liwa365/?lang=en (English) or https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top). Both open in **Demo** mode with fictional producers.
-- **Status (17 Dec 2026, v0.8.1):** working prototype in Arabic and English with Liwa Intelligence, Smart Rescue, Fair Share, city wishes, producer profiles, QR cards and the Ask Liwa helper. v0.8 adds "Find my reservation" and a private link to move a reservation from Telegram, Instagram or WhatsApp to Safari or Chrome, a pickup card in My Box, and the demo "box that makes the trip possible". v0.8.1 adds an "Orders close in N days" countdown, a "Remind me when rutab is in season" calendar or WhatsApp note, and a product page that leads with the picture, pack size, price, maker and pickup city. On 17 Dec: 64 unit tests and 180 browser tests passed (including a two-phone test against the real database code on a local PostgreSQL). On 15 Dec two friends tested the live pilot on their iPhones (see `docs/user-testing-15dec.md`). **No real producer has joined yet.**
+- **Try it:** https://minte-sys.github.io/liwa365/ (opens in Arabic; tap "English" at the top) or https://minte-sys.github.io/liwa365/?lang=en. Both open in **Demo** mode with fictional producers, clearly labelled.
+- **Install it:** on a phone, open the link and choose "Add to Home Screen". It then opens like an app and still shows My Box without signal.
+- **Status (17 Dec 2026, v1.0.0):** working prototype in Arabic and English. On 15 Dec two friends tested the live pilot on their iPhones ([record](docs/user-testing-15dec.md)). **No real producer has joined yet.** Demo makers, prices and orders are fictional.
+
+<p align="center"><img src="docs/demo.gif" width="300" alt="Demo: choose Dubai, open Khalas dates, reserve, see the Trip Receipt (dates only at 79% against dates plus Sidr honey at 100%), add the honey, the van waits at the gate, the pickup card in My Box, then the Arabic home page"></p>
+
+### The 3-second idea: one jar of honey can make a shared trip possible
+In the demo, one box of Khalas dates (AED 45) leaves the Dubai run at **79%** of what the trip costs. The receipt then shows two versions of the same route side by side:
+
+| Dates only | Dates + Sidr honey |
+|---|---|
+| AED 45 · Dubai run at 79% | AED 135 · Dubai run at 100% |
+
+The date farm and the beekeeper appear as two maker cards whose routes meet at one Dubai pickup point. If the visitor adds the honey, the van reaches the gate: **"Target reached. Awaiting producer review."** It does not drive away, because reaching the number is not a delivery promise. "Keep my dates only" is as big and clear as the add button. A purchase from one Liwa maker can help another maker's order reach the city. (Demo only; the numbers come from the same break-even engine the producer sees.)
+
+### What's new in v1.0.0
+- New homepage that leads with the visitor's job: "Tasted it in Liwa? Pick it up in your city.", with the city choices right under it.
+- The Trip Receipt (above).
+- The Arabic demo is finished: fictional makers, products and pickup points have Arabic names in Arabic, and the summer button says what it does: "سجّل اهتمامك برطب الصيف" (register interest), not "reserve".
+- Installable app (web manifest, icons) with offline viewing: the app opens without signal and shows the last loaded runs with a dated notice; reserving still needs internet.
+- WhatsApp and social share preview (title, description and picture).
+- Printable A6 stall card in Arabic and English with the product's QR code ([sample PDF](docs/print/liwa365-a6-card-demo-honey.pdf)).
+- [Privacy and pilot terms](https://minte-sys.github.io/liwa365/#privacy) page in Arabic and English that matches what the app really stores.
+- Organiser "Pilot numbers": real counts from the data and a reservations CSV with no names or phone numbers. Demo numbers are labelled "do not quote".
+- Tests run automatically on GitHub on every upload (badge above). Lighthouse on a local copy: performance 95–96, accessibility 100, best practices 100, SEO 100.
+
+### How it fits together
+```mermaid
+flowchart LR
+  V["Visitor phone<br/>(Arabic or English)"] -->|reserve, cancel, reconfirm| APP["Static app on GitHub Pages<br/>index.html + js/"]
+  APP --> F["js/finance.js<br/>break-even, Smart Rescue,<br/>Trip Receipt suggestion"]
+  APP --> J["js/journey.js<br/>van, gate, pickup card,<br/>order deadline"]
+  APP --> D["js/data.js"]
+  D -->|Demo| LS["This phone only<br/>(fictional data)"]
+  D -->|Pilot| SB[("Supabase / PostgreSQL<br/>schema.sql: money rules,<br/>secret-key checks, PIN")]
+  O["Organiser<br/>(PIN)"] -->|approve, pack, CSV| APP
+  SW["sw.js<br/>offline copy of the app"] -.-> APP
+```
+More diagrams: [docs/architecture.md](docs/architecture.md).
+
+### How to run it
+```
+# 1. the app (no build step, no install)
+python3 -m http.server 8000          # then open http://localhost:8000
+
+# 2. the tests (Node 22 and Google Chrome)
+node --test tests/*.test.js          # money rules and journey rules
+node tests/v10-acceptance.mjs        # any browser suite in tests/*.mjs runs the same way
+```
+The two-phone test needs a local PostgreSQL 16 (see [docs/testing.md](docs/testing.md)). The GitHub workflow in `.github/workflows/tests.yml` runs every suite, the SQL tests and the two-phone test on a throwaway database. The shared pilot database is optional: [docs/supabase-setup.md](docs/supabase-setup.md).
 
 ---
 
@@ -30,10 +81,10 @@ A festival stall shows a QR card for **one product**. Scanning it opens that pro
 **New in v0.8 (17 Dec): "the box that makes the trip possible" (Demo only)**
 1. Open https://minte-sys.github.io/liwa365/?src=qr&lang=en#product=demo-khalas
 2. Under "Pickup city", choose **Liwa → Dubai** and tap **Reserve for pickup** (1 box of Khalas dates).
-3. The receipt shows one optional suggestion: *This honey could make the trip possible*. Adding one jar of Sidr honey from another (fictional) Liwa maker would take the Dubai run from 79% to 100% of its estimated target. Your total now (AED 45) and the new total (AED 135) are both shown **before** anything changes.
-4. Tap **Add it to my box**. The same reference now holds both items, and the van moves to the target. It still says the pickup isn't confirmed until the organiser approves it, and that nothing is paid today.
+3. The receipt shows one optional suggestion: *This honey could make the trip possible*, as a Trip Receipt with two versions side by side: "Dates only: AED 45 · Dubai run at 79%" and "Dates + Sidr honey: AED 135 · Dubai run at 100%", plus the two makers whose routes meet at the Dubai pickup point. Both totals are shown **before** anything changes.
+4. Tap **Add Sidr honey to my box** (or **Keep my dates only**, which is just as big). The same reference now holds both items, and the van moves to the gate: "Target reached. Awaiting producer review." It still says the pickup isn't confirmed until the organiser approves it, and that nothing is paid today.
 
-The suggestion uses the same calculation as Smart Rescue, so the producer screen and the visitor screen agree. It only appears when one in-stock item from a different maker really closes the gap. It disappears once the run reaches its target, on Abu Dhabi (one item is not enough there), after "No thanks", and always in Pilot mode, where reservations cannot be changed this way. The makers, numbers and van are fictional.
+The suggestion uses the same calculation as Smart Rescue, so the producer screen and the visitor screen agree. It only appears when one in-stock item from a different maker really closes the gap. It disappears once the run reaches its target, on Abu Dhabi (one item is not enough there), after "Keep my dates only", and always in Pilot mode, where reservations cannot be changed this way. The makers, numbers and van are fictional.
 
 **Also new in v0.8: keep your reservation when you switch browser.** A link opened from Telegram, Instagram or WhatsApp opens in that app's own browser, which keeps its own My Box. After reserving, **Copy your reference** copies the 8-character code. **Copy private link for Safari or Chrome** copies a link that adds the reservation to My Box in the other browser, with the same right to reconfirm or cancel (the link holds the reservation's secret key, so the app tells people to keep it to themselves). In My Box, **Find my reservation** accepts either the reference (status and pickup card, view only) or the private link (full control). Each reservation in My Box now has a **pickup card**: where, when, what to collect, and whether it is confirmed yet. Before and after reserving, the app says: "Reserve now. No payment today. If the run goes ahead, you'll be asked to reconfirm."
 
@@ -70,7 +121,7 @@ Liwa family producers get a burst of customers during the festival season, then 
 ## 4b. The visitor experience (13 Dec redesign)
 | Screen | What it does | Where the data comes from |
 |---|---|---|
-| **Discover** | "A little piece of Liwa, wherever you are." How a shared run works, upcoming runs, the harvest season, the producers | Runs, producers and products from the data layer |
+| **Discover** | "Tasted it in Liwa? Pick it up in your city." with the city choices right under it (v1.0; was "A little piece of Liwa, wherever you are."). How a shared run works, upcoming runs, the harvest season, the producers | Runs, producers and products from the data layer |
 | **Runs: Unlock the Liwa Journey** | A van on an illustrated road from Liwa to the city. It moves as reservations cover the trip, then stops at a **gate**: reaching 100 % is not a delivery promise | `LF.analyseRun` progress; lifecycle status for the gate and city |
 | **Build your Liwa Box** | An illustrated box fills as you choose products from several producers; shows items, distinct producers and the estimate | Product catalogue; total from `LF.orderFigures`; producers = distinct producer IDs |
 | **Receipt** | Code, items, producers supported, *potential* value, the run's new progress, share and invite | The saved reservation and the recalculated run |
@@ -123,6 +174,7 @@ Producers own stock, food safety, packing and payment at pickup; the app plans a
 - Each reservation has a random device token; the shared database stores only its SHA-256 hash, which is unreadable via the API.
 - In the shared database, producers' costs and the items in each reservation are hidden from public reads and need the organiser PIN.
 - Demo data is fictional. Pilot data is only real details that producers agreed to share.
+- Full wording for visitors, in Arabic and English: the in-app [Privacy and pilot terms](https://minte-sys.github.io/liwa365/#privacy) page (v1.0).
 
 ## 12. Architecture
 Static HTML/CSS/JS on GitHub Pages; `js/finance.js` (pure money and lifecycle rules), `js/journey.js` (visitor presentation rules, no maths of its own), `js/art.js` (original SVG artwork), `js/data.js` (local or Supabase adapter), `js/app.js` (UI), `fonts/` (self-hosted OFL fonts), `data/demo.js`, `supabase/` (schema, seed example, tests). Diagrams: [docs/architecture.md](docs/architecture.md).
@@ -151,6 +203,7 @@ Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
 - `node tests/p0-two-device.mjs` (two browser profiles against the real `supabase/schema.sql` on LOCAL PostgreSQL 16 through `tests/pg-rest-shim.mjs`, a test-only stand-in for Supabase's REST API; not the real Supabase project; run 14 Dec) → 9 passed, 0 failed.
 - `node tests/lang-acceptance.mjs` (Arabic default, English switch, Hindi helper, voices, privacy in three languages; run 14 Dec) → 17 passed, 0 failed.
 - `supabase/test-schema.sql` on local PostgreSQL 16 → 85 passed, 0 failed (not a real Supabase project).
+- **17 Dec, v1.0.0, all suites re-run:** see [docs/testing.md](docs/testing.md) §3l for the exact numbers (unit, nine browser suites including `tests/v10-acceptance.mjs`, the two-phone test and 85 SQL checks).
 - **17 Dec, v0.8.1, all suites re-run:** `node --test tests/finance.test.js tests/journey.test.js tests/rescue.test.js tests/v08.test.js` → 64 passed; browser suites (original, redesign, v0.5, assist, languages, P0, `tests/v08-acceptance.mjs`, P0 two-device) → 180 passed, 0 failed, 1 not run (needs the real Supabase project).
 Details: [docs/testing.md](docs/testing.md). Two-phone test plan: [docs/two-phone-test.md](docs/two-phone-test.md).
 
