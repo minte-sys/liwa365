@@ -578,3 +578,9 @@ html[dir=rtl] .tr-lines{transform:scaleX(-1)}
 .ask-panel .ask-vpick{border-top-color:var(--n-line)}
 .ask-panel .speak{color:var(--n-gold);border-color:var(--n-line);background:transparent}
 .ask-panel :focus-visible{outline:3px solid var(--n-gold);outline-offset:2px}
+/* v1.0.1: a heading that is still English inside the Arabic page keeps its own direction (no ".city") */
+.hero h1{unicode-bidi:plaintext}
+@media (min-width:900px){
+  [dir=rtl] .hero2 .hero-art-wrap{left:0;right:auto}
+  [dir=rtl] .hero2 .hero-copy{background:linear-gradient(to left,var(--ivory) 70%,rgba(248,243,233,0))}
+}

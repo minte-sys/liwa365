@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (18 Dec 2026) · Test run on GitHub, fresh files, Arabic headline
+- The GitHub test workflow now replaces `config.js` with the blank template on GitHub's test computer before any test runs (never committed). Before, it used the repository's live `config.js`, so the browser tests ran against the live pilot database and 6 failed.
+- Every app file in `index.html` is loaded with a version (`?v=1.0.1`), so after an upload a phone or browser can't mix new pages with old cached files (this is why the live Arabic page showed the English headline and the old layout). Service worker cache renamed to `liwa365-v1.0.1`.
+- An English headline inside the Arabic page keeps its full stop at the end (no ".city"); on wide screens in Arabic the oasis drawing now sits on the left, behind the text's empty side.
+- Tests: `tests/v10-acceptance.mjs` 15; all suites 64 unit + 197 browser passed, 0 failed, 1 not run; SQL unchanged.
+
 ## 1.0.0 (17 Dec 2026) · "Tasted it in Liwa? Pick it up in your city."
 **Your three changes, first**
 - **Homepage leads with the visitor's job.** New headline "Tasted it in Liwa? Pick it up in your city." (Arabic: "تذوّقته في ليوا؟ استلمه في مدينتك."), with the city choices directly under it. The oasis drawing stays behind the headline. The delivery model moved into "How a shared run works".

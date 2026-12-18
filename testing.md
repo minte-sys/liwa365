@@ -220,3 +220,8 @@ Run from the working copy on 17 Dec (Node 22, headless Chrome, PostgreSQL 16):
 - Lighthouse (mobile, local copy served with gzip like GitHub Pages): Arabic home 95, English home 96, product page 95 performance; accessibility, best practices and SEO 100 on all three. Measured locally, not on the live site.
 - No sideways scrolling at 320, 375, 768, 1024 and 1440 px in Arabic and English on every visitor screen, the privacy page and the producer tabs.
 - Not tested here: the GitHub Actions workflow itself (it runs the first time the files are uploaded to GitHub), installing to a real phone's home screen, printing the A6 card on a real printer.
+
+## 3m. v1.0.1 CI config, cache-busting, headline direction (18 Dec 2026)
+- Cause of the first GitHub run's 6 failures, reproduced here: with the repository's live `config.js` (a Supabase address) the original browser suite runs in shared-pilot mode → 24 passed, 5 failed (6 on GitHub, where the live database was reachable). With the blank `config.js` the workflow now writes → 29 passed.
+- All suites with the blank config, as the workflow runs them: unit 64; browser 29 (+1 not run), 27, 32, 17, 19, 24, 22, v1.0 15, two-device 12 → 197 passed, 0 failed.
+- New checks: every `js/`, `css/` and `data/` reference in `index.html` carries the same `?v=` version; the hero headline uses `unicode-bidi: plaintext`.

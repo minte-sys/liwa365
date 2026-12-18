@@ -135,6 +135,14 @@ try {
     const x = await ev(`const p=getComputedStyle(document.getElementById('askPanel')).backgroundColor, body=getComputedStyle(document.body).backgroundColor, t=getComputedStyle(document.querySelector('#askPanel .ask-head h2')).color; return [p, body, t]`);
     assert(x[0] === 'rgb(28, 38, 64)' && x[0] !== x[1] && x[2] === 'rgb(248, 243, 233)', JSON.stringify(x));
   });
+  await R.t('v1.0.1: every app file is loaded with a version (?v=), so a new upload never mixes with old cached files; an English headline in the Arabic page keeps its full stop at the end', async () => {
+    const html = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
+    const refs = [...html.matchAll(/(?:src|href)="((?:js|css|data)\/[^"]+)"/g)].map(m => m[1]);
+    const ver = /\?v=([\d.]+)"/.exec(html)[1];
+    assert(refs.length >= 12 && refs.every(r => r.endsWith('?v=' + ver)), JSON.stringify(refs));
+    await fresh(SITE);
+    assert(await ev(`return getComputedStyle(document.querySelector('.hero h1')).unicodeBidi`) === 'plaintext', 'headline not isolated');
+  });
   await R.t('No uncaught JavaScript errors during the run', async () => { assert(b.errors.length === 0, b.errors.join(' | ')); });
 } finally {
   const out = R.print(); await b.close(); server.kill(); process.exitCode = out.failed ? 1 : 0;
