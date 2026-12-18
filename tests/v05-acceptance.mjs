@@ -238,10 +238,11 @@ try {
     const t = await $t('#qrPreview');
     assert(/Tasted it here\? Get it again in your city\./.test(t) && /Khalas dates, 1 kg box/.test(t) && /Date farm A/.test(t) && /Liwa365/.test(t) && /DEMO/.test(t), t);
     await ev(readFileSync(resolve(ROOT, 'tests/vendor/jsQR.js'), 'utf8') + '; window.__jsQR = jsQR; return 1');
-    const url = await ev(`const svg=document.querySelector('#qrPreview svg.qr'); const xml=new XMLSerializer().serializeToString(svg).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
-      const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml); await img.decode();
-      const c=document.createElement('canvas'); c.width=c.height=400; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,400,400); g.drawImage(img,0,0,400,400);
-      const d=g.getImageData(0,0,400,400); const r=window.__jsQR(d.data,400,400); return r ? r.data : null`);
+    // Draw the QR's own path straight onto a canvas (no image decoding, which differs between Chrome builds), then read it with jsQR.
+    const url = await ev(`const svg=document.querySelector('#qrPreview svg.qr'); const vb=svg.viewBox.baseVal.width, S=400, k=S/vb;
+      const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,S,S);
+      g.setTransform(k,0,0,k,0,0); g.fillStyle='#000'; for (const p of svg.querySelectorAll('path')) g.fill(new Path2D(p.getAttribute('d')));
+      const d=g.getImageData(0,0,S,S); const r=window.__jsQR(d.data,S,S); return r ? r.data : null`);
     assert(url === BASE.replace('index.html', 'index.html') + '?src=qr#product=demo-khalas', String(url));
   });
   await R.t('Living Oasis: one palm per producer, sized by real participation, with honest labels; empty pilot handled', async () => {
