@@ -37,6 +37,13 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
           google-chrome --version && psql --version && node --version
+      - name: Use a blank config.js for the tests (never the live pilot database)
+        # The repository's config.js holds the live Supabase address and public key. The tests must run on
+        # demo data and on the throwaway database below, so this copy (on GitHub's test computer only,
+        # never committed) is replaced by the blank template before any test starts.
+        run: |
+          printf '%s\n' "window.LIWA_CONFIG = { SUPABASE_URL: '', SUPABASE_ANON_KEY: '' };" > config.js
+          cat config.js
       - name: Unit tests (money rules, journey, rescue, v0.8)
         run: node --test tests/*.test.js
       - name: Database rules (schema + SQL tests on PostgreSQL 16)
