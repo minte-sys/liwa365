@@ -54,7 +54,7 @@ jobs:
           ! grep -q '^FAIL' sql-results.txt
       - name: Browser tests (headless Chrome)
         run: |
-          for t in browser-acceptance redesign-acceptance v05-acceptance assist-acceptance lang-acceptance p0-acceptance v08-acceptance v10-acceptance v11-l10n-acceptance; do
+          for t in browser-acceptance redesign-acceptance v05-acceptance assist-acceptance lang-acceptance p0-acceptance v08-acceptance v10-acceptance v11-l10n-acceptance v12-visual-acceptance; do
             echo "::group::$t"; node tests/$t.mjs; echo "::endgroup::"
           done
       - name: Two phones, one shared database (real schema on PostgreSQL 16)
