@@ -26,9 +26,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/playfair-display-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=1.2.0">
+<link rel="stylesheet" href="css/app.css?v=1.3.0">
 <script src="config.js"></script>
-<script src="js/lang.js?v=1.2.0"></script>
+<script src="js/lang.js?v=1.3.0"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,68 +61,83 @@
       <div class="hero hero2">
         <div class="hero-art-wrap" id="heroArt"></div>
         <div class="hero-copy">
-          <p class="kicker">From the oases of Liwa · Al Dhafra</p>
+          <p class="kicker">Family producers of Liwa · Al Dhafra</p>
           <h1>Tasted it in Liwa? Pick it up in your city.</h1>
           <section class="citypick" aria-labelledby="h-city">
             <h2 id="h-city" class="sect">Choose your city</h2>
             <div class="chips" id="cityChips" role="group" aria-label="Choose your city"></div>
             <div id="cityRun"></div>
           </section>
-          <div class="cta-row">
-            <button type="button" class="btn ghost" data-sub="runs">See all city runs</button>
-            <button type="button" class="btn ghost" data-sub="pledge">Register interest in summer rutab</button>
-          </div>
+          <p class="hero-note">Reserve now and pay the producer at pickup. Your box travels with other orders on one shared trip to your city.</p>
+          <p class="cta-row cta-links">
+            <button type="button" class="linkbtn" data-sub="runs">See all city runs</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="linkbtn" data-sub="pledge">Register interest in summer rutab</button>
+            <span class="tour-entry" hidden><span aria-hidden="true">·</span> <button type="button" class="linkbtn" id="btnTour">Take a 60-second tour</button></span>
+          </p>
         </div>
       </div>
 
-      <section class="wish-teaser" aria-labelledby="h-wt">
-        <div><p class="kicker">No run to your city yet?</p><h2 id="h-wt" class="sect">What should Liwa bring to your city?</h2>
-        <p class="muted">Tell producers what you would like. Interest is not a reservation and costs nothing; enough of it can lead to a proposed run.</p></div>
-        <button type="button" class="btn ghost" data-sub="wish">Tell Liwa what you want</button>
+      <section class="love" aria-labelledby="h-love">
+        <div class="sect-row"><h2 id="h-love" class="sect">From Liwa, with love</h2></div>
+        <p class="muted love-sub">Made by family producers in Liwa and around Al Dhafra. Open any product to see its maker and the next trip to your city.</p>
+        <div id="discProducts" class="love-grid"></div>
       </section>
 
-      <div class="ornament" aria-hidden="true"></div>
-
-      <details class="how howd">
-        <summary><h2 id="h-how" class="sect">Not a shop. A shared journey.</h2><span class="fine">How a shared run works</span></summary>
-        <p class="tagline">One visit. A lasting connection.</p>
-        <p class="lede">Reserve dates, honey and crafts from <b>several Liwa family producers in one box</b>. Instead of one costly delivery per order, neighbours in your city <b>unlock one shared trip together</b>, and it only goes ahead when the numbers work for the producer.</p>
-        <ol class="steps">
-          <li><span class="n">1</span><div><b>Fill a Liwa Box</b><p>Mix products from different producers in one reservation. Nothing to pay now.</p></div></li>
-          <li><span class="n">2</span><div><b>Unlock your city's run</b><p>Each reservation moves the run closer to covering the real cost of the trip from Liwa.</p></div></li>
-          <li><span class="n">3</span><div><b>Producer decides, you reconfirm</b><p>Reaching the target is not a promise. The producer checks stock, then everyone reconfirms.</p></div></li>
-          <li><span class="n">4</span><div><b>One trip, one pickup</b><p>One shared run, one pickup point in your city, pay the producer on pickup.</p></div></li>
+      <section class="how3" aria-labelledby="h-how">
+        <h2 id="h-how" class="sect">Not a shop. A shared journey.</h2>
+        <ol class="how-steps">
+          <li><span class="n" aria-hidden="true">1</span><b>Choose your favourites</b><span>Mix products from different Liwa families in one box.</span></li>
+          <li><span class="n" aria-hidden="true">2</span><b>Join the trip to your city</b><span>Reserve for free. Your box joins other orders on one shared trip.</span></li>
+          <li><span class="n" aria-hidden="true">3</span><b>Collect when it is confirmed</b><span>The producer confirms, you reconfirm, then you pay at pickup.</span></li>
         </ol>
-      </details>
+        <details class="how howd">
+          <summary><span>Why reserve this way, and what is not promised</span></summary>
+          <ul class="why-list">
+            <li>Get the same product you tasted, from the same family, again.</li>
+            <li>Combine several Liwa producers in one box and one pickup.</li>
+            <li>No payment today. You pay the producer only at pickup.</li>
+            <li>Come back for seasonal products like summer rutab.</li>
+          </ul>
+          <p class="lede">A trip from Liwa costs real money, so many small orders share one trip. A run only goes ahead when the reservations cover that cost. Reaching the target is not a delivery promise: the producer checks stock, then everyone reconfirms. Prices are set by each producer; Liwa365 does not claim they are lower than elsewhere.</p>
+          <p class="tagline">One visit. A lasting connection.</p>
+        </details>
+      </section>
 
       <section aria-labelledby="h-up">
         <div class="sect-row"><h2 id="h-up" class="sect">Upcoming city runs</h2><button type="button" class="linkbtn" data-sub="runs">All runs</button></div>
         <div id="discRuns" class="disc-runs"></div>
       </section>
 
-      <section class="harvest-teaser" aria-labelledby="h-ht">
-        <div id="teaserArt"></div>
-        <div>
-          <p class="kicker" id="teaserKicker"></p>
-          <h2 id="h-ht" class="sect">From palm to home</h2>
-          <p>Fresh rutab ripens in summer, six months after the festival. Tell producers now what you would like, and follow the palm through the year.</p>
-          <button type="button" class="btn date" data-sub="pledge">Follow the harvest</button>
-        </div>
-      </section>
-
       <section aria-labelledby="h-prod2">
         <h2 id="h-prod2" class="sect">The producers</h2>
         <p class="muted" id="prodNote"></p>
         <div id="discProducers" class="producers"></div>
+        <details class="oasis-sec">
+          <summary>See the producers as a living oasis</summary>
+          <p class="muted">Each palm grows with real participation in this app: reservations that include the producer's products and interest registered for them. Tap a palm to meet the producer.</p>
+          <div id="oasisArt"></div>
+          <p class="fine" id="oasisNote"></p>
+        </details>
       </section>
 
-      <section class="oasis-sec card" aria-labelledby="h-oasis">
-        <p class="kicker">Living Oasis</p><h2 id="h-oasis" class="sect">Every producer, a palm</h2>
-        <p class="muted">Each palm grows with real participation in this app: reservations that include the producer's products and interest registered for them. Tap a palm to meet the producer.</p>
-        <div id="oasisArt"></div>
-        <p class="fine" id="oasisNote"></p>
+      <section class="harvest-teaser" aria-labelledby="h-ht">
+        <div id="teaserArt"></div>
+        <div>
+          <p class="kicker" id="teaserKicker"></p>
+          <h2 id="h-ht" class="sect">Come back for the summer harvest</h2>
+          <p>Fresh rutab ripens in summer, six months after the festival. Register interest now, at no cost, and follow the palm through the year.</p>
+          <button type="button" class="btn date" data-sub="pledge">Follow the harvest</button>
+        </div>
       </section>
 
+      <section class="wish-teaser" aria-labelledby="h-wt">
+        <div><p class="kicker">No run to your city yet?</p><h2 id="h-wt" class="sect">What should Liwa bring to your city?</h2>
+        <p class="muted">Tell producers what you would like. It is not a reservation and costs nothing.</p></div>
+        <button type="button" class="btn ghost" data-sub="wish">Tell Liwa what you want</button>
+      </section>
+
+      <p class="vision">A festival may last a few weeks. The opportunity it creates for a Liwa family should last all 365 days.</p>
       <p class="center"><button type="button" class="linkbtn" data-go="about" id="n-about">How Liwa365 works, and what it does not do</button> · <button type="button" class="linkbtn" data-go="privacy" id="n-privacy">Privacy and pilot terms</button></p>
     </div>
 
@@ -264,6 +279,7 @@
 
     <!-- Overview: what opportunity, is it worthwhile, what next -->
     <div id="pp-overview" class="ppanel" role="tabpanel" aria-labelledby="pt-overview">
+      <div class="glance" id="ovGlance"></div>
       <div class="card next" id="ovNext"></div>
       <div class="card decision" id="decision"></div>
       <div class="card"><h3>Cities at a glance</h3><p class="muted">Evidence side by side: reservations are stronger than interest. No single score.</p><div id="ovCities"></div></div>
@@ -450,25 +466,26 @@
     <button type="button" class="linkbtn" id="sealSkip">Skip animation</button>
   </div>
 </div>
+<section class="tour" id="tour" aria-label="60-second tour" aria-live="polite" hidden></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Language choice (Arabic default, English, Hindi in the helper). Delete this line and the js/i18n-site.js line to keep everything in English. -->
-<script src="data/demo.js?v=1.2.0" defer></script>
-<script src="js/finance.js?v=1.2.0" defer></script>
-<script src="js/journey.js?v=1.2.0" defer></script>
-<script src="js/intelligence.js?v=1.2.0" defer></script>
-<script src="js/vendor/qrcode.js?v=1.2.0" defer></script>
-<script src="js/art.js?v=1.2.0" defer></script>
-<script src="js/art-assets.js?v=1.2.0" defer></script>
-<script src="js/art-products.js?v=1.2.0" defer></script>
-<script src="js/box.js?v=1.2.0" defer></script>
-<script src="js/scene.js?v=1.2.0" defer></script>
-<script src="js/postcard.js?v=1.2.0" defer></script>
-<script src="js/data.js?v=1.2.0" defer></script>
-<script src="js/app.js?v=1.2.0" defer></script>
-<script src="js/i18n-site.js?v=1.2.0" defer></script>
+<script src="data/demo.js?v=1.3.0" defer></script>
+<script src="js/finance.js?v=1.3.0" defer></script>
+<script src="js/journey.js?v=1.3.0" defer></script>
+<script src="js/intelligence.js?v=1.3.0" defer></script>
+<script src="js/vendor/qrcode.js?v=1.3.0" defer></script>
+<script src="js/art.js?v=1.3.0" defer></script>
+<script src="js/art-assets.js?v=1.3.0" defer></script>
+<script src="js/art-products.js?v=1.3.0" defer></script>
+<script src="js/box.js?v=1.3.0" defer></script>
+<script src="js/scene.js?v=1.3.0" defer></script>
+<script src="js/postcard.js?v=1.3.0" defer></script>
+<script src="js/data.js?v=1.3.0" defer></script>
+<script src="js/app.js?v=1.3.0" defer></script>
+<script src="js/i18n-site.js?v=1.3.0" defer></script>
 <!-- Optional helper and read-aloud (English, Arabic, Hindi). Delete the next two lines to switch both off; the app works the same without them. -->
-<script src="js/assist-i18n.js?v=1.2.0" defer></script>
-<script src="js/assist.js?v=1.2.0" defer></script>
+<script src="js/assist-i18n.js?v=1.3.0" defer></script>
+<script src="js/assist.js?v=1.3.0" defer></script>
 </body>
 </html>

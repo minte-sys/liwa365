@@ -731,6 +731,88 @@
     [/^(\d+) × (.+)$/, m => { const n = tr(m[2]); return n != null ? `${m[1]} × ${n}` : null; }]
   );
 
+  /* v1.3 final release: homepage, product grid, Two families, producer glance, tour */
+  Object.assign(EXACT, {
+    'Family producers of Liwa · Al Dhafra': 'أسر منتِجة من ليوا · الظفرة',
+    'Reserve now and pay the producer at pickup. Your box travels with other orders on one shared trip to your city.': 'احجز الآن وادفع للمنتِج عند الاستلام. يسافر صندوقك مع طلبات أخرى في رحلة مشتركة واحدة إلى مدينتك.',
+    'See all city runs': 'اعرض كل رحلات المدن', 'Take a 60-second tour': 'جولة في 60 ثانية',
+    'From Liwa, with love': 'من ليوا، مع الحب',
+    'Made by family producers in Liwa and around Al Dhafra. Open any product to see its maker and the next trip to your city.': 'من صنع أسر منتِجة في ليوا وأنحاء الظفرة. افتح أي منتج لتتعرّف على صانعه والرحلة القادمة إلى مدينتك.',
+    'Not a shop. A shared journey.': 'ليس متجرًا. بل رحلة مشتركة.',
+    'Choose your favourites': 'اختر ما تحب', 'Mix products from different Liwa families in one box.': 'اجمع منتجات من أسر مختلفة في ليوا في صندوق واحد.',
+    'Join the trip to your city': 'انضم إلى الرحلة إلى مدينتك', 'Reserve for free. Your box joins other orders on one shared trip.': 'احجز مجانًا. ينضم صندوقك إلى طلبات أخرى في رحلة مشتركة واحدة.',
+    'Collect when it is confirmed': 'استلم عندما تتأكد الرحلة', 'The producer confirms, you reconfirm, then you pay at pickup.': 'يؤكد المنتِج، ثم تعيد أنت التأكيد، ثم تدفع عند الاستلام.',
+    'Why reserve this way, and what is not promised': 'لماذا تحجز بهذه الطريقة، وما الذي لا نعد به',
+    'Get the same product you tasted, from the same family, again.': 'احصل مرة أخرى على المنتج نفسه الذي تذوقته، من الأسرة نفسها.',
+    'Combine several Liwa producers in one box and one pickup.': 'اجمع عدة منتِجين من ليوا في صندوق واحد واستلام واحد.',
+    'No payment today. You pay the producer only at pickup.': 'لا دفع اليوم. تدفع للمنتِج عند الاستلام فقط.',
+    'Come back for seasonal products like summer rutab.': 'عُد من أجل المنتجات الموسمية مثل رطب الصيف.',
+    'A trip from Liwa costs real money, so many small orders share one trip. A run only goes ahead when the reservations cover that cost. Reaching the target is not a delivery promise: the producer checks stock, then everyone reconfirms. Prices are set by each producer; Liwa365 does not claim they are lower than elsewhere.': 'الرحلة من ليوا لها تكلفة حقيقية، لذلك تتشارك طلبات صغيرة كثيرة رحلة واحدة. لا تنطلق الرحلة إلا عندما تغطي الحجوزات تلك التكلفة. بلوغ الهدف ليس وعدًا بالتوصيل: يتحقق المنتِج من المخزون، ثم يعيد الجميع التأكيد. يحدد كل منتِج أسعاره؛ ولا يدّعي ليوا365 أنها أقل من غيرها.',
+    'One visit. A lasting connection.': 'زيارة واحدة. وصلة تدوم.',
+    'See the producers as a living oasis': 'شاهد المنتِجين كواحة حيّة',
+    'Come back for the summer harvest': 'عُد في حصاد الصيف',
+    'Fresh rutab ripens in summer, six months after the festival. Register interest now, at no cost, and follow the palm through the year.': 'ينضج الرطب الطازج في الصيف، بعد ستة أشهر من المهرجان. سجّل اهتمامك الآن بلا تكلفة، وتابع النخلة على مدار العام.',
+    'Tell producers what you would like. It is not a reservation and costs nothing.': 'أخبر المنتِجين بما تريده. ليس حجزًا ولا يكلف شيئًا.',
+    'A festival may last a few weeks. The opportunity it creates for a Liwa family should last all 365 days.': 'قد يستمر المهرجان بضعة أسابيع. لكن الفرصة التي يصنعها لأسرة من ليوا يجب أن تدوم 365 يومًا.',
+    'Summer harvest · register interest': 'حصاد الصيف · سجّل اهتمامك', 'No trip open right now': 'لا توجد رحلة مفتوحة الآن', 'estimated': 'تقديري',
+    'No products yet.': 'لا توجد منتجات بعد.', 'Products appear here once a producer adds them, with their permission.': 'تظهر المنتجات هنا عندما يضيفها منتِج، بإذنه.', 'Switch to Demo to see example products.': 'انتقل إلى الوضع التجريبي لترى منتجات مثالية.',
+    'Two families. One journey.': 'أسرتان. رحلة واحدة.',
+    'This journey at a glance': 'هذه الرحلة في لمحة', 'Reservations': 'الحجوزات', 'To prepare': 'للتجهيز', 'Worth the trip?': 'هل تستحق الرحلة؟', 'What is holding it back': 'ما الذي يؤخرها', 'Nothing yet': 'لا شيء بعد',
+    'No reservations yet, so there is nothing to compare.': 'لا توجد حجوزات بعد، فلا شيء للمقارنة.',
+    'Nothing on the numbers. It needs your review of stock.': 'لا شيء في الأرقام. تحتاج إلى مراجعتك للمخزون.',
+    'At these prices more orders would not cover the trip. Check costs or another transport option.': 'بهذه الأسعار لن تغطي طلبات إضافية الرحلة. راجع التكاليف أو خيار نقل آخر.',
+    'Waiting for your decision on stock.': 'بانتظار قرارك بشأن المخزون.', 'It needs a date, time and pickup point before it can be scheduled.': 'تحتاج إلى تاريخ ووقت ونقطة استلام قبل جدولتها.',
+    'Nothing. It is scheduled.': 'لا شيء. إنها مجدولة.', 'This run is finished.': 'انتهت هذه الرحلة.', 'This run was cancelled.': 'أُلغيت هذه الرحلة.',
+    'Wait for more reservations, or compare transport options.': 'انتظر حجوزات أكثر، أو قارن خيارات النقل.', 'Compare transport options': 'قارن خيارات النقل',
+    'Prepare the boxes from the packing list.': 'جهّز الصناديق من قائمة التعبئة.', 'Open the packing list': 'افتح قائمة التعبئة',
+    'Check who has reconfirmed, then approve if the numbers still work.': 'تحقق ممن أعاد التأكيد، ثم وافق إذا كانت الأرقام ما زالت مجدية.', 'Open operations': 'افتح العمليات',
+    'Schedule the run with a pickup time and place.': 'جدول الرحلة بوقت ومكان للاستلام.', 'Check stock and decide whether the run goes ahead.': 'تحقق من المخزون وقرّر إن كانت الرحلة ستنطلق.',
+    'How this is worked out': 'كيف تُحسب هذه الأرقام', 'What customers would pay': 'ما سيدفعه العملاء', 'Product, packaging and handling': 'المنتج والتغليف والمناولة',
+    'Left to cover the trip (contribution)': 'المتبقي لتغطية الرحلة (المساهمة)', 'Transport cost': 'تكلفة النقل', 'Safety margin': 'هامش الأمان', 'Target': 'الهدف',
+    'Across all runs · next best action': 'عبر كل الرحلات · أفضل خطوة تالية'
+  });
+  Object.assign(TPL, {
+    'Products from two Liwa families can now travel together to @, subject to the producer\'s review and your reconfirmation.': 'يمكن الآن لمنتجات من أسرتين في ليوا أن تسافر معًا إلى @1، بشرط مراجعة المنتِج وإعادة تأكيدك.',
+    'On # open trips': 'ضمن #1 رحلات مفتوحة', 'On # open trip': 'ضمن رحلة مفتوحة واحدة',
+    'Yes, on current estimates: AED # above the target, safety margin included.': 'نعم، وفق التقديرات الحالية: أعلى من الهدف بـ #1 درهم، مع احتساب هامش الأمان.',
+    'Not yet: AED # short of the target.': 'ليس بعد: ينقصها #1 درهم للوصول إلى الهدف.',
+    'About # more similar orders are needed.': 'تحتاج إلى نحو #1 طلبات مشابهة إضافية.', 'About # more similar order is needed.': 'تحتاج إلى طلب مشابه إضافي واحد.',
+    'Waiting for customers to reconfirm (# of #).': 'بانتظار إعادة تأكيد العملاء (#1 من #2).',
+    '(# reconfirmed)': '(#1 مؤكَّدة)', '+# more': '+#1 أخرى',
+    'Using the existing journey entered for this run would cost AED # less than a dedicated trip.': 'استخدام الرحلة القائمة المسجلة لهذه الرحلة سيكلف أقل من رحلة مخصصة بـ #1 درهم.',
+    'Expected figures already allow for #% no-shows. None of this is income until the run is completed and customers have paid at pickup.': 'الأرقام المتوقعة تحتسب مسبقًا نسبة تغيّب #1%. لا شيء من هذا دخل حتى تكتمل الرحلة ويدفع العملاء عند الاستلام.'
+  });
+  PATTERNS.push(
+    [/^Next trip to (.+?): ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4})$/, m => `الرحلة القادمة إلى ${city(m[1])}: ${dates(m[2])}`]
+  );
+
+  Object.assign(EXACT, { 'Estimate only. Confirm stock before customers are asked to reconfirm.': 'تقدير فقط. أكّد المخزون قبل أن يُطلب من العملاء إعادة التأكيد.', 'Confirm stock and ask to reconfirm': 'أكّد المخزون واطلب إعادة التأكيد', 'Viable on the current estimate': 'مجدية وفق التقدير الحالي' });
+  Object.assign(TPL, {
+    '# active orders: expected contribution AED # covers the AED # dedicated trip cost plus the #% safety margin (AED #).': '#1 طلبات نشطة: المساهمة المتوقعة #2 درهم تغطي تكلفة الرحلة المخصصة #3 درهم مع هامش أمان #4% (#5 درهم).',
+    '# active orders: expected contribution AED # covers the AED # existing producer journey cost plus the #% safety margin (AED #).': '#1 طلبات نشطة: المساهمة المتوقعة #2 درهم تغطي تكلفة الرحلة القائمة للمنتج #3 درهم مع هامش أمان #4% (#5 درهم).',
+    '# active orders: expected contribution AED # covers the AED # courier cost plus the #% safety margin (AED #).': '#1 طلبات نشطة: المساهمة المتوقعة #2 درهم تغطي تكلفة شركة التوصيل #3 درهم مع هامش أمان #4% (#5 درهم).',
+    'Expected contribution AED # covers the AED # target (fulfilment cost plus #% safety margin). An estimate, not guaranteed profit.': 'المساهمة المتوقعة #1 درهم تغطي الهدف #2 درهم (تكلفة التوصيل مع هامش أمان #3%). هذا تقدير وليس ربحًا مضمونًا.'
+  });
+  Object.assign(EXACT, {
+    'Discover a Liwa product': 'اكتشف منتجًا من ليوا',
+    'A visitor tasted Khalas dates at the festival and scanned the stall card. This is the same product, from the same family.': 'تذوّق زائر تمر الخلاص في المهرجان ومسح بطاقة الكشك. هذا هو المنتج نفسه، من الأسرة نفسها.',
+    'Reserve for pickup in Dubai': 'احجز للاستلام في دبي',
+    'Choose the Dubai trip and reserve. Nothing is paid today: you pay the producer at pickup, only if the trip goes ahead.': 'اختر رحلة دبي واحجز. لا دفع اليوم: تدفع للمنتِج عند الاستلام، فقط إذا انطلقت الرحلة.',
+    'Reserve for me': 'احجز عني', 'The Missing Piece': 'القطعة الناقصة',
+    'The app checks what this trip still needs and suggests the cheapest real products that would close the gap. Nothing is added unless you tap.': 'يتحقق التطبيق مما تحتاجه هذه الرحلة بعد، ويقترح أرخص المنتجات الحقيقية التي تسد النقص. لا يُضاف شيء ما لم تضغط.',
+    'One more product from another Liwa family can bring the Dubai trip to its estimated target. Keeping only your dates is an equal choice.': 'منتج إضافي واحد من أسرة أخرى في ليوا قد يوصل رحلة دبي إلى هدفها التقديري. والاكتفاء بتمرك خيار مساوٍ تمامًا.',
+    'What the producer sees': 'ما يراه المنتِج',
+    'Five answers first: reservations, what to prepare, whether the trip is worth it, what holds it back, and the next step. The transport comparison shows the Invisible Passenger: an existing journey costs only its detour.': 'خمس إجابات أولًا: الحجوزات، وما يجب تجهيزه، وهل تستحق الرحلة، وما الذي يؤخرها، والخطوة التالية. وتُظهر مقارنة النقل «الراكب الخفي»: الرحلة القائمة لا تكلّف إلا تحويلتها.',
+    'See the Invisible Passenger': 'اعرض الراكب الخفي',
+    'Register interest in summer rutab at no cost, and seal a note in a time capsule that opens on 1 July on this phone.': 'سجّل اهتمامك برطب الصيف بلا تكلفة، واختم ملاحظة في كبسولة زمنية تُفتح في 1 يوليو على هذا الهاتف.',
+    'Previous': 'السابق', 'Next': 'التالي', 'Finish': 'إنهاء', 'Restart demonstration': 'أعد العرض التجريبي من البداية',
+    'Tap again to erase your demo changes on this phone': 'اضغط مرة أخرى لمسح تغييراتك التجريبية على هذا الهاتف',
+    'Demo only: fictional producers and numbers. Nothing is paid or sent.': 'تجريبي فقط: منتِجون وأرقام خيالية. لا يُدفع ولا يُرسل أي شيء.',
+    'Demonstration restarted. The demo data is back to its original state.': 'أُعيد العرض التجريبي. عادت البيانات التجريبية إلى حالتها الأصلية.',
+    'Exit the tour': 'إنهاء الجولة', '60-second tour': 'جولة في 60 ثانية'
+  });
+  Object.assign(TPL, { 'Step # of #': 'الخطوة #1 من #2' });
+  Object.assign(EXACT, { 'More options': 'خيارات أخرى', 'Cancel reservation': 'ألغِ الحجز' });
   function tr(s, attr) {
     const mm = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); const core = mm[2].replace(/\s+/g, ' ');
     if (!core || !/[A-Za-z]/.test(core)) return null;

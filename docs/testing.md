@@ -272,3 +272,11 @@ v13 covers:
 The first full run found three Arabic gaps that the sweep reported: the brand written in Latin letters inside Arabic sentences, the new demo journey note, and a negative "AED -62 less than a dedicated trip" when the journey costs more. All three were fixed before this run.
 
 Not tested: real phones, real calendar apps opening the `.ics`, native-speaker Arabic, real users of the v1.2 features.
+
+## 3q. v1.3.0 final release (19 Dec 2026)
+
+Run on a frozen copy of the final files, one suite at a time: 86 unit; 92 SQL; browser 265 pass, 0 fail, 1 not run (needs the real Supabase project): browser-acceptance 29 (+1 not run), redesign 27, v05 32, assist 17, lang 19, p0 24, v08 22, v10 15, v11 Arabic sweep 16, v12 visual 15, v13 innovation 21, **v14 release 16 (new)**, two-device 12.
+
+`tests/v14-release-acceptance.mjs` covers the new home page order and honest wording, the "From Liwa, with love" grid against the data (and that choosing a city updates it: a bug this test found), "Two families. One journey." only when a second family really helps, the producer "This journey at a glance" figures against the finance engine, My Box "More options", the Demo-only tour (6 steps, one reservation only after "Reserve for me", two-tap restart back to the original data, never in Pilot, reduced motion), Arabic with no English left in all of it, language switch keeping the tour step, and no sideways scroll at 320–1440 px in both languages.
+
+Not verified: real phones, a native Arabic read of the new lines, the live site after upload, the live Supabase pilot.

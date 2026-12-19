@@ -30,6 +30,7 @@
 
   /* ---------------- mode ---------------- */
   async function setMode(m) {
+    if (m !== 'demo' && tourStep >= 0) tourEnd();
     mode = m; LiwaData.safeStore.set(MODE_KEY, m);
     api = LiwaData.makeAdapter(m); mine = LiwaData.Mine(m);
     $('m-demo').setAttribute('aria-pressed', m === 'demo'); $('m-pilot').setAttribute('aria-pressed', m === 'pilot');
@@ -145,7 +146,8 @@
       + (mode === 'demo' ? 'Demo: producers and participants are fictional. ' : '') + 'An illustration of activity in this app: no real trees are planted.';
   }
   function renderDiscover() {
-    renderCityPick(); renderOasis();
+    renderCityPick(); renderOasis(); renderLove();
+    const te = document.querySelector('.tour-entry'); if (te) te.hidden = mode !== 'demo';
     const runs = visibleRuns().filter(r => !['completed', 'cancelled'].includes(r.status)).slice(0, 3);
     $('discRuns').innerHTML = runs.length ? runs.map(r => runCard(r, true)).join('')
       : `<div class="empty-state">${Art.icon('i-route')}<p><b>No runs yet.</b></p><p class="muted">${mode === 'pilot' ? 'A producer or organiser adds real runs in the producer console first.' : 'Switch to Demo to see how runs work.'}</p></div>`;
@@ -160,6 +162,24 @@
         <div class="tags">${ps.map(p => `<span class="tag ${p.season === 'summer' ? 'summer' : ''}"><span class="tag-name">${esc(p.name)}</span>${p.season === 'summer' ? '<span class="tag-season">summer</span>' : ''}</span>`).join('')}</div>
         <button type="button" class="linkbtn" data-producer="${esc(pr.id)}">Meet the producer</button></div></div>`;
     }).join('') : `<div class="empty-state">${Art.icon('i-store')}<p><b>No producers yet.</b></p><p class="muted">In pilot mode, producers are added in the producer console, only with their permission.</p></div>`;
+  }
+  /** v1.3 "From Liwa, with love": products first, before any delivery maths. Only what the current mode's data has. */
+  function renderLove() {
+    const el = $('discProducts'); if (!el) return;
+    const list = db.products.filter(p => p.active !== false).sort((a, b) => (a.season === 'summer') - (b.season === 'summer'));
+    const open = openRunsNow(), city = LiwaData.safeStore.get(CITY_KEY);
+    if (!list.length) { el.innerHTML = `<div class="empty-state">${Art.icon('i-box')}<p><b>No products yet.</b></p><p class="muted">${mode === 'pilot' ? 'Products appear here once a producer adds them, with their permission.' : 'Switch to Demo to see example products.'}</p></div>`; return; }
+    el.innerHTML = list.map(p => {
+      const summer = p.season === 'summer', pr = db.producers.find(x => x.id === p.producerId);
+      const mine = city && open.find(r => r.city === city);
+      const av = summer ? 'Summer harvest · register interest' : !open.length ? 'No trip open right now' : mine ? `Next trip to ${mine.city}: ${fmtDay(mine.date)}` : `On ${open.length} open trip${open.length === 1 ? '' : 's'}`;
+      return `<article class="love-card${summer ? ' summer' : ''}">
+        <button type="button" class="love-media" data-product="${esc(p.id)}" aria-label="${esc(p.name)}">${bigArt(summer ? 'rutab' : LJ.productKind(p.name), 'card')}</button>
+        <div class="love-body"><p class="love-maker"><span>${esc(pr ? pr.name : producerName(p.producerId))}</span>${pr && pr.place ? ` · <span>${esc(pr.place)}</span>` : ''}</p>
+          <h3><button type="button" class="linkbtn love-name" data-product="${esc(p.id)}">${esc(p.name)}</button></h3>
+          <p class="love-price">${summer ? '<span class="est">estimated</span> ' : ''}<b>${aed(p.price)}</b></p>
+          <p class="love-av">${esc(av)}</p></div></article>`;
+    }).join('');
   }
   /** v1.1: the large editorial product illustration (js/art-products.js), or the small icon if that file is missing. */
   const bigArt = (kind, size) => (window.LiwaProductArt ? window.LiwaProductArt.productHero(kind, { size, label: size === 'hero' }) : Art.productArt(kind));
@@ -551,7 +571,9 @@
     if (!run) return '';
     if (tmAdded[resId]) {
       const a = tmAdded[resId], j = LJ.journeyState(run, analyse(run)), reached = j.pct >= 100;
+      const two = a.mineProducer && a.t && a.t.product && a.t.product.producerId !== a.mineProducer;
       return `<div class="tripmaker trip-receipt done" role="status"><p class="kicker">Demo · fictional makers and numbers</p>
+        ${two ? '<p class="tr-sig">Two families. One journey.</p>' : ''}
         <h4>Trip receipt</h4>
         ${a.t ? trCompare(run, a.t, a.mineLabel, true) : ''}
         ${a.t ? trMakers(run, { producerId: a.mineProducer, what: a.mineLabel }, a.t.product, true) : ''}
@@ -559,6 +581,7 @@
         ${Art.route(run, j, { key: 'tm-' + resId, from: a.fromT })}
         <p class="tr-gate">${reached ? 'Target reached. Awaiting producer review.' : esc(j.label)}</p>
         <p class="tm-ba-line">${a.beforePct}% → ${j.pct}% of the estimated target</p>
+        ${two && reached && a.beforePct < 100 ? `<p class="tr-two">Products from two Liwa families can now travel together to ${esc(run.city)}, subject to the producer's review and your reconfirmation.</p>` : ''}
         <p class="tr-idea">One purchase from one Liwa maker can help another maker’s order reach the city.</p>
         <p class="fine">Pickup isn\u2019t confirmed until the organiser approves it. No payment today.</p>
         <p class="fine">Demo only: fictional makers and numbers, and no real van. In the pilot, a reservation cannot be changed this way yet.</p></div>`;
@@ -568,6 +591,7 @@
     const p = t.product, head = TM_HEAD[LF.categoryOf(p)] || TM_HEAD.other, mi = trMine(r.items);
     const keep = mi.label === 'Your box' ? 'Keep my box as it is' : `Keep my ${mi.label.toLowerCase()} only`;
     return `<div class="tripmaker trip-receipt" id="tm-${esc(resId)}"><p class="kicker">Demo run · optional</p>
+      ${mi.producerId && mi.producerId !== p.producerId ? '<p class="tr-sig">Two families. One journey.</p>' : ''}
       <h4>${esc(head)}</h4>
       <p>Add 1 × ${esc(p.name)} from ${esc(producerName(p.producerId))}, another Liwa maker, to bring this run to its minimum.</p>
       ${trCompare(run, t, mi.label, false)}
@@ -891,6 +915,7 @@
   }
 
   /* ---------------- visitor: my items ---------------- */
+  const mOpen = {}; // My Box: which "More options" folds are open
   let confirmCancel = null; // id of the reservation whose cancel needs a second tap
   function renderMine() {
     const items = mine.all();
@@ -919,11 +944,10 @@
         ${contribHtml(m, r, run)}
         ${stayHtml(m, r, run)}
         ${canRe ? `<p class="callout">The producer has reviewed this run. Please reconfirm if you still want your box, or cancel.</p><button type="button" class="btn primary small" data-reconfirm="${esc(m.id)}">Reconfirm: I still want this</button>` : ''}
-        ${canCancel ? (confirmCancel === m.id ? `<div class="confirm-row" role="group" aria-label="Cancel this reservation?"><p><b>Cancel this reservation?</b> The producer will no longer count it.</p><button type="button" class="btn danger small" data-cancel-yes="${esc(m.id)}">Yes, cancel</button><button type="button" class="btn ghost small" data-cancel-no="${esc(m.id)}">Keep it</button></div>`
-          : `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel</button>`) : ''}
+        ${canCancel && confirmCancel === m.id ? `<div class="confirm-row" role="group" aria-label="Cancel this reservation?"><p><b>Cancel this reservation?</b> The producer will no longer count it.</p><button type="button" class="btn danger small" data-cancel-yes="${esc(m.id)}">Yes, cancel</button><button type="button" class="btn ghost small" data-cancel-no="${esc(m.id)}">Keep it</button></div>` : ''}
         ${!own ? '<p class="fine">View only. To reconfirm or cancel in this browser, open your private link here.</p>' : ''}
         ${pickupCard(m, r, run)}
-        ${run ? `<button type="button" class="linkbtn" data-run="${esc(run.id)}">View run</button>` : ''}${keepDetails(m)}</div></li>`;
+        ${(canCancel && confirmCancel !== m.id) || run ? `<details class="more-acts" data-mid="${esc(m.id)}"${mOpen[m.id] ? ' open' : ''}><summary>More options</summary><div class="run-actions">${run ? `<button type="button" class="btn ghost small" data-run="${esc(run.id)}">View run</button>` : ''}${canCancel && confirmCancel !== m.id ? `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel reservation</button>` : ''}</div></details>` : ''}${keepDetails(m)}</div></li>`;
     }).join('') : `<li class="empty-state">${Art.icon('i-box')}<p><b>Your box is empty.</b></p><p class="muted">Reservations and harvest interest made on this phone appear here.</p><button type="button" class="btn primary small" data-sub="runs">Find a run</button></li>`;
   }
   /* v1.2 Contribution visualised: the same run with and without this box, same engine; honest when it was already enough. */
@@ -1071,7 +1095,7 @@
     if (locked()) {
       $('decision').innerHTML = `<div class="verdict locked">${Art.icon('i-lock')}<div><p class="kicker">Private</p><h3>Unlock the producer view</h3><p class="muted">Costs, margins and packing lists are private. They are only sent by the database after the organiser PIN is checked.</p></div></div>
         <label class="lbl" for="unlockPin">Organiser PIN</label><input id="unlockPin" type="password" autocomplete="off"><button type="button" class="btn primary small" id="btnUnlock">Unlock producer view</button><p class="block" id="unlockBlock"></p>`;
-      ['viability', 'packing', 'passenger', 'whatif', 'rescue', 'recs', 'fairShare', 'wishes'].forEach(id => { $(id).innerHTML = '<p class="muted">Locked. Unlock on the Overview tab.</p>'; });
+      ['viability', 'packing', 'passenger', 'whatif', 'rescue', 'recs', 'fairShare', 'wishes'].forEach(id => { $(id).innerHTML = '<p class="muted">Locked. Unlock on the Overview tab.</p>'; }); $('ovGlance').innerHTML = '';
       $('ovNext').innerHTML = '<p class="kicker">Next best action</p><p class="muted">Recommendations use private costs, so they appear after the organiser PIN is checked.</p>'; $('ovCities').innerHTML = '';
       $('stage').innerHTML = run ? `<p class="muted">Stage: <b>${esc(LF.STAGE_TEXT[run.status])}</b>${run.statusNote ? ' · ' + esc(run.statusNote) : ''}</p>` : '';
       $('btnUnlock').addEventListener('click', async () => { organiserPin = $('unlockPin').value; await reload(); if (locked()) $('unlockBlock').textContent = 'Not unlocked.'; });
@@ -1081,8 +1105,8 @@
     renderOverview(lastIntel); renderRecs(lastIntel); renderWishes(lastIntel);
     if (!run) {
       $('decision').innerHTML = `<div class="verdict">${Art.icon('i-route')}<div><h3>No runs yet</h3><p class="muted">${db.producers.length ? 'Create a run under Operations → Pilot setup, or propose one from visitor demand on the Intelligence tab.' : 'Start with the guided setup under Operations.'}</p></div></div>`;
-      ['stage', 'viability', 'packing', 'passenger', 'whatif', 'rescue', 'fairShare'].forEach(id => { $(id).innerHTML = '<p class="muted">No runs yet.</p>'; });
-    } else { renderDecision(run); renderStage(run); renderViability(run); fillCosts(run); renderPacking(run); renderPassenger(run); renderWhatIf(run); renderRescue(run); renderFairShare(run); }
+      ['stage', 'viability', 'packing', 'passenger', 'whatif', 'rescue', 'fairShare'].forEach(id => { $(id).innerHTML = '<p class="muted">No runs yet.</p>'; }); $('ovGlance').innerHTML = '';
+    } else { renderGlance(run); renderDecision(run); renderStage(run); renderViability(run); fillCosts(run); renderPacking(run); renderPassenger(run); renderWhatIf(run); renderRescue(run); renderFairShare(run); }
     renderHarvest();
   }
   const convPct = () => { const c = Number($('conv').value); return c >= 0 && c <= 100 ? c : 40; };
@@ -1096,7 +1120,7 @@
       $('ovNext').innerHTML = `<p class="kicker">Next best action</p><h3>Nothing needs a decision right now</h3><p class="muted">No active runs or open interest yet. Share a producer's QR card at the festival or ask visitors what Liwa should bring to their city.</p>`;
     } else {
       const n = I.next, worth = n.tone === 'go' ? 'Yes, on the current estimate.' : n.tone === 'rescue' ? 'Not as planned, but a confirmed alternative works.' : n.tone === 'fix' ? 'No: prices do not cover costs.' : n.tone === 'season' ? 'Possibly later: it depends on the harvest and reconfirmation.' : 'Not yet.';
-      $('ovNext').innerHTML = `<p class="kicker">Next best action</p><h3>${esc(n.headline)}</h3>
+      $('ovNext').innerHTML = `<p class="kicker">Across all runs · next best action</p><h3>${esc(n.headline)}</h3>
         <dl class="qa"><dt>What opportunity?</dt><dd>${esc(n.why[0] || '')}</dd><dt>Is it worthwhile?</dt><dd>${esc(worth)}${n.why[1] ? ' ' + esc(n.why[1]) : ''}</dd><dt>What next?</dt><dd>${recAction(n, 0) || 'No action needed.'}</dd></dl>
         ${I.recs.length > 1 ? `<p class="fine">${I.recs.length - 1} more recommendation${I.recs.length === 2 ? '' : 's'} on the <button type="button" class="linkish" data-ptab="intel">Intelligence tab</button>.</p>` : ''}`;
     }
@@ -1158,6 +1182,39 @@
       <p class="pp-next"><b>Next step:</b> ${esc(next)}</p>
       <p class="fine">A planned journey is never treated as guaranteed. Only its extra costs count, and only because it happens anyway. Visitors never see its date, cost or details${run.journeyPublic ? '; they see one line saying an existing journey may help' : ''}.</p>
       ${closed || ro ? '' : `<div class="run-actions"><button type="button" class="btn ghost small" data-ptab="finance" data-focus="f-journeyDate">Edit journey details</button><button type="button" class="btn ghost small" data-jwithdraw="${esc(run.id)}">The journey is no longer happening</button></div><p class="block" id="passBlock" role="alert"></p>`}`;
+  }
+  /* ---------------- v1.3 "This journey at a glance": five answers before any detail ---------------- */
+  function renderGlance(run) {
+    const res = resOf(run.id).filter(o => o.status !== 'cancelled'), a = analyse(run), P = nowProducts();
+    const recon = res.filter(o => o.status === 'reconfirmed').length, closed = ['completed', 'cancelled'].includes(run.status);
+    const pk = LF.packingList(res, db.products), lines = [];
+    Object.values(pk).forEach(m => Object.entries(m).forEach(([id, q]) => lines.push(`${q} × ${(prodOf(id) || { name: id }).name}`)));
+    const gap = Math.round((a.target - a.expectedContribution) * 100) / 100;
+    const worth = !res.length ? 'No reservations yet, so there is nothing to compare.' : a.breakEven ? `Yes, on current estimates: ${aed(-gap)} above the target, safety margin included.` : `Not yet: ${aed(gap)} short of the target.`;
+    const hold = { collecting: a.breakEven ? 'Nothing on the numbers. It needs your review of stock.' : a.additionalOrders == null ? 'At these prices more orders would not cover the trip. Check costs or another transport option.' : `About ${a.additionalOrders} more similar order${a.additionalOrders === 1 ? ' is' : 's are'} needed.`,
+      producer_review: 'Waiting for your decision on stock.', reconfirmation: `Waiting for customers to reconfirm (${recon} of ${res.length}).`,
+      approved: 'It needs a date, time and pickup point before it can be scheduled.', scheduled: 'Nothing. It is scheduled.', completed: 'This run is finished.', cancelled: 'This run was cancelled.' }[run.status] || '';
+    const next = closed ? null : run.status === 'collecting' && !a.breakEven ? ['Wait for more reservations, or compare transport options.', 'intel', 'passenger', 'Compare transport options']
+      : run.status === 'scheduled' ? ['Prepare the boxes from the packing list.', 'ops', 'packing', 'Open the packing list']
+      : run.status === 'reconfirmation' ? ['Check who has reconfirmed, then approve if the numbers still work.', 'ops', 'stage', 'Open operations']
+      : run.status === 'approved' ? ['Schedule the run with a pickup time and place.', 'ops', 'stage', 'Open operations']
+      : ['Check stock and decide whether the run goes ahead.', 'ops', 'stage', 'Open operations'];
+    const cmp = LF.compareFulfilment(run, resOf(run.id), P), ded = cmp.options.find(o => o.mode === 'dedicated'), jo = cmp.options.find(o => o.mode === 'journey');
+    const save = jo && jo.available && !jo.blocked && ded ? Math.round((ded.fulfilmentCost - jo.fulfilmentCost) * 100) / 100 : 0;
+    $('ovGlance').innerHTML = `<p class="kicker">This journey at a glance</p>
+      <h3 class="display">Liwa → ${esc(run.city)}</h3><p class="muted"><span>${fmtDay(run.date)}</span> · <span>${esc(LF.STAGE_TEXT[run.status] || run.status)}</span></p>
+      <dl class="gl">
+        <div><dt>Reservations</dt><dd>${res.length}${res.length ? ` <span class="fine">(${recon} reconfirmed)</span>` : ''}</dd></div>
+        <div><dt>To prepare</dt><dd>${lines.length ? lines.slice(0, 4).map(l => `<span class="gl-item">${esc(l)}</span>`).join('') + (lines.length > 4 ? ` <span class="fine">+${lines.length - 4} more</span>` : '') : 'Nothing yet'}</dd></div>
+        <div><dt>Worth the trip?</dt><dd>${esc(worth)}</dd></div>
+        <div><dt>What is holding it back</dt><dd>${esc(hold)}</dd></div>
+      </dl>
+      ${save > 0 && !jo.current ? `<p class="gl-tip">Using the existing journey entered for this run would cost ${aed(save)} less than a dedicated trip.</p>` : ''}
+      ${next ? `<p class="gl-next"><b>Next step:</b> ${esc(next[0])}</p><button type="button" class="btn primary small" data-ptab="${next[1]}" data-focus="${next[2]}">${esc(next[3])}</button>` : ''}
+      <details class="gl-more"><summary>How this is worked out</summary>
+        <dl class="gl gl-nums"><div><dt>What customers would pay</dt><dd>${aed(a.expectedRevenue)}</dd></div><div><dt>Product, packaging and handling</dt><dd>${aed(a.expectedVariable)}</dd></div>
+        <div><dt>Left to cover the trip (contribution)</dt><dd>${aed(a.expectedContribution)}</dd></div><div><dt>Transport cost</dt><dd>${aed(a.fixed)}</dd></div><div><dt>Safety margin</dt><dd>${aed(a.safetyAmount)}</dd></div><div><dt>Target</dt><dd>${aed(a.target)}</dd></div></dl>
+        <p class="fine">Expected figures already allow for ${esc(run.noShowPct)}% no-shows. None of this is income until the run is completed and customers have paid at pickup.</p></details>`;
   }
   /* ---------------- "What if?" simulator (v1.2): copies only, nothing saved ---------------- */
   let wi = null, wiOpen = false;
@@ -1669,6 +1726,7 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
   function bind() {
     document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
     document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+    $('btnTour').addEventListener('click', () => tourGo(0, true));
     $('btnLookup').addEventListener('click', lookup);
     $('refInput').addEventListener('keydown', e => { if (e.key === 'Enter') lookup(); });
     $('runBack').addEventListener('click', closeRun);
@@ -1701,7 +1759,7 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
       if (t.dataset.producer) return openProducer(t.dataset.producer);
       if (t.dataset.copy) return copyLink(t.dataset.copy);
       if (t.dataset.saveProducer) { const on = mine.toggleSaved(t.dataset.saveProducer); toast(on ? 'Saved on this phone.' : 'Removed from saved producers.'); renderProfile(t.dataset.saveProducer); renderHarvestJourney(); return; }
-      if (t.dataset.city) { LiwaData.safeStore.set(CITY_KEY, t.dataset.city); wishCity = null; renderCityPick(); placeRoutes(); return; }
+      if (t.dataset.city) { LiwaData.safeStore.set(CITY_KEY, t.dataset.city); wishCity = null; renderCityPick(); renderLove(); placeRoutes(); return; }
       if (t.dataset.wcat) { wishCat = wishCat === t.dataset.wcat ? null : t.dataset.wcat; $('wCats').classList.remove('invalid'); renderWish(); return; }
       if (t.dataset.postcard) { showPostcard(t.dataset.postcard); return; }
       if (t.dataset.jwithdraw) { withdrawJourney(t); return; }
@@ -1726,7 +1784,7 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
       if (t.dataset.run) openRun(t.dataset.run, t.dataset.withProduct ? { [t.dataset.withProduct]: +t.dataset.withQty || 1 } : undefined);
       if (t.dataset.add) { const [id, d] = t.dataset.add.split(':'); const row = $('row_' + id); lastAdd = { id, d: +d, el: row && row.querySelector('.pa-hero, .pa') }; addToCart(id, +d); }
       if (t.dataset.cancel) { confirmCancel = t.dataset.cancel; renderMine(); const k = document.querySelector(`[data-cancel-no="${CSS.escape(confirmCancel)}"]`); if (k) k.focus(); }
-      if (t.dataset.cancelNo) { const id = t.dataset.cancelNo; confirmCancel = null; renderMine(); const c = document.querySelector(`[data-cancel="${CSS.escape(id)}"]`); if (c) c.focus(); }
+      if (t.dataset.cancelNo) { const id = t.dataset.cancelNo; confirmCancel = null; mOpen[id] = true; renderMine(); const c = document.querySelector(`[data-cancel="${CSS.escape(id)}"]`); if (c) c.focus(); }
       if (t.dataset.cancelYes) { confirmCancel = null; act('cancel', t.dataset.cancelYes); }
       if (t.dataset.reconfirm) act('reconfirm', t.dataset.reconfirm);
       if (t.dataset.withdraw) act('withdraw', t.dataset.withdraw);
@@ -1735,12 +1793,71 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
   if (window.LiwaLang) window.LiwaLang.on(() => { if (curPanel === 'product' && !busy) renderProduct();
     // v1.1: the drawings paint a few words (Liwa, the gate sign, the box) in the site language, so redraw them
     if (!busy) { renderDiscover(); renderRuns(); if (openRunId) renderRunDetail(); if (receiptId && !$('resDone').hidden) renderReceipt(); placeRoutes(); } }); // links on the product page carry the current language
-  window.__lw = { a6CardDoc: id => a6CardDoc(prodOf(id)), pilotNumbers: () => pilotNumbers(), sub, openRun, openProducer, openProduct, productUrl, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
+  /* ---------------- v1.3 "Take a 60-second tour" (Demo only) ----------------
+     Six steps that drive the real screens. It never runs in Pilot, never pays or sends anything, and its only change is
+     the one demo reservation the visitor asks for in step 2. "Restart demonstration" asks twice before it erases. */
+  let tourStep = -1;
+  const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tourScroll = el => { if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 120), behavior: reduceMotion() ? 'auto' : 'smooth' }); };
+  const TOUR = [
+    { t: 'Discover a Liwa product', d: 'A visitor tasted Khalas dates at the festival and scanned the stall card. This is the same product, from the same family.',
+      run() { openProduct('demo-khalas'); } },
+    { t: 'Reserve for pickup in Dubai', d: 'Choose the Dubai trip and reserve. Nothing is paid today: you pay the producer at pickup, only if the trip goes ahead.', next: 'Reserve for me',
+      run() { if (productId !== 'demo-khalas') openProduct('demo-khalas'); const q = () => document.querySelector('input[name=prodRun][value="demo-dxb"]'); if (q() && !productDone) q().click(); const r = q(); tourScroll(productDone ? $('prodDone') : (r && (r.closest('label') || r)) || $('btnProdReserve')); },
+      async leave() { if (!productDone && $('btnProdReserve')) { $('btnProdReserve').click(); await new Promise(r => setTimeout(r, 900)); } } },
+    { t: 'The Missing Piece', d: 'The app checks what this trip still needs and suggests the cheapest real products that would close the gap. Nothing is added unless you tap.',
+      run() { const m = document.querySelector('#prodDone .missing-piece'); if (m) m.open = true; tourScroll(m || $('prodDone')); } },
+    { t: 'Two families. One journey.', d: 'One more product from another Liwa family can bring the Dubai trip to its estimated target. Keeping only your dates is an equal choice.',
+      run() { tourScroll(document.querySelector('#prodDone .tripmaker') || $('prodDone')); } },
+    { t: 'What the producer sees', d: 'Five answers first: reservations, what to prepare, whether the trip is worth it, what holds it back, and the next step. The transport comparison shows the Invisible Passenger: an existing journey costs only its detour.',
+      run() { go('producer'); selectRun('demo-dxb'); showPTab('overview'); tourScroll($('ovGlance')); } },
+    { t: 'Come back for the summer harvest', d: 'Register interest in summer rutab at no cost, and seal a note in a time capsule that opens on 1 July on this phone.',
+      run() { sub('pledge'); const c = $('tcOpt'); if (c) { c.open = true; tourScroll(c); } else window.scrollTo(0, 0); } }
+  ];
+  function tourHtml() {
+    const s = TOUR[tourStep], last = tourStep === TOUR.length - 1, n = TOUR.length;
+    const changed = mine.all().length > 0;
+    return `<div class="tour-in"><div class="tour-top"><p class="kicker">Step ${tourStep + 1} of ${n}</p>
+      <button type="button" class="tour-x" id="tourExit" aria-label="Exit the tour">×</button></div>
+      <h2 id="tourTitle" tabindex="-1">${esc(s.t)}</h2><p>${esc(s.d)}</p>
+      ${tourStep === 4 ? '<p><button type="button" class="linkbtn" id="tourPass">See the Invisible Passenger</button></p>' : ''}
+      <div class="tour-nav"><button type="button" class="btn ghost small" id="tourPrev"${tourStep === 0 ? ' disabled' : ''}>Previous</button>
+        <button type="button" class="btn primary small" id="tourNext">${last ? 'Finish' : esc(s.next || 'Next')}</button></div>
+      ${changed ? '<p class="tour-reset"><button type="button" class="linkbtn" id="tourRestart">Restart demonstration</button></p>' : ''}
+      <p class="fine">Demo only: fictional producers and numbers. Nothing is paid or sent.</p></div>`;
+  }
+  async function tourGo(i, focus) {
+    if (mode !== 'demo') { tourEnd(); return; }
+    if (tourStep >= 0 && i > tourStep && TOUR[tourStep].leave) await TOUR[tourStep].leave();
+    tourStep = Math.max(0, Math.min(TOUR.length - 1, i));
+    const box = $('tour'); box.hidden = false; document.body.classList.add('touring');
+    TOUR[tourStep].run();
+    box.innerHTML = tourHtml();
+    $('tourExit').addEventListener('click', tourEnd);
+    $('tourPrev').addEventListener('click', () => tourGo(tourStep - 1, true));
+    $('tourNext').addEventListener('click', () => (tourStep === TOUR.length - 1 ? tourEnd() : tourGo(tourStep + 1, true)));
+    if ($('tourPass')) $('tourPass').addEventListener('click', () => showPTab('intel', 'passenger'));
+    if ($('tourRestart')) $('tourRestart').addEventListener('click', async e => {
+      const b = e.target; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to erase your demo changes on this phone'; return; }
+      await api.reset(); mine.clear(); productDone = null; productId = null; await reload(); toast('Demonstration restarted. The demo data is back to its original state.'); tourGo(0, true);
+    });
+    if (focus) { try { $('tourTitle').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+  function tourEnd() {
+    const box = $('tour'); if (box) { box.hidden = true; box.innerHTML = ''; }
+    document.body.classList.remove('touring'); tourStep = -1;
+    const b = $('btnTour'); if (b && !$('v-visitor').hidden) { try { b.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourStep >= 0) tourEnd(); });
+  document.addEventListener('toggle', e => { const d = e.target; if (d && d.classList && d.classList.contains('more-acts')) mOpen[d.dataset.mid] = d.open; }, true);
+
+  window.__lw = { tour: i => tourGo(i || 0, true), tourEnd: () => tourEnd(), get tourStep() { return tourStep; }, a6CardDoc: id => a6CardDoc(prodOf(id)), pilotNumbers: () => pilotNumbers(), sub, openRun, openProducer, openProduct, productUrl, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
   document.body.insertAdjacentHTML('afterbegin', Art.SYMBOLS);
   $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = window.LiwaScene ? window.LiwaScene.hero() : Art.hero();
   bind(); go('visitor'); sub('discover');
   setMode(mode).then(async () => { // shared invite link: #run=<id>
     if (location.hash === '#privacy') go('privacy');
+    if (location.hash === '#tour' && mode === 'demo') tourGo(0, true);
     const km = /^#keep=/.test(location.hash) ? LJ.parseKeep(location.hash) : null;
     if (km) { // private link from another browser: add to My Box here, then take the secret out of the address bar
       const res = await claimKeep(km);

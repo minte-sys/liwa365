@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 (19 Dec 2026) · Final release: simpler home page, Two families, journey at a glance, 60-second tour
+Product polish for submission. No new money rule, no database change, nothing removed: features were re-ordered, folded or moved one tap deeper.
+
+- **Positioning:** "A shared delivery network for Al Dhafra's family businesses, turning festival visitors into potential year-round customers." The three supporting lines now each have their own place (hero headline, folded "why" section, closing vision line) instead of competing at the top.
+- **Home page** (`#p-discover`): hero keeps one main action (choose your city) with a one-line promise ("Reserve now and pay the producer at pickup…") and quiet text links; new **"From Liwa, with love"** product grid (illustration, maker · place, price, availability from the real runs: "Next trip to {city}: {date}" once a city is chosen, "On N open trips", "No trip open right now" or "Summer harvest · register interest"); the 4-step explainer became **3 steps** ("Not a shop. A shared journey.") with the honest benefits and limits folded underneath; the Living Oasis moved into a fold under the producers; harvest teaser "Come back for the summer harvest"; wish teaser moved lower; vision line at the end.
+- **Trip Receipt:** "Two families. One journey." when the suggested product comes from a different family; after adding, "Products from two Liwa families can now travel together to {city}, subject to the producer's review and your reconfirmation." only if the run was below its target before (no unlock claim otherwise). Existing receipt wording kept.
+- **Producer console:** new "This journey at a glance" card for the selected run (reservations and reconfirmed, what to prepare from the packing list, worth the trip with the exact gap or surplus, what is holding it back, one next step that opens the right tab). Revenue, product/packaging/handling, contribution, transport, safety margin and target are folded under "How this is worked out", with the no-show allowance and "none of this is income until customers have paid at pickup". An existing-journey saving line appears only when a journey was entered and is usable. The cross-run card is relabelled "Across all runs · next best action".
+- **My Box:** the one next step stays on top; "View run" and "Cancel reservation" are folded under "More options" (cancel still asks twice and focus returns to it after "keep").
+- **60-second tour** (Demo only; `#btnTour` on the home page or `#tour` link): six steps on the real screens (product → reserve Dubai → The Missing Piece → Two families → producer glance and Invisible Passenger → harvest and Time Capsule), Previous / Next / Exit and Escape, focus moves to the step title, no smooth scroll or animation with reduced motion, "Restart demonstration" asks twice before it erases demo changes. Never runs in Pilot; switching to Pilot closes it.
+- Arabic for everything new, plus five producer-console lines that were still English in the "viable" state ("Viable on the current estimate", "Confirm stock and ask to reconfirm", …).
+- New `tests/v14-release-acceptance.mjs` (added to the GitHub workflow).
+- Cache version 1.3.0; README intro version fixed (it still said 1.0.2).
+
 ## 1.2.0 (19 Dec 2026) · Innovation: The Missing Piece, Invisible Passenger, Liwa Time Capsule, with/without my box, What if?
 No change to how money is calculated: all three use the existing break-even engine (`js/finance.js`).
 
