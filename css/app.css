@@ -588,3 +588,7 @@ html[dir=rtl] .tr-lines{transform:scaleX(-1)}
 .stay{margin:8px 0;padding:8px 10px;border-inline-start:3px solid var(--gold,#C9A24A);background:var(--paper);border-radius:var(--r-sm)}
 .stay-next{margin:0 0 6px;font-weight:600}
 .stay .btn{margin:0}
+/* v1.0.3: the "· summer" mark and the order-deadline date flow as text, so the "·" stays between the two parts in Arabic too */
+.tag .tag-name{unicode-bidi:isolate}.tag .tag-season::before{content:" · "}
+.cutoff{display:block}.cutoff .ic{display:inline-block;vertical-align:-3px;margin-inline-end:6px}
+.cutoff .cut-date::before{content:" · "}

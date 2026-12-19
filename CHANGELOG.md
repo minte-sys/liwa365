@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 (19 Dec 2026) · Pilot screens fully Arabic
+- In Arabic, the shared pilot's clearly labelled TEST rows now read in Arabic and stay labelled as test data: "منتج تجريبي أ (ليس نشاطًا حقيقيًا)", "ليوا (تجريبي)", "تمر خلاص، 1 كغ (تجريبي)", "نقطة استلام تجريبية (مقترحة، ليست حقيقية)" and the other test products. Only these exact labels are translated; a real producer's own wording is shown as typed. English mode keeps the English labels. No database change.
+- The "·" before the order-deadline date and before "summer" now stays between the two parts in Arabic (no line starting with "·").
+- `tests/v11-l10n-acceptance.mjs` +1 test (16). Files load with `?v=1.0.3`.
+
 ## 1.0.2 (19 Dec 2026) · Arabic everywhere, Stay connected, clearer README
 **Arabic localisation (priority 1)**
 - The producer console (Overview, Intelligence, Finance, Operations, Harvest), pilot setup, form labels, validation and error messages, and the late run stages (ready for approval, scheduled, completed) are now in Arabic. About 230 more sentences, many as templates that fill in numbers and city names (`js/i18n-site.js`, `TPL`). The on-screen note that said parts stay in English is updated.

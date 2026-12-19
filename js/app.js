@@ -157,7 +157,7 @@
     $('discProducers').innerHTML = db.producers.length ? db.producers.map(pr => {
       const ps = db.products.filter(p => p.producerId === pr.id);
       return `<div class="producer">${Art.monogram(pr.name)}<div><b>${esc(pr.name)}</b><span class="fine">${esc(pr.place || '')}</span>
-        <div class="tags">${ps.map(p => `<span class="tag ${p.season === 'summer' ? 'summer' : ''}">${esc(p.name)}${p.season === 'summer' ? ' · summer' : ''}</span>`).join('')}</div>
+        <div class="tags">${ps.map(p => `<span class="tag ${p.season === 'summer' ? 'summer' : ''}"><span class="tag-name">${esc(p.name)}</span>${p.season === 'summer' ? '<span class="tag-season">summer</span>' : ''}</span>`).join('')}</div>
         <button type="button" class="linkbtn" data-producer="${esc(pr.id)}">Meet the producer</button></div></div>`;
     }).join('') : `<div class="empty-state">${Art.icon('i-store')}<p><b>No producers yet.</b></p><p class="muted">In pilot mode, producers are added in the producer console, only with their permission.</p></div>`;
   }

@@ -1,7 +1,7 @@
 # Liwa365 — Liwa Runs
 
 [![tests](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml/badge.svg)](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml)
-![version](https://img.shields.io/badge/version-1.0.2-214E3B)
+![version](https://img.shields.io/badge/version-1.0.3-214E3B)
 ![languages](https://img.shields.io/badge/languages-Arabic%20%7C%20English-C5A059)
 ![licence](https://img.shields.io/badge/licence-MIT-555)
 

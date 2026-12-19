@@ -163,6 +163,24 @@ try {
     assert(/SUMMARY:استلام صندوق ليوا · دبي/.test(await lastFile()), await lastFile());
   });
 
+
+  await R.t('v1.0.3: the shared pilot\'s TEST rows read in Arabic and stay labelled as test data; English mode keeps the English labels; "·" stays between the parts', async () => {
+    const seed = `localStorage.setItem('liwa365_pilot_v2', JSON.stringify({ mode: 'pilot', version: 5,
+      producers: [{ id: 'test-1', name: 'TEST Producer A (not a real business)', place: 'Liwa (test)', category: 'dates' }],
+      products: [{ id: 't1-khalas', producerId: 'test-1', name: 'Khalas dates, 1 kg (test)', price: 45, unitCost: 20, packaging: 3, season: 'now', category: 'dates' },
+        { id: 't1-rutab', producerId: 'test-1', name: 'Fresh rutab, 2 kg (test, summer)', price: 60, unitCost: 30, packaging: 3, season: 'summer', category: 'rutab' }],
+      runs: [{ id: 'test-run-auh', city: 'Abu Dhabi', pickup: 'TEST pickup point (proposed, not real)', date: '2027-01-16', time: '17:00', oneWayKm: 230, costPerKm: 0.6, otherFixed: 100, handling: 2, safetyPct: 10, noShowPct: 10, status: 'collecting', fulfilment: 'dedicated' }],
+      reservations: [], pledges: [] })); return 1`;
+    await b.goto(SITE); await ev(`localStorage.clear()`); await ev(seed); await b.goto('about:blank'); await b.goto(SITE + '?mode=pilot'); await b.sleep(900);
+    const t = await ev(`return document.getElementById('p-discover').textContent`);
+    assert(/منتج تجريبي أ \(ليس نشاطًا حقيقيًا\)/.test(t) && /تمر خلاص، 1 كغ \(تجريبي\)/.test(t) && /نقطة استلام تجريبية \(مقترحة، ليست حقيقية\)/.test(t) && /ليوا \(تجريبي\)/.test(t), t.slice(0, 400));
+    assert(!/TEST Producer|Khalas dates, 1 kg|TEST pickup|Liwa \(test\)/.test(t), 'English TEST label left');
+    const x = await ev(`const c = document.querySelector('.cutoff'), d = c.querySelector('.cut-date'); return [getComputedStyle(c).display, getComputedStyle(d, '::before').content, getComputedStyle(document.querySelector('.tag.summer .tag-season'), '::before').content]`);
+    assert(x[0] === 'block' && x[1] === '" · "' && x[2] === '" · "', JSON.stringify(x));
+    await b.goto('about:blank'); await b.goto(SITE + '?mode=pilot&lang=en'); await b.sleep(900);
+    assert(/TEST Producer A \(not a real business\)/.test(await ev(`return document.getElementById('p-discover').textContent`)), 'English mode lost the English TEST label');
+  });
+
   await R.t('No uncaught JavaScript errors during the run', async () => { assert(b.errors.length === 0, b.errors.join(' | ')); });
 } finally {
   const out = R.print(); await b.close(); server.kill(); process.exitCode = out.failed ? 1 : 0;

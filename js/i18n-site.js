@@ -616,12 +616,29 @@
   const isDemo = () => { const b = document.getElementById('modebar'); return !!(b && b.classList.contains('demo')); };
   function demoSub(s) { let o = s; for (const k of DEMO_KEYS) if (o.indexOf(k) >= 0) o = o.split(k).join(DEMO_SUB[k]); return o; }
 
+  /* v1.0.3: the shared pilot's clearly labelled TEST rows (entered in Supabase in English, 13 Dec). In Arabic they read as
+   * Arabic and stay labelled as test data. Only these exact labels: anything a real producer types is shown as written. */
+  const PILOT_SUB = {
+    'TEST Producer A (not a real business)': 'منتج تجريبي أ (ليس نشاطًا حقيقيًا)',
+    'TEST Producer B (not a real business)': 'منتج تجريبي ب (ليس نشاطًا حقيقيًا)',
+    'TEST pickup point (proposed, not real)': 'نقطة استلام تجريبية (مقترحة، ليست حقيقية)',
+    'Khalas dates, 1 kg (test)': 'تمر خلاص، 1 كغ (تجريبي)',
+    'Sidr honey, 250 g (test)': 'عسل السدر، 250 غرام (تجريبي)',
+    'Date syrup, 500 ml (test)': 'دبس التمر، 500 مل (تجريبي)',
+    'Fresh rutab, 2 kg (test, summer)': 'رطب طازج، 2 كغ (تجريبي)',
+    'Fresh rutab, 5 kg (test, summer)': 'رطب طازج، 5 كغ (تجريبي)',
+    'Liwa (test)': 'ليوا (تجريبي)'
+  };
+  const PILOT_KEYS = Object.keys(PILOT_SUB).sort((a, b) => b.length - a.length);
+  function pilotSub(s) { let o = s; for (const k of PILOT_KEYS) if (o.indexOf(k) >= 0) o = o.split(k).join(PILOT_SUB[k]); return o; }
+
   function tr(s, attr) {
     const mm = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); const core = mm[2].replace(/\s+/g, ' ');
     if (!core || !/[A-Za-z]/.test(core)) return null;
     let out = EXACT[core];
     let c = core;
     if (out == null && isDemo()) { out = DEMO_EXACT[core]; if (out == null) { c = demoSub(core); if (c !== core) out = EXACT[c]; } }
+    else if (out == null) { c = pilotSub(core); if (c !== core) out = EXACT[c]; }
     if (out == null) out = tpl(c, attr);
     if (out == null) for (const [re, f, only] of PATTERNS) { if (only === 'attr' && !attr) continue; const m = re.exec(c); if (m) { out = f(m); if (out != null) break; } }
     if (out == null && c !== core) out = c;
