@@ -3,7 +3,7 @@
 **A shared delivery network for Al Dhafra's family businesses, turning festival visitors into potential year-round customers.**
 
 [![tests](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml/badge.svg)](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml)
-![version](https://img.shields.io/badge/version-1.3.0-214E3B)
+![version](https://img.shields.io/badge/version-1.3.1-214E3B)
 ![languages](https://img.shields.io/badge/languages-Arabic%20%7C%20English-C5A059)
 ![licence](https://img.shields.io/badge/licence-MIT-555)
 
@@ -11,7 +11,7 @@
 
 **Tasted it in Liwa? Pick it up in your city.** Festival visitors reserve dates, honey and crafts from several Al Dhafra family producers for one shared **city run** (for example Liwa → Dubai). The run only goes ahead when the reservations really cover the cost of the trip, the producer confirms stock and every buyer reconfirms. No payment in the app, no names, no phone numbers.
 
-Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE · version 1.3.0 (19 Dec 2026, final release for submission)
+Tatweer Hackathon Edition 2 · Track 2: Community · solo builder · Al Dhafra, UAE · version 1.3.1 (19 Dec 2026, final release for submission)
 
 ## 2. Live link
 
@@ -174,7 +174,7 @@ node --test tests/*.test.js          # money, journey and Stay connected rules
 node tests/v11-l10n-acceptance.mjs   # any browser suite in tests/*.mjs runs the same way (Node 22 + Chrome)
 ```
 
-Results for v1.3.0 (19 Dec 2026), with exact numbers per suite: [docs/testing.md](docs/testing.md) §3q. 86 unit tests, thirteen browser suites in headless Chrome with 265 tests (including the Arabic sweep, the v1.2 innovation suite, the v1.3 release suite and the two-phone test against the real `schema.sql` on local PostgreSQL 16) and 92 SQL checks, all passing. One browser test is **not run** because it needs the real Supabase project. Tested in headless Chrome at 320–1440 px in English and Arabic; real phones only in the 15 Dec user test.
+Results for v1.3.1 (19 Dec 2026), with exact numbers per suite: [docs/testing.md](docs/testing.md) §3r. 86 unit tests, thirteen browser suites in headless Chrome with 271 tests (including the Arabic sweep, the v1.2 innovation suite, the v1.3 release suite and the two-phone test against the real `schema.sql` on local PostgreSQL 16) and 92 SQL checks, all passing. One browser test is **not run** because it needs the real Supabase project. Tested in headless Chrome at 320–1440 px in English and Arabic; real phones only in the 15 Dec user test.
 
 ## 15. Limitations
 

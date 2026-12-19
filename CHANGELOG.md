@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.1 (19 Dec 2026) · Stability fix: guided tour checks the real demo state
+- The 60-second tour now checks the demo data before it starts. If this phone already has a Dubai reservation, or the Dubai trip is already at its estimated target, or the trip no longer takes reservations, it does not tell the "one more product unlocks the trip" story. It says why and offers "Restart demonstration" (two taps, erases only this phone's demo changes) or "Keep my demo and exit". Pilot data is never touched; the tour never opens in Pilot.
+- Step 2 reserves through the same code as the Reserve button and moves on only when the reservation really exists (no fixed 900 ms wait). If it fails, the tour stays on step 2 with a clear note. Going back to step 2 after reserving shows "Next", so no second reservation is attempted.
+- Steps 3 and 4 describe what is really on screen: if there is no missing piece or no second-family suggestion because the trip already reaches its target, they say so.
+- Repeated tours and Escape handled; Arabic for every new line.
+- `tests/v14-release-acceptance.mjs`: 6 new regression tests (existing Dubai reservation with the trip at 100%, trip at 100% from other visitors, two-tap restart, failed and successful reservation without fixed waits, Previous/repeat, never in Pilot). v14 is in `.github/workflows/tests.yml`.
+- Cache version 1.3.1. No change to money rules, data or other features.
+
 ## 1.3.0 (19 Dec 2026) · Final release: simpler home page, Two families, journey at a glance, 60-second tour
 Product polish for submission. No new money rule, no database change, nothing removed: features were re-ordered, folded or moved one tap deeper.
 

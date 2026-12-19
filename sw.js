@@ -5,7 +5,7 @@
  * It only handles this site's own files. Requests to the shared database (Supabase) are never cached here;
  * the app keeps its own read-only snapshot of public run data for offline viewing (see js/app.js, SNAP_KEY).
  */
-const CACHE = 'liwa365-v1.3.0';
+const CACHE = 'liwa365-v1.3.1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'config.js', 'js/lang.js', 'data/demo.js', 'js/finance.js', 'js/art-assets.js', 'js/art-products.js', 'js/box.js', 'js/scene.js', 'js/postcard.js', 'js/journey.js', 'js/intelligence.js',
   'js/vendor/qrcode.js', 'js/art.js', 'js/data.js', 'js/app.js', 'js/i18n-site.js', 'js/assist-i18n.js', 'js/assist.js', 'icon.svg', 'manifest.webmanifest',
   'fonts/manrope-latin-wght-normal.woff2', 'fonts/manrope-latin-ext-wght-normal.woff2', 'fonts/playfair-display-latin-600-normal.woff2', 'fonts/playfair-display-latin-400-italic.woff2',

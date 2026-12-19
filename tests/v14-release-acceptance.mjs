@@ -169,6 +169,81 @@ try {
     await click('#tourExit', 200);
   });
 
+  /* ---------------- v1.3.1 regression: tour vs the real demo state ---------------- */
+  const tourInfo = () => ev(`return [window.__lw.tourStep, document.getElementById('tour').hidden, document.getElementById('tourTitle')?.textContent || '', document.getElementById('tour').textContent.replace(/\\s+/g, ' '),
+    window.__lw.mine.all().length, window.__lw.db.reservations.filter(r => r.runId === 'demo-dxb' && r.status !== 'cancelled').length, window.__lw.journey('demo-dxb').pct]`);
+  const waitFor = async (js, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await ev(`return !!(${js})`)) return Date.now() - t0; await b.sleep(50); } return -1; };
+  await R.t('Regression: with an existing Dubai reservation (trip at 100%) the tour does not start its story; it explains why and offers a two-tap restart, and "keep" erases nothing', async () => {
+    await fresh(SITE + '?lang=en&mode=demo#product=demo-khalas'); await reserveKhalasDubai();
+    await click('#prodDone [data-tmadd]', 800); // the reviewer's case: Dubai already at 100% with this phone's box
+    const before = await tourInfo();
+    await ev(`window.__lw.sub('discover')`); await b.sleep(200); await click('#btnTour', 500);
+    const x = await tourInfo();
+    assert(before[6] >= 100 && x[0] === -2 && !x[1] && x[2] === 'This demo already has changes' && /already has a reservation on the Dubai trip/.test(x[3]) && !/Missing Piece|Two families/.test(x[3]), JSON.stringify([before, x]));
+    assert(x[4] === before[4] && x[5] === before[5] && x[6] === before[6], 'state changed by opening the tour');
+    await click('#tourCancel', 300);
+    const y = await tourInfo();
+    assert(y[0] === -1 && y[1] && y[4] === before[4] && y[5] === before[5] && y[6] === before[6], 'keep changed data: ' + JSON.stringify(y));
+    await click('#btnTour', 400); await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await b.sleep(200);
+    const z = await tourInfo(); assert(z[0] === -1 && z[1] && z[4] === before[4], JSON.stringify(z));
+  });
+  await R.t('Regression: restart from the check needs two taps, then the tour starts at step 1 on the original demo (Dubai 65%, no reservation)', async () => {
+    await click('#btnTour', 400);
+    await click('#tourRestart', 300);
+    const mid = await tourInfo();
+    assert(mid[0] === -2 && mid[4] === 1 && /Tap again/.test(await $t('#tourRestart')), JSON.stringify(mid));
+    await click('#tourRestart', 200);
+    assert(await waitFor(`window.__lw.tourStep === 0`) >= 0, 'restart did not reach step 1');
+    const after = await tourInfo();
+    assert(after[2] === 'Discover a Liwa product' && after[4] === 0 && after[6] === 65, JSON.stringify(after));
+    await click('#tourExit', 200);
+  });
+  await R.t('Regression: Dubai already at 100% from other visitors (none from this phone) also stops the story before step 1', async () => {
+    await fresh(SITE + '?lang=en&mode=demo');
+    await ev(`window.__lw.openRun('demo-dxb')`); await b.sleep(400); await click('#runDetail [data-add="demo-honey:1"]', 600); await click('#runDetail [data-add="demo-honey:1"]', 600);
+    await click('#btnReserve', 900); await ev(`window.__lw.mine.clear()`);
+    await ev(`window.__lw.sub('discover')`); await b.sleep(200); await click('#btnTour', 500);
+    const x = await tourInfo();
+    assert(x[6] >= 100 && x[4] === 0 && x[0] === -2 && /already at its estimated target/.test(x[3]), JSON.stringify(x));
+    await click('#tourCancel', 200);
+  });
+  await R.t('Regression: step 2 moves on only once the reservation really exists; a failed reservation keeps the tour on step 2 with a clear note', async () => {
+    await fresh(SITE + '?lang=en&mode=demo'); await click('#btnTour', 500); await click('#tourNext', 500);
+    await ev(`window.__lw.__orig = window.__lw.api.createReservation; window.__lw.api.createReservation = async () => { throw new Error('Network error (test)'); }`);
+    await ev(`document.getElementById('tourNext').click()`);
+    await waitFor(`!document.getElementById('tourNext').disabled && document.querySelector('#tour .tour-warn')`);
+    const f = await tourInfo();
+    assert(f[0] === 1 && /did not go through/.test(f[3]) && f[4] === 0, JSON.stringify(f));
+    await ev(`window.__lw.api.createReservation = window.__lw.__orig`);
+    const n0 = await ev(`return window.__lw.db.reservations.length`);
+    await ev(`document.getElementById('tourNext').click()`); // no fixed sleep: poll for step 3
+    const ms = await waitFor(`window.__lw.tourStep === 2`);
+    const ok = await ev(`const m = window.__lw.mine.all().find(x => x.type === 'reservation'); return [!!m && window.__lw.db.reservations.some(r => r.id === m.id && r.runId === 'demo-dxb'), window.__lw.db.reservations.length]`);
+    assert(ms >= 0 && ok[0] && ok[1] === n0 + 1 && !(await ev(`return !!document.querySelector('#tour .tour-warn')`)), JSON.stringify([ms, ok, n0]));
+  });
+  await R.t('Regression: each step describes the real state; Previous to step 2 shows "Next" (no second reservation); a repeated tour asks for a restart', async () => {
+    const s3 = await tourInfo();
+    assert(/suggests the cheapest real products/.test(s3[3]) && await ev(`return !!document.querySelector('#prodDone .missing-piece')`), s3[3]);
+    await click('#tourPrev', 500);
+    const s2 = await tourInfo();
+    assert(s2[0] === 1 && /Your Dubai reservation is made/.test(s2[3]) && (await $t('#tourNext')) === 'Next', JSON.stringify(s2));
+    const n = s2[5]; await click('#tourNext', 600);
+    assert((await tourInfo())[5] === n, 'a second reservation was made');
+    await click('#tourNext', 500); await click('#prodDone [data-tmadd]', 900); await click('#tourPrev', 400); await click('#tourNext', 500);
+    const s4 = await tourInfo();
+    const hasTm = await ev(`return !!document.querySelector('#prodDone .tripmaker [data-tmadd]')`);
+    assert(s4[6] >= 100 && (hasTm || !/can bring the Dubai trip to its estimated target/.test(s4[3])), JSON.stringify([hasTm, s4]));
+    await click('#tourExit', 200); await ev(`window.__lw.sub('discover')`); await b.sleep(200);
+    await click('#btnTour', 400);
+    assert((await tourInfo())[0] === -2, 'repeated tour started the story on changed data');
+    await click('#tourCancel', 200);
+  });
+  await R.t('Regression: the tour never runs on Pilot data, even when started by the hook', async () => {
+    await fresh(SITE + '?lang=en&mode=pilot');
+    await ev(`window.__lw.tour(0)`); await b.sleep(300);
+    assert(await ev(`return window.__lw.tourStep === -1 && document.getElementById('tour').hidden`), 'tour opened in pilot');
+  });
+
   /* ---------------- Arabic ---------------- */
   await R.t('Arabic: home page, product grid, Trip Receipt with Two families, producer glance, My Box and every tour step have no English left', async () => {
     await fresh(SITE + '?mode=demo');
@@ -186,6 +261,9 @@ try {
     await toDxbOverview(); await ev(`document.querySelector('#ovGlance details').open = true`);
     left.push(...(await ev(LEFT('#ovGlance'))).map(x => 'glance: ' + x));
     await click('#n-visitor', 300); await ev(`window.__lw.tour(0)`); await b.sleep(600);
+    left.push(...(await ev(LEFT('#tour'))).map(x => 'tour check: ' + x));
+    assert(/هذا العرض التجريبي فيه تغييرات بالفعل/.test(await $t('#tour')), 'Arabic tour check missing');
+    await click('#tourRestart', 200); await click('#tourRestart', 1500);
     for (let i = 0; i < 6; i++) { left.push(...(await ev(LEFT('#tour'))).map(x => 'tour ' + (i + 1) + ': ' + x)); if (i < 5) await click('#tourNext', i === 1 ? 1400 : 700); }
     left.push(...(await ev(LEFT('#tour'))).map(x => 'tour end: ' + x));
     const tt = await $t('#tour'); await click('#tourExit', 200);

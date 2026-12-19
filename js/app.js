@@ -30,7 +30,7 @@
 
   /* ---------------- mode ---------------- */
   async function setMode(m) {
-    if (m !== 'demo' && tourStep >= 0) tourEnd();
+    if (m !== 'demo' && tourStep !== -1) tourEnd();
     mode = m; LiwaData.safeStore.set(MODE_KEY, m);
     api = LiwaData.makeAdapter(m); mine = LiwaData.Mine(m);
     $('m-demo').setAttribute('aria-pressed', m === 'demo'); $('m-pilot').setAttribute('aria-pressed', m === 'pilot');
@@ -1796,62 +1796,133 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
   /* ---------------- v1.3 "Take a 60-second tour" (Demo only) ----------------
      Six steps that drive the real screens. It never runs in Pilot, never pays or sends anything, and its only change is
      the one demo reservation the visitor asks for in step 2. "Restart demonstration" asks twice before it erases. */
-  let tourStep = -1;
+  let tourStep = -1, tourBusy = false, tourNote = '';
   const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tourScroll = el => { if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 120), behavior: reduceMotion() ? 'auto' : 'smooth' }); };
+  const TOUR_RUN = 'demo-dxb', TOUR_PRODUCT = 'demo-khalas';
+  /** v1.3.1: what the demo looks like right now, read from the real data (never from what the tour assumes). */
+  function tourState() {
+    const run = db.runs.find(r => r.id === TOUR_RUN);
+    const mineRes = mine.all().filter(m => m.type === 'reservation' && m.runId === TOUR_RUN)
+      .filter(m => { const r = db.reservations.find(x => x.id === m.id); return r && r.status !== 'cancelled'; });
+    const pct = run ? LJ.journeyState(run, analyse(run)).pct : 0;
+    const own = productDone && productDone.runId === TOUR_RUN && mineRes.some(m => m.id === productDone.id);
+    return { run, mineRes, pct, own, product: prodOf(TOUR_PRODUCT) };
+  }
+  /** Why the six-step story cannot be told on this phone's demo data as it is ('' = it can). */
+  function tourProblem() {
+    const t = tourState();
+    if (!t.run || !t.product) return 'The demo data on this phone is missing the Dubai trip or the Khalas dates.';
+    if (t.mineRes.length) return 'This phone already has a reservation on the Dubai trip, so the tour cannot show a new one being made.';
+    if (t.pct >= 100) return 'The Dubai trip is already at its estimated target, so the tour cannot show how one more product helps it get there.';
+    if (t.run.status !== 'collecting') return 'The Dubai trip is no longer taking reservations in this demo.';
+    return '';
+  }
   const TOUR = [
-    { t: 'Discover a Liwa product', d: 'A visitor tasted Khalas dates at the festival and scanned the stall card. This is the same product, from the same family.',
-      run() { openProduct('demo-khalas'); } },
-    { t: 'Reserve for pickup in Dubai', d: 'Choose the Dubai trip and reserve. Nothing is paid today: you pay the producer at pickup, only if the trip goes ahead.', next: 'Reserve for me',
-      run() { if (productId !== 'demo-khalas') openProduct('demo-khalas'); const q = () => document.querySelector('input[name=prodRun][value="demo-dxb"]'); if (q() && !productDone) q().click(); const r = q(); tourScroll(productDone ? $('prodDone') : (r && (r.closest('label') || r)) || $('btnProdReserve')); },
-      async leave() { if (!productDone && $('btnProdReserve')) { $('btnProdReserve').click(); await new Promise(r => setTimeout(r, 900)); } } },
-    { t: 'The Missing Piece', d: 'The app checks what this trip still needs and suggests the cheapest real products that would close the gap. Nothing is added unless you tap.',
+    { t: 'Discover a Liwa product', d: () => 'A visitor tasted Khalas dates at the festival and scanned the stall card. This is the same product, from the same family.',
+      run() { openProduct(TOUR_PRODUCT); } },
+    { t: 'Reserve for pickup in Dubai',
+      d: () => (tourState().own ? 'Your Dubai reservation is made. Nothing was paid: you pay the producer at pickup, only if the trip goes ahead.' : 'Choose the Dubai trip and reserve. Nothing is paid today: you pay the producer at pickup, only if the trip goes ahead.'),
+      next: () => (tourState().own ? 'Next' : 'Reserve for me'),
+      run() { if (productId !== TOUR_PRODUCT) openProduct(TOUR_PRODUCT); const q = () => document.querySelector(`input[name=prodRun][value="${TOUR_RUN}"]`); if (q() && !productDone) q().click(); const r = q(); tourScroll(productDone ? $('prodDone') : (r && (r.closest('label') || r)) || $('btnProdReserve')); },
+      /* Reserve through the same code as the button, then check the reservation really exists before moving on. */
+      async leave() {
+        if (tourState().own) return true;
+        const p = prodOf(TOUR_PRODUCT), run = db.runs.find(r => r.id === TOUR_RUN);
+        if (!p || !run || productId !== TOUR_PRODUCT) return false;
+        productRunId = TOUR_RUN;
+        await reserveProduct(p, run);
+        return !!tourState().own;
+      } },
+    { t: 'The Missing Piece',
+      d: () => (document.querySelector('#prodDone .missing-piece') ? 'The app checks what this trip still needs and suggests the cheapest real products that would close the gap. Nothing is added unless you tap.'
+        : 'With your box the Dubai trip already reaches its estimated target, so there is no missing piece to suggest. The producer still reviews it before anything is confirmed.'),
       run() { const m = document.querySelector('#prodDone .missing-piece'); if (m) m.open = true; tourScroll(m || $('prodDone')); } },
-    { t: 'Two families. One journey.', d: 'One more product from another Liwa family can bring the Dubai trip to its estimated target. Keeping only your dates is an equal choice.',
+    { t: 'Two families. One journey.',
+      d: () => (document.querySelector('#prodDone .tripmaker [data-tmadd]') && tourState().pct < 100 ? 'One more product from another Liwa family can bring the Dubai trip to its estimated target. Keeping only your dates is an equal choice.'
+        : 'No second product is suggested here, because the Dubai trip already reaches its estimated target with the boxes it has.'),
       run() { tourScroll(document.querySelector('#prodDone .tripmaker') || $('prodDone')); } },
-    { t: 'What the producer sees', d: 'Five answers first: reservations, what to prepare, whether the trip is worth it, what holds it back, and the next step. The transport comparison shows the Invisible Passenger: an existing journey costs only its detour.',
-      run() { go('producer'); selectRun('demo-dxb'); showPTab('overview'); tourScroll($('ovGlance')); } },
-    { t: 'Come back for the summer harvest', d: 'Register interest in summer rutab at no cost, and seal a note in a time capsule that opens on 1 July on this phone.',
+    { t: 'What the producer sees', d: () => 'Five answers first: reservations, what to prepare, whether the trip is worth it, what holds it back, and the next step. The transport comparison shows the Invisible Passenger: an existing journey costs only its detour.',
+      run() { go('producer'); selectRun(TOUR_RUN); showPTab('overview'); tourScroll($('ovGlance')); } },
+    { t: 'Come back for the summer harvest', d: () => 'Register interest in summer rutab at no cost, and seal a note in a time capsule that opens on 1 July on this phone.',
       run() { sub('pledge'); const c = $('tcOpt'); if (c) { c.open = true; tourScroll(c); } else window.scrollTo(0, 0); } }
   ];
+  const restartBtn = () => '<p class="tour-reset"><button type="button" class="linkbtn" id="tourRestart">Restart demonstration</button></p>';
   function tourHtml() {
     const s = TOUR[tourStep], last = tourStep === TOUR.length - 1, n = TOUR.length;
     const changed = mine.all().length > 0;
     return `<div class="tour-in"><div class="tour-top"><p class="kicker">Step ${tourStep + 1} of ${n}</p>
       <button type="button" class="tour-x" id="tourExit" aria-label="Exit the tour">×</button></div>
-      <h2 id="tourTitle" tabindex="-1">${esc(s.t)}</h2><p>${esc(s.d)}</p>
+      <h2 id="tourTitle" tabindex="-1">${esc(s.t)}</h2><p>${esc(s.d())}</p>
+      ${tourNote ? `<p class="tour-warn" role="alert">${esc(tourNote)}</p>` : ''}
       ${tourStep === 4 ? '<p><button type="button" class="linkbtn" id="tourPass">See the Invisible Passenger</button></p>' : ''}
       <div class="tour-nav"><button type="button" class="btn ghost small" id="tourPrev"${tourStep === 0 ? ' disabled' : ''}>Previous</button>
-        <button type="button" class="btn primary small" id="tourNext">${last ? 'Finish' : esc(s.next || 'Next')}</button></div>
-      ${changed ? '<p class="tour-reset"><button type="button" class="linkbtn" id="tourRestart">Restart demonstration</button></p>' : ''}
+        <button type="button" class="btn primary small" id="tourNext">${last ? 'Finish' : esc(s.next ? s.next() : 'Next')}</button></div>
+      ${changed ? restartBtn() : ''}
       <p class="fine">Demo only: fictional producers and numbers. Nothing is paid or sent.</p></div>`;
   }
+  /** Shown instead of step 1 when the demo data would make the story untrue. Nothing is erased without two taps. */
+  function tourCheckHtml(why) {
+    return `<div class="tour-in"><div class="tour-top"><p class="kicker">Before the tour</p>
+      <button type="button" class="tour-x" id="tourExit" aria-label="Exit the tour">×</button></div>
+      <h2 id="tourTitle" tabindex="-1">This demo already has changes</h2><p>${esc(why)}</p>
+      <p>Restart the demonstration to follow the tour from the start. This erases only your demo changes on this phone. Pilot data is never touched.</p>
+      <div class="tour-nav"><button type="button" class="btn ghost small" id="tourCancel">Keep my demo and exit</button>
+        <button type="button" class="btn primary small" id="tourRestart">Restart demonstration</button></div>
+      <p class="fine">Demo only: fictional producers and numbers. Nothing is paid or sent.</p></div>`;
+  }
+  function bindRestart() {
+    if (!$('tourRestart')) return;
+    $('tourRestart').addEventListener('click', async e => {
+      const b = e.currentTarget; if (tourBusy) return;
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to erase your demo changes on this phone'; return; }
+      if (mode !== 'demo') { tourEnd(); return; }
+      tourBusy = true;
+      try { await api.reset(); mine.clear(); productDone = null; productId = null; productRunId = null; productQty = 1; await reload(); }
+      finally { tourBusy = false; }
+      toast('Demonstration restarted. The demo data is back to its original state.'); tourStep = -1; tourGo(0, true);
+    });
+  }
   async function tourGo(i, focus) {
+    if (mode !== 'demo' || tourBusy) { if (mode !== 'demo') tourEnd(); return; }
+    const box = $('tour');
+    if (tourStep < 0 && i === 0) { // starting (or restarting): check the real demo state first
+      const why = tourProblem();
+      if (why) {
+        tourStep = -2; box.hidden = false; document.body.classList.add('touring'); box.innerHTML = tourCheckHtml(why);
+        $('tourExit').addEventListener('click', tourEnd); $('tourCancel').addEventListener('click', tourEnd); bindRestart();
+        if (focus) { try { $('tourTitle').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+        return;
+      }
+    }
+    if (tourStep === -2) return;
+    tourNote = '';
+    if (tourStep >= 0 && i > tourStep && TOUR[tourStep].leave) {
+      tourBusy = true; const nb = $('tourNext'); if (nb) nb.disabled = true;
+      let ok = false; try { ok = await TOUR[tourStep].leave(); } catch (e) { ok = false; } finally { tourBusy = false; }
+      if (!ok) { tourNote = 'The reservation did not go through, so the tour stays on this step. The message on the page says why.'; i = tourStep; }
+    }
     if (mode !== 'demo') { tourEnd(); return; }
-    if (tourStep >= 0 && i > tourStep && TOUR[tourStep].leave) await TOUR[tourStep].leave();
     tourStep = Math.max(0, Math.min(TOUR.length - 1, i));
-    const box = $('tour'); box.hidden = false; document.body.classList.add('touring');
+    box.hidden = false; document.body.classList.add('touring');
     TOUR[tourStep].run();
     box.innerHTML = tourHtml();
     $('tourExit').addEventListener('click', tourEnd);
     $('tourPrev').addEventListener('click', () => tourGo(tourStep - 1, true));
     $('tourNext').addEventListener('click', () => (tourStep === TOUR.length - 1 ? tourEnd() : tourGo(tourStep + 1, true)));
     if ($('tourPass')) $('tourPass').addEventListener('click', () => showPTab('intel', 'passenger'));
-    if ($('tourRestart')) $('tourRestart').addEventListener('click', async e => {
-      const b = e.target; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to erase your demo changes on this phone'; return; }
-      await api.reset(); mine.clear(); productDone = null; productId = null; await reload(); toast('Demonstration restarted. The demo data is back to its original state.'); tourGo(0, true);
-    });
+    bindRestart();
     if (focus) { try { $('tourTitle').focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   }
   function tourEnd() {
     const box = $('tour'); if (box) { box.hidden = true; box.innerHTML = ''; }
-    document.body.classList.remove('touring'); tourStep = -1;
+    document.body.classList.remove('touring'); tourStep = -1; tourNote = '';
     const b = $('btnTour'); if (b && !$('v-visitor').hidden) { try { b.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourStep >= 0) tourEnd(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourStep !== -1) tourEnd(); });
   document.addEventListener('toggle', e => { const d = e.target; if (d && d.classList && d.classList.contains('more-acts')) mOpen[d.dataset.mid] = d.open; }, true);
 
-  window.__lw = { tour: i => tourGo(i || 0, true), tourEnd: () => tourEnd(), get tourStep() { return tourStep; }, a6CardDoc: id => a6CardDoc(prodOf(id)), pilotNumbers: () => pilotNumbers(), sub, openRun, openProducer, openProduct, productUrl, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
+  window.__lw = { tour: i => tourGo(i || 0, true), tourProblem: () => tourProblem(), tourEnd: () => tourEnd(), get tourStep() { return tourStep; }, a6CardDoc: id => a6CardDoc(prodOf(id)), pilotNumbers: () => pilotNumbers(), sub, openRun, openProducer, openProduct, productUrl, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
   document.body.insertAdjacentHTML('afterbegin', Art.SYMBOLS);
   $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = window.LiwaScene ? window.LiwaScene.hero() : Art.hero();
   bind(); go('visitor'); sub('discover');

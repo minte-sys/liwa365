@@ -813,6 +813,19 @@
   });
   Object.assign(TPL, { 'Step # of #': 'الخطوة #1 من #2' });
   Object.assign(EXACT, { 'More options': 'خيارات أخرى', 'Cancel reservation': 'ألغِ الحجز' });
+  Object.assign(EXACT, { // v1.3.1 tour state check
+    'Before the tour': 'قبل الجولة', 'This demo already has changes': 'هذا العرض التجريبي فيه تغييرات بالفعل',
+    'The demo data on this phone is missing the Dubai trip or the Khalas dates.': 'البيانات التجريبية على هذا الهاتف تنقصها رحلة دبي أو تمر الخلاص.',
+    'This phone already has a reservation on the Dubai trip, so the tour cannot show a new one being made.': 'يوجد على هذا الهاتف حجز في رحلة دبي بالفعل، لذلك لا تستطيع الجولة أن تعرض إنشاء حجز جديد.',
+    'The Dubai trip is already at its estimated target, so the tour cannot show how one more product helps it get there.': 'رحلة دبي بلغت هدفها التقديري بالفعل، لذلك لا تستطيع الجولة أن تعرض كيف يساعدها منتج إضافي على الوصول إليه.',
+    'The Dubai trip is no longer taking reservations in this demo.': 'رحلة دبي لم تعد تقبل الحجوزات في هذا العرض التجريبي.',
+    'Restart the demonstration to follow the tour from the start. This erases only your demo changes on this phone. Pilot data is never touched.': 'أعد العرض التجريبي من البداية لتتابع الجولة من أولها. هذا يمسح تغييراتك التجريبية على هذا الهاتف فقط، ولا يمس بيانات التجربة الحية أبدًا.',
+    'Keep my demo and exit': 'احتفظ بعرضي واخرج',
+    'Your Dubai reservation is made. Nothing was paid: you pay the producer at pickup, only if the trip goes ahead.': 'تم حجزك في رحلة دبي. لم يُدفع شيء: تدفع للمنتِج عند الاستلام، فقط إذا انطلقت الرحلة.',
+    'With your box the Dubai trip already reaches its estimated target, so there is no missing piece to suggest. The producer still reviews it before anything is confirmed.': 'مع صندوقك تبلغ رحلة دبي هدفها التقديري بالفعل، فلا توجد قطعة ناقصة لاقتراحها. ما زال المنتِج يراجعها قبل تأكيد أي شيء.',
+    'No second product is suggested here, because the Dubai trip already reaches its estimated target with the boxes it has.': 'لا يُقترح هنا منتج ثانٍ، لأن رحلة دبي تبلغ هدفها التقديري بالفعل بالصناديق التي لديها.',
+    'The reservation did not go through, so the tour stays on this step. The message on the page says why.': 'لم يتم الحجز، لذلك تبقى الجولة في هذه الخطوة. الرسالة على الصفحة توضح السبب.'
+  });
   function tr(s, attr) {
     const mm = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); const core = mm[2].replace(/\s+/g, ' ');
     if (!core || !/[A-Za-z]/.test(core)) return null;
