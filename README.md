@@ -1,7 +1,7 @@
 # Liwa365 — Liwa Runs
 
 [![tests](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml/badge.svg)](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml)
-![version](https://img.shields.io/badge/version-1.1.1-214E3B)
+![version](https://img.shields.io/badge/version-1.2.0-214E3B)
 ![languages](https://img.shields.io/badge/languages-Arabic%20%7C%20English-C5A059)
 ![licence](https://img.shields.io/badge/licence-MIT-555)
 
@@ -45,6 +45,11 @@ Who it is for:
 3. Many small orders from **several producers** share one trip. The producer console shows **break-even** from contribution margin (price − unit cost − packaging − handling), not revenue, and compares a dedicated trip, the producer's own journey, a courier and waiting.
 4. A run moves Collecting → Producer review → Customer reconfirmation → Approved → Scheduled → Completed (or Cancelled). Reaching 100% never confirms delivery by itself.
 5. For summer rutab, the visitor **registers interest** instead (not an order), so producers see July demand in December.
+6. **The Missing Piece** (v1.2): when a run is short, the box shows up to three small combinations of this run's products that would bring it to its target. Each one is re-checked with the same break-even engine before it is shown, ranked by the lowest extra spend, and added only if the visitor taps Add. "Keep my current box" is just as visible. Shown in Demo and to the organiser; in the shared pilot visitors have no cost data, so they keep the server's "about N more orders" line.
+7. **Invisible Passenger** (v1.2): the organiser can declare a journey that happens anyway (city, date, space, detour, extra cost, cool transport). The console compares A a dedicated trip, B that journey (extra costs only), C a courier and D waiting, lists what still needs confirming, blocks the journey when it is full, too late or not cool enough, and re-checks the run when the journey is cancelled. Visitors see at most one line: "An existing journey may help bring this run to your city."
+8. **Liwa Time Capsule** (v1.2): in the Harvest tab a visitor can seal a private note for the rutab season, with or without registering interest. The note stays only in that browser, opens on 1 July (or early on request), can be deleted, and has a calendar reminder that holds no note or reference. It says plainly which of general season / producer listing / interest / reservation / purchase is true.
+9. **With / without my box** (v1.2): in My Box, a reservation can show the same run with and without that box (same engine, same van). If the run was already at its target without it, it says so instead of claiming the box made the trip happen.
+10. **What if?** (v1.2, producer console): a simulator for extra similar orders, a price change, cost per km, safety margin and fulfilment option. It works on copies only, is labelled "Simulation only", never saves, and has a reset.
 
 ## 6. 60-second judge walkthrough
 
@@ -83,6 +88,8 @@ On 15 Dec two friends tested the live pilot on their own iPhones ([record](docs/
 
 Not from the testers, my own decision before the deadline: **v1.1 visual upgrade** (artwork and animation only, no change to money, reservations or data): richer product illustrations, a 2.5D Liwa Box that fills and seals, a golden-hour Liwa hero, a van that follows the road to a traditional gate that stays closed until the producer reviews, city skylines, a Trip Receipt picture where two makers' tracks meet, and a downloadable "From Liwa, with love." postcard with no reservation code in it. Optional painted-image slots and prompts: [art/products/README.md](art/products/README.md).
 
+Also my own decision, not from the testers: **v1.2 innovation features** (section 5, items 6–10): The Missing Piece, Invisible Passenger, the Liwa Time Capsule, "with / without my box" and the What if? simulator. They all use the existing break-even engine and add no new money rule. The database change for Invisible Passenger is a separate migration file ([supabase/migration-v1.2-invisible-passenger.sql](supabase/migration-v1.2-invisible-passenger.sql)); the app still works on the old database without it.
+
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
 ## 9. Real-user testing evidence
@@ -104,7 +111,9 @@ Most festival projects reconnect visitors and sellers on WhatsApp or a marketpla
 - **break-even-gated pooled runs**: a run goes ahead only if the reservations cover the trip, with a safety margin and two no-show cases;
 - **producer approval and buyer reconfirmation** before anything is prepared;
 - the **Trip Receipt**: one item from a second maker can close the gap, shown with both totals before anything changes;
-- **winter-to-summer interest** for rutab, so December visitors connect to July supply.
+- **winter-to-summer interest** for rutab, so December visitors connect to July supply;
+- **The Missing Piece**: suggestions that are verified to close a shared trip's gap, never just "you may also like";
+- **Invisible Passenger**: a journey that already happens counts only for its extra cost, compared side by side with a dedicated trip, and is re-checked when it is cancelled.
 
 Full comparison, including names I could not verify: [docs/existing-solutions.md](docs/existing-solutions.md).
 
@@ -155,7 +164,7 @@ node --test tests/*.test.js          # money, journey and Stay connected rules
 node tests/v11-l10n-acceptance.mjs   # any browser suite in tests/*.mjs runs the same way (Node 22 + Chrome)
 ```
 
-Results for v1.0.2 (19 Dec 2026), with exact numbers per suite: [docs/testing.md](docs/testing.md) §3n. They include unit tests, ten browser suites in headless Chrome (including the Arabic sweep and the two-phone test against the real `schema.sql` on local PostgreSQL 16) and 85 SQL checks. One browser test is **not run** because it needs the real Supabase project. Tested in headless Chrome at phone and desktop sizes; real phones only in the 15 Dec user test.
+Results for v1.2.0 (19 Dec 2026), with exact numbers per suite: [docs/testing.md](docs/testing.md) §3p. 86 unit tests, twelve browser suites in headless Chrome with 249 tests (including the Arabic sweep, the v1.2 innovation suite and the two-phone test against the real `schema.sql` on local PostgreSQL 16) and 92 SQL checks, all passing. One browser test is **not run** because it needs the real Supabase project. Tested in headless Chrome at phone and desktop sizes; real phones only in the 15 Dec user test.
 
 ## 15. Limitations
 
@@ -165,6 +174,9 @@ Results for v1.0.2 (19 Dec 2026), with exact numbers per suite: [docs/testing.md
 - No notifications: Liwa365 sends no messages. Visitors must save the calendar alert or come back.
 - The order deadline is shown but not enforced by the database; the organiser closes the run.
 - One organiser PIN for the whole pilot; no per-producer accounts yet.
+- The Missing Piece runs in the browser, so in the shared pilot it is shown only to the unlocked organiser (visitors have no cost data there). A server-side version would be the next step.
+- Invisible Passenger tracks one journey per run; one vehicle shared by two runs is not tracked. Cool transport and the journey date are checked in the app; the database's own viability check knows capacity but not those two.
+- Time Capsules live in one browser only; clearing browser data deletes them.
 More: [docs/limitations.md](docs/limitations.md).
 
 ## 16. Sustainability and next pilot

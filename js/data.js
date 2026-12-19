@@ -25,13 +25,17 @@
       : { mode: 'pilot', producers: [], products: [], runs: [], reservations: [], pledges: [] };
     let db = safeStore.get(KEY) || initial();
     // v0.5: add new demo fields (profiles, journeys, wishes) to demo data saved by an older version.
-    if (mode === 'demo' && db.version !== 5 && root.LIWA_DEMO) {
+    if (mode === 'demo' && (db.version || 0) < 5 && root.LIWA_DEMO) {
       const D = root.LIWA_DEMO;
       db.producers = db.producers.map(p => Object.assign({}, p, (({ category, story, seasons }) => ({ category, story, seasons }))(D.producers.find(x => x.id === p.id) || {})));
       db.products = db.products.map(p => Object.assign({}, p, (({ category, weightG }) => ({ category, weightG }))(D.products.find(x => x.id === p.id) || {})));
       db.runs = db.runs.map(r => { const d = D.runs.find(x => x.id === r.id) || {}; return Object.assign({}, r, (({ journeyConfirmed, journeyExtra, journeyCapacity, journeyNote }) => ({ journeyConfirmed, journeyExtra, journeyCapacity, journeyNote }))(d)); });
       for (const w of D.pledges.filter(x => x.kind === 'wish')) if (!db.pledges.some(x => x.id === w.id)) db.pledges.push(clone(w));
       db.version = 5; safeStore.set(KEY, db);
+    }
+    if (mode === 'demo' && db.version === 5 && root.LIWA_DEMO) {
+      db.runs = db.runs.map(r => { const d = root.LIWA_DEMO.runs.find(x => x.id === r.id) || {}; return Object.assign({}, r, (({ journeyConfirmed, journeyCapacity, journeyNote, journeyDate, journeyCool, journeyPublic }) => ({ journeyConfirmed, journeyCapacity, journeyNote, journeyDate, journeyCool, journeyPublic }))(d)); });
+      db.version = 6; safeStore.set(KEY, db);
     }
     const save = () => { if (!safeStore.set(KEY, db)) throw new Error('This browser could not save data (storage full or blocked).'); };
     const fresh = () => { db = safeStore.get(KEY) || db; }; // pick up changes made in another tab
@@ -99,7 +103,13 @@
         if (flags.stockConfirmed) r.stockConfirmedAt = new Date().toISOString();
         if (flags.fulfilmentArranged) r.fulfilmentArrangedAt = new Date().toISOString();
         save(); return status; },
-      async saveRun(run) { fresh(); const i = db.runs.findIndex(x => x.id === run.id); if (i >= 0) db.runs[i] = Object.assign(db.runs[i], run); else db.runs.push(Object.assign({ status: 'collecting' }, run)); save(); },
+      async saveRun(run) { fresh(); const i = db.runs.findIndex(x => x.id === run.id); if (i >= 0) db.runs[i] = Object.assign(db.runs[i], run); else db.runs.push(Object.assign({ status: 'collecting' }, run));
+        // v1.2: an existing journey that is withdrawn cannot stay selected, and the public hint goes with it (same rule as organiser_save_run)
+        const r = db.runs[i >= 0 ? i : db.runs.length - 1];
+        if (!r.journeyConfirmed && !r.producerTravelling) r.journeyPublic = false;
+        if (r.fulfilment === 'journey' && !root.LF.modeAvailable(r, 'journey')) { r.producerTravelling = false; r.fulfilment = 'journey'; const c = root.LF.fulfilmentChange(Object.assign({}, r, { journeyConfirmed: true }), 'dedicated');
+          r.fulfilment = 'dedicated'; if (c.ok && c.changed) { r.status = c.status; r.statusNote = 'The existing journey was withdrawn. ' + (c.resetReconfirmations ? 'The producer must review again and customers must reconfirm.' : 'The run is now planned as a dedicated trip.'); if (c.resetReconfirmations) db.reservations.forEach(x => { if (x.runId === r.id && x.status === 'reconfirmed') x.status = 'submitted'; }); } }
+        save(); },
       async saveProduct(p) { fresh(); const i = db.products.findIndex(x => x.id === p.id); if (i >= 0) db.products[i] = p; else db.products.push(p); save(); },
       async saveProducer(p) { fresh(); const i = db.producers.findIndex(x => x.id === p.id); if (i >= 0) db.producers[i] = p; else db.producers.push(p); save(); },
       async reset() { db = initial(); save(); }
@@ -124,6 +134,7 @@
     return {
       kind: 'supabase', mode: 'pilot', shared: true,
       async load() {
+        let hints = new Set();
         // Public data only: no costs, no reservation items, no token hashes (enforced by database privileges).
         const [producers, products, runs, res, pledges, progress] = await Promise.all([
           get('producers?select=id,name,place,category,story,seasons,photo_url'),
@@ -131,14 +142,15 @@
           get('runs?select=id,city,pickup,run_date,run_time,status,status_note,fulfilment,proposed&order=run_date'),
           get('reservations?select=id,run_id,status,created_at'),
           get('pledges?select=id,city,product_id,qty,status,created_at,kind,category,window'),
-          rpc('public_run_progress', {})
-        ]);
+          rpc('public_run_progress', {}),
+          rpc('public_journey_hints', {}).catch(() => []) // v1.2: only after supabase/migration-v1.2-invisible-passenger.sql; before that, no hints
+        ]).then(a => { hints = new Set((Array.isArray(a[6]) ? a[6] : []).map(x => (typeof x === 'string' ? x : x && (x.public_journey_hints || x.id)))); return a.slice(0, 6); });
         return {
           mode: 'pilot', private: false,
           producers: producers.map(p => ({ id: p.id, name: p.name, place: p.place, category: p.category, story: p.story, seasons: p.seasons, photoUrl: p.photo_url })),
           products: products.map(p => ({ id: p.id, producerId: p.producer_id, name: p.name, price: num(p.price), unitCost: null, packaging: null, season: p.season, category: p.category, weightG: p.weight_g })),
           runs: runs.map(r => ({ id: r.id, city: r.city, pickup: r.pickup, date: r.run_date, time: r.run_time, status: r.status, statusNote: r.status_note, fulfilment: r.fulfilment, proposed: !!r.proposed,
-            serverProgress: (progress || []).find(x => x.run_id === r.id) || null })),
+            serverProgress: (progress || []).find(x => x.run_id === r.id) || null, journeyHint: hints.has(r.id) })),
           reservations: res.map(r => ({ id: r.id, runId: r.run_id, status: r.status, createdAt: r.created_at, items: {} })),
           pledges: pledges.map(p => ({ id: p.id, city: p.city, productId: p.product_id, qty: p.qty, status: p.status, createdAt: p.created_at, kind: p.kind, category: p.category, window: p.window }))
         };
@@ -149,7 +161,7 @@
         if (!d || d.denied) throw new Error('Wrong organiser PIN, or locked for 15 minutes after 5 wrong attempts.');
         const out = JSON.parse(JSON.stringify(db)); out.private = true;
         for (const c of d.products) { const p = out.products.find(x => x.id === c.id); if (p) { p.unitCost = num(c.unit_cost); p.packaging = num(c.packaging); } }
-        for (const c of d.runs) { const r = out.runs.find(x => x.id === c.id); if (r) Object.assign(r, { oneWayKm: num(c.one_way_km), costPerKm: num(c.cost_per_km), otherFixed: num(c.other_fixed), handling: num(c.handling), safetyPct: num(c.safety_pct), noShowPct: num(c.no_show_pct), producerTravelling: c.producer_travelling, detourKm: num(c.detour_km), courierPerOrder: num(c.courier_per_order), stockConfirmedAt: c.stock_confirmed_at, journeyConfirmed: !!c.journey_confirmed, journeyExtra: num(c.journey_extra), journeyCapacity: num(c.journey_capacity), journeyNote: c.journey_note }); }
+        for (const c of d.runs) { const r = out.runs.find(x => x.id === c.id); if (r) Object.assign(r, { oneWayKm: num(c.one_way_km), costPerKm: num(c.cost_per_km), otherFixed: num(c.other_fixed), handling: num(c.handling), safetyPct: num(c.safety_pct), noShowPct: num(c.no_show_pct), producerTravelling: c.producer_travelling, detourKm: num(c.detour_km), courierPerOrder: num(c.courier_per_order), stockConfirmedAt: c.stock_confirmed_at, journeyConfirmed: !!c.journey_confirmed, journeyExtra: num(c.journey_extra), journeyCapacity: num(c.journey_capacity), journeyNote: c.journey_note, journeyDate: c.journey_date || null, journeyCool: c.journey_cool == null ? null : !!c.journey_cool, journeyPublic: !!c.journey_public }); }
         for (const c of d.pledges || []) { const x = out.pledges.find(y => y.id === c.id); if (x) x.priceHint = num(c.price_hint); }
         out.visits = d.visits || [];
         for (const i of d.items) { const r = out.reservations.find(x => x.id === i.reservation_id); if (r) r.items[i.product_id] = i.qty; }
@@ -171,7 +183,8 @@
       async saveRun(run, pin) {
         const r = await rpc('organiser_save_run', { p_pin: pin || '', p: { id: run.id, city: run.city, pickup: run.pickup, run_date: run.date, run_time: run.time, one_way_km: run.oneWayKm, cost_per_km: run.costPerKm,
           other_fixed: run.otherFixed, handling: run.handling, safety_pct: run.safetyPct, no_show_pct: run.noShowPct, detour_km: run.detourKm || 0, courier_per_order: run.courierPerOrder == null ? '' : run.courierPerOrder,
-          journey_confirmed: !!run.journeyConfirmed, journey_extra: run.journeyExtra == null ? '' : run.journeyExtra, journey_capacity: run.journeyCapacity == null ? '' : run.journeyCapacity, journey_note: run.journeyNote || '', proposed: !!run.proposed } });
+          journey_confirmed: !!run.journeyConfirmed, journey_extra: run.journeyExtra == null ? '' : run.journeyExtra, journey_capacity: run.journeyCapacity == null ? '' : run.journeyCapacity, journey_note: run.journeyNote || '', proposed: !!run.proposed,
+          journey_date: run.journeyDate || '', journey_cool: run.journeyCool == null ? '' : !!run.journeyCool, journey_public: !!run.journeyPublic } });
         if (r === 'denied') throw new Error('Unlock the producer view with the organiser PIN first.'); return r;
       },
       async saveProduct(p, pin) {

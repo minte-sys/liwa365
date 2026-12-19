@@ -642,3 +642,65 @@ html[dir=rtl] .tr-merge{transform:scaleX(-1)}
 .postcard svg{display:block;width:100%;height:auto}
 @keyframes pcin{from{opacity:0;transform:translateY(8px) rotate(-1deg)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.postcard{animation:none}}
+/* v1.2 The Missing Piece */
+.missing-piece{border:1px solid var(--line);background:linear-gradient(180deg,#FFFBF2,var(--paper))}
+.missing-piece>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center}
+.missing-piece>summary::-webkit-details-marker{display:none}
+.missing-piece>summary b{font-size:17px;color:var(--palm)}
+.missing-piece>summary::after{content:"+";position:absolute;inset-inline-end:16px;font-size:22px;color:var(--gold)}
+.missing-piece{position:relative}.missing-piece[open]>summary::after{content:"−"}
+.mp-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}
+.mp-opt{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;background:var(--paper)}
+.mp-what{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:700}
+.mp-or{color:var(--gold);font-weight:800}
+.mp-nums{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.mp-nums div{min-width:80px}.mp-nums dt{font-size:12px;color:var(--muted)}.mp-nums dd{margin:0;font-weight:800;color:var(--palm)}
+.mp-act,.mp-foot{display:flex;flex-wrap:wrap;gap:8px}
+.mp-prev{margin-top:8px}
+/* v1.2 Invisible Passenger */
+.passenger{border:1px solid var(--line)}
+.pp-grid{display:grid;gap:10px;margin:10px 0}
+@media (min-width:620px){.pp-grid{grid-template-columns:1fr 1fr}}
+.pp-opt{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;background:var(--paper);min-width:0}
+.pp-opt.good{border-color:var(--palm);background:var(--palm-tint)}
+.pp-opt h4{margin:0 0 8px;font-size:15px}
+.pp-opt dl,.pp-facts{margin:8px 0 0;display:grid;gap:4px}
+.pp-opt dl div,.pp-facts div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.pp-opt dt,.pp-facts dt{color:var(--muted)}.pp-opt dd,.pp-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pp-bar{position:relative;height:14px;border-radius:7px;background:var(--line-2);overflow:hidden}
+.pp-bar i{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:7px}
+.pp-bar i.cost{background:repeating-linear-gradient(45deg,#d9c9a8,#d9c9a8 4px,#efe4cc 4px,#efe4cc 8px)}
+.pp-bar i.have{top:4px;bottom:4px;background:var(--palm)}
+.pp-facts{padding:10px 12px;border-radius:var(--r-sm);background:var(--ivory)}
+.pp-h{margin:12px 0 0;font-weight:700;font-size:14px}
+.pp-next{margin:12px 0 6px;padding:10px 12px;border-radius:var(--r-sm);background:var(--gold-tint);border-inline-start:4px solid var(--gold)}
+.jhint{margin:8px 0;padding:8px 12px;border-radius:var(--r-sm);background:var(--palm-tint);border-inline-start:4px solid var(--palm);font-size:14px}
+/* v1.2 Liwa Time Capsule */
+.tc-opt{margin:10px 0;border:1px dashed var(--line);border-radius:var(--r-sm);padding:8px 12px;background:var(--ivory)}
+.tc-opt>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.tc-opt textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);resize:vertical}
+.tc-list>li.tc-item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.tc-art{width:96px;height:auto;display:block}
+.tc-body{min-width:0;overflow-wrap:anywhere}
+.tc-msg{margin:8px 0;padding:10px 12px;border-inline-start:4px solid var(--gold);background:var(--gold-tint);border-radius:var(--r-sm);font-family:var(--serif);white-space:pre-wrap}
+.tc-ladder{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:13.5px}
+.tc-ladder li{display:flex;gap:8px;color:var(--muted)}.tc-ladder li.on{color:var(--ink)}
+.tc-ladder li>span:first-child{flex:0 0 18px;text-align:center}.tc-ladder .ic{width:16px;height:16px;color:var(--palm)}
+.tc-art.sealing .tc-lid{animation:tcLid .9s cubic-bezier(.3,1.4,.5,1) both}
+.tc-art.sealing .tc-seal{animation:tcSeal .5s .8s ease-out both}
+@keyframes tcLid{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tcSeal{from{transform:translate(80px,70px) scale(1.8);opacity:0}to{transform:translate(80px,70px) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.tc-art.sealing .tc-lid,.tc-art.sealing .tc-seal{animation:none}}
+@media (max-width:360px){.tc-list>li.tc-item{grid-template-columns:64px minmax(0,1fr)}.tc-art{width:64px}}
+/* v1.2 Contribution + What if? */
+.contrib{margin:8px 0;border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 10px;background:var(--ivory)}
+.contrib>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.seg .btn{flex:1 1 0;min-width:0;min-height:44px}
+.whatif-d>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center}
+.sim-note{margin:10px 0;padding:8px 12px;border-radius:var(--r-sm);border:2px dashed var(--gold);background:var(--gold-tint);font-weight:600}
+.whatif input[type=range]{width:100%;min-height:44px}
+.wi-more{margin:8px 0}.wi-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.wi-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0}
+.wi-col{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;min-width:0}
+.wi-col:last-child{border-style:dashed;border-color:var(--gold)}
+.wi-col h4{margin:0 0 6px}.wi-col dl{margin:0;display:grid;gap:4px}.wi-col dl div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.wi-col dt{color:var(--muted)}.wi-col dd{margin:0;font-weight:700;overflow-wrap:anywhere}

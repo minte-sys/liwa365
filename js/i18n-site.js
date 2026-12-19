@@ -601,7 +601,8 @@
     'Al Barsha pickup point (fictional)': 'نقطة استلام البرشاء (خيالية)',
     "Liwa, Mezaira'a": 'ليوا، مزيرعة', 'Liwa, Hameem': 'ليوا، حميم',
     'Khalas dates': 'تمر خلاص', 'Almond-stuffed dates': 'تمر محشو باللوز', 'Dibs (date syrup)': 'دبس التمر', 'Sidr honey': 'عسل السدر', 'Fresh rutab': 'رطب طازج',
-    'Fictional example: producer already drives to Abu Dhabi that weekend': 'مثال خيالي: المنتج يذهب إلى أبوظبي بسيارته في عطلة نهاية الأسبوع نفسها'
+    'Fictional example: producer already drives to Abu Dhabi that weekend': 'مثال خيالي: المنتج يذهب إلى أبوظبي بسيارته في عطلة نهاية الأسبوع نفسها',
+    'Fictional example: the farm already drives to Dubai that day for a family visit': 'مثال خيالي: أهل المزرعة يذهبون إلى دبي في ذلك اليوم لزيارة عائلية'
   };
   const DEMO_EXACT = {
     DF: 'ت', HK: 'د', SA: 'ع', SW: 'س', // initials on the drawn producer badges
@@ -632,6 +633,103 @@
   };
   const PILOT_KEYS = Object.keys(PILOT_SUB).sort((a, b) => b.length - a.length);
   function pilotSub(s) { let o = s; for (const k of PILOT_KEYS) if (o.indexOf(k) >= 0) o = o.split(k).join(PILOT_SUB[k]); return o; }
+
+  /* ---------- v1.2: The Missing Piece, Invisible Passenger, Liwa Time Capsule ---------- */
+  Object.assign(EXACT, {
+    // The Missing Piece
+    'The missing piece': 'القطعة الناقصة', 'What would bring this run to its target?': 'ما الذي يوصل هذه الرحلة إلى هدفها؟', 'Other ways to close the gap': 'طرق أخرى لسدّ الفجوة',
+    "Any one of these would bring the run to its estimated target. Each was checked against the run's full numbers.": 'أيٌّ من هذه الخيارات يكفي لإيصال الرحلة إلى هدفها التقديري. تم التحقق من كل خيار بأرقام الرحلة كاملة.',
+    "Any one of these, added to your reservation, would also bring the run to its estimated target. Each was checked against the run's full numbers.": 'أيٌّ من هذه الخيارات، إذا أُضيف إلى حجزك، يوصل الرحلة أيضًا إلى هدفها التقديري. تم التحقق من كل خيار بأرقام الرحلة كاملة.',
+    "No small addition from this run's products closes the gap right now. Sharing the run with others is the honest way forward.": 'لا توجد إضافة صغيرة من منتجات هذه الرحلة تسدّ الفجوة الآن. مشاركة الرحلة مع آخرين هي الطريق الصادق للمضي قدمًا.',
+    'That is a large addition. Inviting others to the run is usually the better way.': 'هذه إضافة كبيرة. دعوة آخرين إلى الرحلة هي غالبًا الطريقة الأفضل.',
+    'Extra': 'الإضافة', 'Your reservation': 'حجزك', 'Your box': 'صندوقك', 'The run would be at': 'ستصل الرحلة إلى', 'Makers new to your box': 'منتجون جدد في صندوقك',
+    'Preview': 'معاينة', 'Add to my box': 'أضف إلى صندوقي', 'Add to my reservation': 'أضف إلى حجزي',
+    'It is still an estimate: the producer reviews the run before anything is confirmed. Nothing is added unless you tap Add.': 'ما زال هذا تقديرًا: يراجع المنتج الرحلة قبل تأكيد أي شيء. لا يُضاف شيء إلا إذا ضغطت "أضف".',
+    'Keep my current box': 'أبقِ صندوقي كما هو', 'Invite someone to this run': 'ادعُ شخصًا إلى هذه الرحلة',
+    'Preview only. Nothing has been added.': 'معاينة فقط. لم تتم إضافة أي شيء.', 'This suggestion no longer applies. Nothing was changed.': 'هذا الاقتراح لم يعد ينطبق. لم يتغير شيء.',
+    'Added to your box. Review it, then submit when you are ready.': 'أُضيف إلى صندوقك. راجعه ثم أرسله عندما تكون جاهزًا.', 'Kept as it is. Nothing was added.': 'بقي كما هو. لم تتم إضافة أي شيء.',
+    'That change is not possible at this stage. Nothing more was changed.': 'هذا التغيير غير ممكن في هذه المرحلة. لم يتغير شيء آخر.',
+    // Invisible Passenger
+    'Invisible Passenger': 'الراكب الخفي', 'A journey was already happening. Could it carry this run?': 'رحلة كانت ستحدث على أي حال. هل يمكنها أن تحمل هذه الرحلة؟',
+    'Declare an existing journey': 'سجّل رحلة قائمة', 'A · Dedicated trip': 'أ · رحلة مخصصة', 'B · Existing journey': 'ب · رحلة قائمة', 'C · Courier': 'ج · شركة توصيل', 'D · Wait': 'د · الانتظار',
+    'Trip cost': 'تكلفة الرحلة', 'With safety margin': 'مع هامش الأمان', 'Result': 'النتيجة', 'Extra cost only': 'التكلفة الإضافية فقط',
+    'Not entered': 'لم يُدخل', 'not entered': 'لم يُدخل', 'Blocked': 'غير ممكن', 'Covers its target': 'يغطي هدفه',
+    'Striped bar: cost including the safety margin. Green bar: expected contribution from the reservations so far.': 'الشريط المخطط: التكلفة مع هامش الأمان. الشريط الأخضر: المساهمة المتوقعة من الحجوزات حتى الآن.',
+    'Cost difference': 'فرق التكلفة', 'Same cost as a dedicated trip': 'التكلفة نفسها كالرحلة المخصصة', 'Expected contribution now': 'المساهمة المتوقعة الآن', 'Space on the journey': 'المساحة في الرحلة',
+    'more similar orders would not close the gap': 'طلبات مشابهة إضافية لن تسدّ الفجوة', 'Blocks this journey': 'ما يمنع هذه الرحلة', 'Still to confirm': 'ما زال بحاجة إلى تأكيد',
+    'All journey details entered.': 'تم إدخال كل تفاصيل الرحلة.', 'Next step:': 'الخطوة التالية:',
+    'Review the existing journey option below and switch if the producer agrees.': 'راجع خيار الرحلة القائمة أدناه وانتقل إليه إذا وافق المنتج.',
+    'The run is planned on the existing journey. Keep checking that it still happens.': 'الرحلة مخطط لها على الرحلة القائمة. استمر في التحقق من أنها ما زالت ستحدث.',
+    'Planned on the existing journey. Confirm the missing details before approval.': 'مخطط لها على الرحلة القائمة. أكّد التفاصيل الناقصة قبل الموافقة.',
+    'Fix what blocks the journey, or use another option.': 'عالج ما يمنع الرحلة، أو استخدم خيارًا آخر.', 'The existing journey costs more than a dedicated trip here. Keep the dedicated trip unless the producer has another reason.': 'الرحلة القائمة هنا أغلى من الرحلة المخصصة. أبقِ الرحلة المخصصة ما لم يكن لدى المنتج سبب آخر.',
+    'Even with the journey the run is short. Wait for more reservations or invite others.': 'حتى مع الرحلة القائمة لا تكفي الحجوزات. انتظر حجوزات أكثر أو ادعُ آخرين.',
+    'A planned journey is never treated as guaranteed. Only its extra costs count, and only because it happens anyway. Visitors never see its date, cost or details.': 'لا تُعامل الرحلة المخطط لها على أنها مضمونة أبدًا. تُحسب تكاليفها الإضافية فقط، ولأنها تحدث على أي حال. لا يرى الزوار تاريخها أو تكلفتها أو تفاصيلها.',
+    'A planned journey is never treated as guaranteed. Only its extra costs count, and only because it happens anyway. Visitors never see its date, cost or details; they see one line saying an existing journey may help.': 'لا تُعامل الرحلة المخطط لها على أنها مضمونة أبدًا. تُحسب تكاليفها الإضافية فقط، ولأنها تحدث على أي حال. لا يرى الزوار تاريخها أو تكلفتها أو تفاصيلها؛ يرون سطرًا واحدًا يقول إن رحلة قائمة قد تساعد.',
+    'Edit journey details': 'عدّل تفاصيل الرحلة', 'The journey is no longer happening': 'الرحلة لم تعد ستحدث', 'Tap again to remove the journey and re-check the run': 'اضغط مرة أخرى لإزالة الرحلة وإعادة فحص الرحلة',
+    'Journey removed. The run was re-checked with the remaining options.': 'أُزيلت الرحلة القائمة. أُعيد فحص الرحلة بالخيارات المتبقية.',
+    'No existing journey has been declared for this run.': 'لم تُسجَّل أي رحلة قائمة لهذه الرحلة.', 'How many orders the vehicle can carry.': 'كم طلبًا تستطيع المركبة حمله.',
+    'The extra costs of using the journey (fuel for the detour, time, collection).': 'التكاليف الإضافية لاستخدام الرحلة (وقود التحويلة، الوقت، الاستلام).', 'The extra detour distance.': 'مسافة التحويلة الإضافية.',
+    'The departure date of the journey.': 'تاريخ انطلاق الرحلة.', "The journey leaves after the run's pickup date.": 'الرحلة تنطلق بعد موعد الاستلام.',
+    'Fresh products need cool transport, and this vehicle has none.': 'المنتجات الطازجة تحتاج إلى نقل مبرّد، وهذه المركبة لا توفّره.', 'Whether the vehicle can keep fresh products cool.': 'هل تستطيع المركبة إبقاء المنتجات الطازجة باردة.',
+    'Departure date of the journey': 'تاريخ انطلاق الرحلة', 'Can the vehicle keep fresh products cool?': 'هل تستطيع المركبة إبقاء المنتجات الطازجة باردة؟', 'Not confirmed yet': 'لم يُؤكَّد بعد', 'Yes': 'نعم', 'No': 'لا',
+    'Only a journey that happens anyway, with or without Liwa365, counts. Then only its extra costs (the detour and any extra time or collection) are used. No personal travel details are needed.': 'لا تُحتسب إلا رحلة تحدث على أي حال، مع ليوا365 أو بدونه. وعندها تُستخدم تكاليفها الإضافية فقط (التحويلة وأي وقت أو استلام إضافي). لا حاجة إلى أي تفاصيل سفر شخصية.',
+    'Let visitors see one line: "An existing journey may help bring this run to your city." (no date, cost or details)': 'اسمح للزوار برؤية سطر واحد: "قد تساعد رحلة قائمة في إيصال هذه الرحلة إلى مدينتك." (بدون تاريخ أو تكلفة أو تفاصيل)',
+    'An existing journey may help bring this run to your city. It is not a confirmed delivery.': 'قد تساعد رحلة قائمة في إيصال هذه الرحلة إلى مدينتك. هذا ليس توصيلًا مؤكدًا.',
+    // Liwa Time Capsule
+    'Add a Time Capsule note (optional)': 'أضف ملاحظة إلى الكبسولة الزمنية (اختياري)', 'A note to yourself for next summer': 'ملاحظة لنفسك للصيف القادم',
+    'Stays only in this browser. Liwa365 never uploads or sends it, and needs no account, email or phone. Clearing your browser data deletes it.': 'تبقى في هذا المتصفح فقط. لا يرفعها ليوا365 ولا يرسلها أبدًا، ولا يحتاج إلى حساب أو بريد إلكتروني أو هاتف. مسح بيانات المتصفح يحذفها.',
+    'Seal it without registering interest': 'اختمها دون تسجيل اهتمام', 'Liwa Time Capsule': 'كبسولة ليوا الزمنية', 'Notes you sealed for the rutab season': 'ملاحظات ختمتها لموسم الرطب',
+    'No capsule yet. Add a note when you register interest above, or seal one on its own. It stays on this phone until the season.': 'لا توجد كبسولة بعد. أضف ملاحظة عند تسجيل اهتمامك أعلاه، أو اختم واحدة وحدها. تبقى على هذا الهاتف حتى الموسم.',
+    'A product no longer listed': 'منتج لم يعد معروضًا', 'Open: the rutab season has started.': 'مفتوحة: بدأ موسم الرطب.', 'Open it early': 'افتحها مبكرًا', 'No note written.': 'لم تُكتب ملاحظة.',
+    'General season: fresh rutab is usually picked from late June to August. This is the UAE calendar, not a report from a farm.': 'الموسم العام: يُقطف الرطب الطازج عادةً من أواخر يونيو إلى أغسطس. هذا تقويم الإمارات، وليس تقريرًا من مزرعة.',
+    'The producer lists this product for the summer harvest. Price and quantity are confirmed only at harvest.': 'يعرض المنتج هذا المنتج لحصاد الصيف. السعر والكمية يُؤكَّدان عند الحصاد فقط.',
+    'No producer lists this product for the summer right now.': 'لا يعرض أي منتج هذا المنتج للصيف حاليًا.',
+    'No interest registered. This capsule is only on your phone; producers do not see it.': 'لم يُسجَّل اهتمام. هذه الكبسولة على هاتفك فقط؛ ولا يراها المنتجون.',
+    'Your interest was not found in the current data.': 'لم يُعثر على اهتمامك في البيانات الحالية.', 'You withdrew your interest.': 'سحبت اهتمامك.', 'Your interest became a reservation.': 'تحوّل اهتمامك إلى حجز.',
+    'You registered non-binding interest. It is not an order.': 'سجّلت اهتمامًا غير ملزم. هذا ليس طلبًا.',
+    'You have a reservation for this product on this phone.': 'لديك حجز لهذا المنتج على هذا الهاتف.', 'No reservation yet. Nothing is reserved for you.': 'لا يوجد حجز بعد. لم يُحجز لك شيء.',
+    'No purchase. Liwa365 takes no payment; you pay the producer only at pickup.': 'لا يوجد شراء. لا يأخذ ليوا365 أي دفعة؛ تدفع للمنتج عند الاستلام فقط.',
+    'Remind me to open it': 'ذكّرني بفتحها', 'Delete this capsule': 'احذف هذه الكبسولة', 'Tap again to delete it for good': 'اضغط مرة أخرى لحذفها نهائيًا',
+    'Time capsules live only in this browser: no account, email or phone, and nothing is uploaded. Clearing browser data or using private browsing removes them. The reminder file holds no note and no reference.': 'الكبسولات الزمنية تعيش في هذا المتصفح فقط: بلا حساب أو بريد إلكتروني أو هاتف، ولا يُرفع أي شيء. مسح بيانات المتصفح أو التصفح الخاص يزيلها. ملف التذكير لا يحتوي على الملاحظة ولا على أي مرجع.',
+    'Interest registered and your capsule is sealed on this phone.': 'سُجّل اهتمامك وخُتمت كبسولتك على هذا الهاتف.', 'Capsule sealed on this phone. No interest was registered.': 'خُتمت الكبسولة على هذا الهاتف. لم يُسجَّل أي اهتمام.',
+    'Capsule deleted from this phone.': 'حُذفت الكبسولة من هذا الهاتف.', 'Reminder saved. Open the file to add it to your calendar.': 'حُفظ التذكير. افتح الملف لإضافته إلى تقويمك.',
+    'Write a short note first.': 'اكتب ملاحظة قصيرة أولًا.', 'Choose your city.': 'اختر مدينتك.', 'This browser could not save the capsule (storage full or blocked).': 'تعذّر على هذا المتصفح حفظ الكبسولة (التخزين ممتلئ أو محظور).',
+    'Illustration: a clay jar sealed with a palm-frond lid': 'رسم توضيحي: جرّة فخارية مختومة بغطاء من سعف النخيل', 'Illustration: an opened clay jar': 'رسم توضيحي: جرّة فخارية مفتوحة'
+  });
+  Object.assign(TPL, {
+    'Sometimes a producer or a trusted partner already drives to @ for another reason. Then only the extra costs of the detour count, not a whole trip.': 'أحيانًا يقود منتج أو شريك موثوق إلى @1 لسبب آخر. عندها تُحتسب التكاليف الإضافية للتحويلة فقط، وليس رحلة كاملة.',
+    'A dedicated trip for this run is estimated at AED # before the safety margin. Declare a journey only if it will happen anyway.': 'تُقدَّر الرحلة المخصصة لهذه الرحلة بـ #1 درهم قبل هامش الأمان. سجّل رحلة فقط إذا كانت ستحدث على أي حال.',
+    'AED # short of its target': 'ينقصه #1 درهم للوصول إلى هدفه', 'AED # less than a dedicated trip': 'أقل من الرحلة المخصصة بـ #1 درهم', 'AED # more than a dedicated trip': 'أكثر من الرحلة المخصصة بـ #1 درهم',
+    '# of # orders used, # left': 'استُخدم #1 من #2 طلبات، ويتبقى #3', 'about # more similar orders': 'نحو #1 طلبات مشابهة إضافية', 'about # more similar order': 'نحو طلب مشابه إضافي واحد',
+    '# orders, but the journey has space for #.': '#1 طلبات، لكن الرحلة تتسع لـ #2 فقط.',
+    '@aria-label: Dedicated trip: cost with safety margin AED #; expected contribution AED #': 'رحلة مخصصة: التكلفة مع هامش الأمان #1 درهم؛ المساهمة المتوقعة #2 درهم',
+    '@aria-label: Existing journey: cost with safety margin AED #; expected contribution AED #': 'رحلة قائمة: التكلفة مع هامش الأمان #1 درهم؛ المساهمة المتوقعة #2 درهم',
+    'This phone already holds # time capsules. Delete one first.': 'يحتوي هذا الهاتف على #1 كبسولات زمنية بالفعل. احذف واحدة أولًا.'
+  });
+  Object.assign(EXACT, {
+    // Contribution visualised
+    'What your box changes': 'ما الذي يغيّره صندوقك', 'Show the run': 'اعرض الرحلة', 'With my box': 'مع صندوقي', 'Without my box': 'بدون صندوقي',
+    'Your box does not change the percentage of the estimated target.': 'صندوقك لا يغيّر نسبة الهدف التقديري.',
+    'The same estimate the producer sees. Reaching the target is not a delivery promise.': 'التقدير نفسه الذي يراه المنتج. بلوغ الهدف ليس وعدًا بالتوصيل.',
+    // What if? simulator
+    'What if? · Simulation only': 'ماذا لو؟ · محاكاة فقط', 'Try changes without touching the real run': 'جرّب تغييرات دون المساس بالرحلة الحقيقية',
+    'Simulation only. Nothing is saved, shared or sent, and visitors never see it. It uses the same break-even engine as the live numbers.': 'محاكاة فقط. لا يُحفظ أو يُشارك أو يُرسل أي شيء، ولا يراها الزوار أبدًا. تستخدم محرك نقطة التعادل نفسه المستخدم في الأرقام الحالية.',
+    'Extra similar orders:': 'طلبات مشابهة إضافية:', 'Price change for every product': 'تغيير السعر لكل منتج', 'More assumptions': 'افتراضات أخرى', 'Fulfilment': 'التوصيل',
+    'Existing journey': 'رحلة قائمة', 'Reset to the live numbers': 'العودة إلى الأرقام الحالية', 'Live': 'الحالي', 'Simulated': 'المحاكاة',
+    'Estimated target reached': 'المبلغ من الهدف التقديري', 'Orders': 'الطلبات', 'Expected contribution': 'المساهمة المتوقعة', 'Cost with safety margin': 'التكلفة مع هامش الأمان',
+    'Not available for this run': 'غير متاح لهذه الرحلة', 'Back to the live numbers. Nothing was changed.': 'عدنا إلى الأرقام الحالية. لم يتغير شيء.',
+    'A simulation is not a forecast: real orders, prices and costs decide.': 'المحاكاة ليست توقعًا: الطلبات والأسعار والتكاليف الحقيقية هي التي تقرر.',
+    "Extra orders repeat this run's own reservations in turn. A simulation is not a forecast: real orders, prices and costs decide.": 'الطلبات الإضافية تكرر حجوزات هذه الرحلة بالتناوب. المحاكاة ليست توقعًا: الطلبات والأسعار والتكاليف الحقيقية هي التي تقرر.'
+  });
+  Object.assign(TPL, {
+    'Without your box this run was at #%. With it, it reaches its estimated target. The producer still reviews it before anything is confirmed.': 'بدون صندوقك كانت هذه الرحلة عند #1%. ومعه تبلغ هدفها التقديري. ما زال المنتج يراجعها قبل تأكيد أي شيء.',
+    'This run was already at its estimated target without your box (#%). Your box adds to what Liwa makers sell on this trip, but it did not decide whether the trip pays.': 'كانت هذه الرحلة قد بلغت هدفها التقديري بدون صندوقك (#1%). صندوقك يضيف إلى ما يبيعه منتجو ليوا في هذه الرحلة، لكنه لم يحسم إن كانت الرحلة مجدية.',
+    'Your box moves this run from #% to #% of its estimated target.': 'صندوقك ينقل هذه الرحلة من #1% إلى #2% من هدفها التقديري.'
+  });
+  PATTERNS.push(
+    [/^Sealed until ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4}), the usual start of the rutab season \((\d+) days? left\)\.$/, m => `مختومة حتى ${dates(m[1])}، وهو البداية المعتادة لموسم الرطب (${m[2] === '1' ? 'بقي يوم واحد' : 'بقي ' + m[2] + ' يومًا'}).`],
+    [/^(\d+) × (.+)$/, m => { const n = tr(m[2]); return n != null ? `${m[1]} × ${n}` : null; }]
+  );
 
   function tr(s, attr) {
     const mm = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); const core = mm[2].replace(/\s+/g, ' ');

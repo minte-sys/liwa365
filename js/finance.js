@@ -206,6 +206,8 @@
             if (a.orders > Number(run.journeyCapacity)) { blocked = true; constraints.push(`There are ${a.orders} orders, more than the journey can carry.`); }
           }
           if (blank(run.journeyExtra)) missing.push('No separate costs entered for the journey, so the run\'s other fixed costs are used.');
+          if (run.journeyCool === false && perishable) { blocked = true; constraints.push('Fresh products need cool transport, and this vehicle has none.'); }
+          if (!blank(run.journeyDate) && run.date && run.journeyDate > run.date) { blocked = true; constraints.push('The journey leaves after the run\'s pickup date.'); }
         }
       }
       if (mode === 'courier') {
@@ -549,7 +551,144 @@
     };
   }
 
-  const api = { tripMaker, MODES, MODE_TEXT, modeOf, modeAvailable, compareFulfilment, fulfilmentChange, isPerishable, allocate, SHARE_METHODS, fairShare, CATEGORIES, categoryOf, CITY_KM, CITIES, demandPlan, demandOpportunity,
+  /* ---------------- The Missing Piece (v1.2) ----------------
+   * Which SMALL additions would bring a run to its estimated target? Every candidate is checked by recomputing the
+   * whole run with compareFulfilment (same engine, same option, journey capacity included); nothing is estimated by
+   * division. Two contexts:
+   *   opts.orderId : add to that existing reservation (its handling cost is already counted, not charged again)
+   *   otherwise    : a NEW reservation made of opts.base (the visitor's current box, may be empty) + the addition
+   *                  (one handling cost for that one new order).
+   * Search (bounded): one product × 1..6, or two products × 1..3 each, from in-stock "now" products
+   * (at most 12 cheapest), respecting known stock, 20 per product and 30 items per reservation.
+   * Returns customer-safe figures only (items, prices, totals, % of the estimated target): no costs or margins.
+   * Pure: never changes the orders or products it is given. */
+  function missingPiece(run, orders, products, opts = {}) {
+    const closed = !run || !['collecting', 'producer_review'].includes(run.status);
+    if (closed) return { state: 'closed', options: [] };
+    const now = (products || []).filter(p => p.season === 'now' && p.active !== false);
+    const byId = id => now.find(p => p.id === id);
+    const mineIdx = opts.orderId ? (orders || []).findIndex(o => o.id === opts.orderId && o.status !== 'cancelled') : -1;
+    if (opts.orderId && mineIdx < 0) return { state: 'closed', options: [] };
+    const baseItems = mineIdx >= 0 ? Object.assign({}, orders[mineIdx].items) : Object.assign({}, opts.base || {});
+    const withItems = items => {
+      if (mineIdx >= 0) return orders.map((o, i) => (i === mineIdx ? Object.assign({}, o, { items }) : o));
+      return Object.keys(items).length ? orders.concat([{ id: '__missing_piece__', items, status: 'submitted' }]) : orders.slice();
+    };
+    const pctOf = a => Math.floor(Math.max(0, Math.min(1, a.progress)) * 100 + 1e-9);
+    const before = compareFulfilment(run, withItems(baseItems), now).current;
+    const out = { state: 'options', mode: before.mode, beforePct: pctOf(before.analysis), baseTotal: orderFigures(baseItems, now, 0).sales, options: [], checked: 0 };
+    if (!before.available) return Object.assign(out, { state: 'unavailable' });
+    if (before.viable) return Object.assign(out, { state: 'reached' });
+    // stock still free (when the producer entered stock): stock minus what active reservations already hold
+    const held = {}; (orders || []).forEach(o => { if (o.status !== 'cancelled') Object.entries(o.items || {}).forEach(([id, q]) => { held[id] = (held[id] || 0) + q; }); });
+    const free = p => (p.stock == null || p.stock === '' ? Infinity : Math.max(0, Number(p.stock) - (held[p.id] || 0)));
+    const baseCount = Object.values(baseItems).reduce((a, q) => a + q, 0);
+    const pool = now.filter(p => free(p) > 0 && (baseItems[p.id] || 0) < LIMITS.qty[1]).sort((a, b) => a.price - b.price || a.id.localeCompare(b.id)).slice(0, 12);
+    const fitsLimits = add => {
+      let n = baseCount;
+      for (const [id, q] of Object.entries(add)) { const p = byId(id); if ((baseItems[id] || 0) + q > LIMITS.qty[1] || q > free(p)) return false; n += q; }
+      return n <= 30;
+    };
+    const test = add => {
+      if (!fitsLimits(add)) return null;
+      const items = Object.assign({}, baseItems); for (const [id, q] of Object.entries(add)) items[id] = (items[id] || 0) + q;
+      out.checked++;
+      const after = compareFulfilment(run, withItems(items), now).current;
+      return after.viable ? after : null;
+    };
+    const found = [];
+    const push = (add, after) => {
+      const lines = Object.entries(add).map(([id, qty]) => ({ id, name: byId(id).name, qty, price: r2(byId(id).price) }));
+      const addSpend = r2(lines.reduce((t, l) => t + l.qty * l.price, 0));
+      const prodIds = [...new Set(lines.map(l => byId(l.id).producerId))];
+      const inBox = new Set(Object.keys(baseItems).map(id => (byId(id) || {}).producerId).filter(Boolean));
+      found.push({ items: add, lines, addSpend, itemCount: lines.reduce((t, l) => t + l.qty, 0), newBoxTotal: r2(out.baseTotal + addSpend), afterPct: pctOf(after.analysis),
+        producerIds: prodIds, newProducers: prodIds.filter(id => !inBox.has(id)).length });
+    };
+    // singles: the smallest quantity of one product that closes the gap
+    for (const p of pool) for (let q = 1; q <= 6; q++) { const a = test({ [p.id]: q }); if (a) { push({ [p.id]: q }, a); break; } }
+    // pairs: two different products, 1..3 each, kept only when it is minimal (removing one unit of either breaks it)
+    for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) {
+      const A = pool[i].id, B = pool[j].id;
+      for (let qa = 1; qa <= 3; qa++) for (let qb = 1; qb <= 3; qb++) {
+        const add = { [A]: qa, [B]: qb }, a = test(add); if (!a) continue;
+        const smallerA = qa > 1 ? test({ [A]: qa - 1, [B]: qb }) : test({ [B]: qb });
+        const smallerB = qb > 1 ? test({ [A]: qa, [B]: qb - 1 }) : test({ [A]: qa });
+        if (!smallerA && !smallerB) push(add, a);
+        qb = 4; // larger qb with the same qa only costs more
+      }
+    }
+    // rank: least extra spend, then fewer items, then more local makers taking part; then pick varied options
+    found.sort((x, y) => x.addSpend - y.addSpend || x.itemCount - y.itemCount || y.newProducers - x.newProducers || x.lines.length - y.lines.length);
+    const seen = new Set(), max = opts.max || 3;
+    for (const f of found) {
+      const key = Object.keys(f.items).sort().join('+'); if (seen.has(key)) continue;
+      // avoid three variations of the same product: each option should use a product set not already shown
+      seen.add(key); out.options.push(f); if (out.options.length >= max) break;
+    }
+    if (!out.options.length) out.state = 'none';
+    return out;
+  }
+
+  /* ---------------- Invisible Passenger (v1.2): an existing journey ----------------
+   * What is still unconfirmed or blocking before an existing journey can carry this run.
+   * Only uses fields the producer or organiser entered. Never treats a planned journey as guaranteed. */
+  function journeyCheck(run, orders, products) {
+    const active = (orders || []).filter(o => o.status !== 'cancelled');
+    const items = active.reduce((t, o) => t + Object.values(o.items || {}).reduce((a, q) => a + q, 0), 0);
+    const used = new Set(); active.forEach(o => Object.keys(o.items || {}).forEach(id => used.add(id)));
+    const perishable = [...used].some(id => isPerishable((products || []).find(p => p.id === id)));
+    const declared = !!(run.journeyConfirmed || run.producerTravelling);
+    const todo = [], blocks = [];
+    if (!declared) return { declared, todo: ['No existing journey has been declared for this run.'], blocks, ready: false, orders: active.length, items, perishable };
+    if (blank(run.journeyCapacity)) todo.push('How many orders the vehicle can carry.');
+    else if (active.length > Number(run.journeyCapacity)) blocks.push(`${active.length} orders, but the journey has space for ${Number(run.journeyCapacity)}.`);
+    if (blank(run.journeyExtra)) todo.push('The extra costs of using the journey (fuel for the detour, time, collection).');
+    if (!(Number(run.detourKm) >= 0) || blank(run.detourKm)) todo.push('The extra detour distance.');
+    if (blank(run.journeyDate)) todo.push('The departure date of the journey.');
+    else if (run.date && run.journeyDate > run.date) blocks.push('The journey leaves after the run\'s pickup date.');
+    if (perishable && run.journeyCool !== true) (run.journeyCool === false ? blocks : todo).push(run.journeyCool === false ? 'Fresh products need cool transport, and this vehicle has none.' : 'Whether the vehicle can keep fresh products cool.');
+    return { declared, todo, blocks, ready: !todo.length && !blocks.length, orders: active.length, items, perishable,
+      spaceLeft: blank(run.journeyCapacity) ? null : Math.max(0, Number(run.journeyCapacity) - active.length) };
+  }
+
+  /* ---------------- Contribution visualised (v1.2) ----------------
+   * The same run, same engine, with and without one reservation. kind:
+   *   made_it  - short without this box, at the estimated target with it
+   *   already  - already at the target without it (said honestly, no "you made it happen")
+   *   closer   - moved the run closer but not to the target
+   *   none     - no change in the percentage                                   */
+  function contribution(run, orders, products, orderId) {
+    const all = (orders || []).filter(o => o.status !== 'cancelled'), mine = all.find(o => o.id === orderId);
+    if (!run || !mine) return null;
+    const pct = a => Math.floor(Math.max(0, Math.min(1, a.progress)) * 100 + 1e-9);
+    const w = analyseRun(run, all, products), others = all.filter(o => o.id !== orderId), wo = analyseRun(run, others, products);
+    const withPct = pct(w), withoutPct = others.length ? pct(wo) : 0, withoutViable = others.length > 0 && wo.breakEven;
+    const kind = withoutViable ? 'already' : w.breakEven ? 'made_it' : withPct > withoutPct ? 'closer' : 'none';
+    return { kind, withPct, withoutPct, points: withPct - withoutPct, withViable: !!w.breakEven, withoutViable, with: w, without: wo };
+  }
+
+  /* ---------------- "What if?" producer simulator (v1.2) ----------------
+   * Pure: works on copies and returns numbers; never saves. s = { extraOrders, pricePct, costPerKm, safetyPct, mode }.
+   * Extra orders repeat the run's own reservations in turn (or one of the first product when there are none). */
+  function simulate(run, orders, products, s) {
+    s = s || {};
+    const num = (v, lo, hi) => (v === '' || v == null || !Number.isFinite(Number(v)) ? null : Math.max(lo, Math.min(hi, Number(v))));
+    const r = Object.assign({}, run), pricePct = num(s.pricePct, -50, 50) || 0;
+    const cpk = num(s.costPerKm, 0, 20), sp = num(s.safetyPct, 0, 100), extra = Math.floor(num(s.extraOrders, 0, 50) || 0);
+    if (cpk != null) r.costPerKm = cpk;
+    if (sp != null) r.safetyPct = sp;
+    if (s.mode && MODES.includes(s.mode)) r.fulfilment = s.mode;
+    const ps = (products || []).map(p => Object.assign({}, p, { price: r2(p.price * (1 + pricePct / 100)) }));
+    const active = (orders || []).filter(o => o.status !== 'cancelled').map(o => ({ id: o.id, status: o.status, items: Object.assign({}, o.items) }));
+    const tmpl = active.length ? active.map(o => o.items) : (ps[0] ? [{ [ps[0].id]: 1 }] : []);
+    for (let i = 0; i < extra && tmpl.length; i++) active.push({ id: 'sim-' + i, status: 'submitted', items: Object.assign({}, tmpl[i % tmpl.length]) });
+    const a = analyseRun(r, active, ps), mode = modeOf(r);
+    return { mode, available: modeAvailable(r, mode), orders: active.length, extraOrders: extra, pricePct, analysis: a,
+      pct: Math.floor(Math.max(0, Math.min(1, a.progress)) * 100 + 1e-9), viable: !!a.breakEven && modeAvailable(r, mode), gap: r2(a.target - a.expectedContribution) };
+  }
+
+  const api = { contribution, simulate, missingPiece, journeyCheck, tripMaker, MODES, MODE_TEXT, modeOf, modeAvailable, compareFulfilment, fulfilmentChange, isPerishable, allocate, SHARE_METHODS, fairShare, CATEGORIES, categoryOf, CITY_KM, CITIES, demandPlan, demandOpportunity,
                 LIMITS, SCENARIOS, producerShares, revalidateStage, validateRun, validateProduct, validateItems, unitMargin, orderFigures, fixedCost, analyseRun, RECOMMENDATION_TEXT,
                 STAGES, STAGE_TEXT, canTransition, harvestPlan, cityOpportunity, ics, toCSV, csvCell, packingList };
   if (typeof module !== 'undefined') module.exports = api; else root.LF = api;

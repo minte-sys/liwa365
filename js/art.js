@@ -288,6 +288,25 @@
   }
   const LJstage = i => (root.LJ && root.LJ.HARVEST_STAGES[i] ? root.LJ.HARVEST_STAGES[i].name : 'seasonal').toLowerCase();
 
+  /* ---------- Liwa Time Capsule (v1.2): a clay jar sealed with a palm-frond lid and a wax star. No painted words. ---------- */
+  function capsule(opts) {
+    opts = opts || {}; const sealed = opts.sealed !== false, k = nid('tc');
+    return `<svg class="tc-art${opts.anim ? ' sealing' : ''}" viewBox="0 0 160 150" role="img" aria-label="${sealed ? 'Illustration: a clay jar sealed with a palm-frond lid' : 'Illustration: an opened clay jar'}">
+      <defs><linearGradient id="${k}j" x1="0" x2="1"><stop offset="0" stop-color="${C.date}"/><stop offset=".55" stop-color="#C08A57"/><stop offset="1" stop-color="${C.dateDk}"/></linearGradient></defs>
+      <ellipse cx="80" cy="138" rx="50" ry="7" fill="${C.dune3}" opacity=".45"/>
+      <g class="tc-jar"><path d="M56,44 C40,58 34,82 40,108 C46,130 114,130 120,108 C126,82 120,58 104,44Z" fill="url(#${k}j)"/>
+        <path d="M44,86 C66,94 94,94 116,86" stroke="${C.gold}" stroke-width="3" fill="none" opacity=".8"/>
+        <path d="M46,98 C68,106 92,106 114,98" stroke="${C.ivory}" stroke-width="1.4" fill="none" opacity=".5" stroke-dasharray="3 4"/>
+        <rect x="58" y="36" width="44" height="12" rx="4" fill="${C.dateDk}"/></g>
+      ${sealed ? `<g class="tc-lid"><path d="M50,36 C62,22 98,22 110,36Z" fill="${C.leaf}"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${56 + i * 9},34 L${60 + i * 8},${24 + Math.abs(2.5 - i) * 1.6}" stroke="${C.palm}" stroke-width="1.2"/>`).join('')}
+        <path d="M80,24 C78,14 84,8 90,6" stroke="${C.palm}" stroke-width="2" fill="none"/></g>
+        <g class="tc-seal" transform="translate(80,70)"><circle r="13" fill="#8E3B2A"/><circle r="9.5" fill="none" stroke="#B5573F" stroke-width="1.2"/><path d="M0,-6 L1.8,-1.8 L6,0 L1.8,1.8 L0,6 L-1.8,1.8 L-6,0 L-1.8,-1.8Z" fill="${C.gold}"/></g>`
+      : `<g class="tc-lid open" transform="translate(112,18) rotate(24)"><path d="M-30,18 C-18,4 18,4 30,18Z" fill="${C.leaf}"/></g>
+        <g><path d="M72,30 C70,16 76,10 82,8" stroke="${C.palm}" stroke-width="1.6" fill="none"/><rect x="64" y="14" width="34" height="22" rx="2" fill="${C.ivory}" stroke="${C.mute}" transform="rotate(-6 80 25)"/>
+        <path d="M70,22 H92 M70,27 H88" stroke="${C.mute}" stroke-width="1.4" transform="rotate(-6 80 25)"/></g>`}
+    </svg>`;
+  }
+
   /* ---------- hero ---------- */
   function hero() {
     return `<svg class="hero-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: palms of a Liwa oasis, dunes and a road leading to a distant city">
@@ -314,5 +333,5 @@
     return `<svg class="mono" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><rect width="56" height="56" rx="6" fill="${C.palm}"/><use href="#star8" x="4" y="4" width="48" height="48" color="${C.gold}" opacity=".55"/><text x="28" y="34" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-size="18" font-weight="600" fill="${C.ivory}">${esc(ini)}</text></svg>`;
   }
 
-  root.LiwaArt = { C, SYMBOLS, icon, productArt, route, placeRoute, box, sealedBox, oasis, seasonPalm, hero, logo, monogram, palm, van, city };
+  root.LiwaArt = { C, SYMBOLS, icon, productArt, route, placeRoute, box, sealedBox, oasis, seasonPalm, capsule, hero, logo, monogram, palm, van, city };
 })(window);

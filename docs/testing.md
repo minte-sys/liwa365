@@ -237,3 +237,38 @@ Run on 19 Dec 2026 (early morning, UAE) with the blank `config.js`, exactly as t
 ## 3o. v1.1 visual upgrade (19 Dec 2026)
 - New `tests/v12-visual-acceptance.mjs` (15 tests): product art and the "not a photo" caption, unique SVG ids, Liwa Box tokens after fast taps, non-blocking fly-in, sealing parts and the line "Nothing has been packed, paid for or sent", reduced motion, golden-hour hero, van on the measured road (position, direction, wheel turn = distance / radius), gate closed at 100% with "Awaiting producer review", Trip Receipt merge picture, skylines, Living Postcard privacy (no code, token, id or link) and PNG save, Arabic words inside the drawings, no sideways scroll at 320 and 1440 px in Arabic and English.
 - Not tested automatically: whether the art looks good. That was checked by rendering screenshots and looking at them (phone 320/390 px and desktop 1440 px, Arabic and English). Not checked on a real iPhone or Android phone.
+
+## 3p. v1.2.0 innovation features (19 Dec 2026)
+Full run from a frozen copy, one suite at a time (headless Chrome, Node 22, local PostgreSQL 16):
+
+| Suite | Result |
+|---|---|
+| Unit `node --test tests/*.test.js` | 86 pass, 0 fail (new `tests/v12.test.js`: 16) |
+| SQL `supabase/test-schema.sql` | 92 pass, 0 fail (7 new v1.2 checks). Also: v1.1.1 `schema.sql` + `migration-v1.2-invisible-passenger.sql` run twice, then all 92 checks pass |
+| browser-acceptance | 29 pass, 1 not run (needs the real Supabase project) |
+| redesign-acceptance | 27 pass |
+| v05-acceptance | 32 pass |
+| assist-acceptance | 17 pass |
+| lang-acceptance | 19 pass |
+| p0-acceptance | 24 pass |
+| v08-acceptance | 22 pass |
+| v10-acceptance | 15 pass |
+| v11-l10n-acceptance (Arabic sweep, every run state) | 16 pass |
+| v12-visual-acceptance | 15 pass |
+| **v13-innovation-acceptance (new)** | **21 pass** |
+| p0-two-device (real schema on local PostgreSQL) | 12 pass |
+
+Browser total: 249 pass, 1 not run, 0 fail.
+
+v13 covers:
+- **The Missing Piece:** every option re-checked by the engine; cheapest first; added only on tap; Preview and Keep change nothing; no margin words; Keep is the same size as Add; hidden at the target, when closed and in the shared pilot without the PIN; on the receipt it adds to the same reservation.
+- **Invisible Passenger:** matches the engine (incremental cost); blocked when overbooked; a visitor sees one neutral line only; withdrawing re-checks the run.
+- **Time Capsule:** own storage key, never in the shared data; `.ics` on 1 July 09:00 UAE with no note, token or reference; delete takes two taps; Demo and Pilot are separate; reduced motion.
+- **With / without my box:** includes the honest "already at target" case.
+- **What if?:** matches `LF.simulate`; saved data unchanged; Reset.
+- **Arabic:** no English left on all of the above.
+- **Widths:** no sideways scroll at 320/375/390/430/768/1440 px in both languages.
+
+The first full run found three Arabic gaps that the sweep reported: the brand written in Latin letters inside Arabic sentences, the new demo journey note, and a negative "AED -62 less than a dedicated trip" when the journey costs more. All three were fixed before this run.
+
+Not tested: real phones, real calendar apps opening the `.ics`, native-speaker Arabic, real users of the v1.2 features.

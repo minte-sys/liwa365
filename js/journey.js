@@ -292,6 +292,49 @@
     return { start, file: `liwa-run-${run.id}-pickup.ics`, ics: calFile({ uid: `pickup-${run.id}`, start, end, status: 'CONFIRMED', summary, location: run.pickup, description, url, alarm: '-PT2H', now }) };
   }
 
-  const api = { publicRunUrl, hasPickupDetails, followUp, checkRunReminder, pickupReminder, CUTOFF_DAYS, orderCutoff, cutoffState, seasonStart, seasonReminder, keepLink, parseKeep, inAppBrowser, pickupState, GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
+  /* ---------------- Liwa Time Capsule (v1.2) ----------------
+   * A note to yourself for the rutab season, kept ONLY in this browser (localStorage). Liwa365 never uploads it,
+   * needs no account, email or phone, and the calendar file never contains the note, a reference or a token.
+   * It never claims to monitor a tree or to guarantee availability: the ladder below says plainly which of
+   * general season / producer listing / interest / reservation / purchase is actually true. */
+  const CAPSULE_MAX = 5, CAPSULE_MSG = 280;
+  function makeCapsule(o, now) {
+    now = now || new Date();
+    const msg = String(o.msg || '').replace(/\s+$/, '').slice(0, CAPSULE_MSG);
+    if (!o.productId) throw new Error('Choose a product.');
+    if (!o.city) throw new Error('Choose your city.');
+    return { id: o.id, productId: o.productId, city: o.city, msg, pledgeId: o.pledgeId || null, createdAt: now.toISOString(), opensOn: seasonStart(now).toISOString() };
+  }
+  function capsuleState(c, now) {
+    now = now || new Date();
+    const open = new Date(c.opensOn), days = Math.max(0, uaeDay(open) - uaeDay(now));
+    return { sealed: now < open, days, opensOn: open };
+  }
+  /** ctx: { product, pledge (from the data, or null), reservations: [{status, runStatus}] for this product on this phone } */
+  function capsuleLadder(c, ctx) {
+    const p = ctx.product, pl = ctx.pledge, rs = (ctx.reservations || []).filter(r => r.status !== 'cancelled' && r.runStatus !== 'cancelled');
+    return [
+      { key: 'season', on: true, text: 'General season: fresh rutab is usually picked from late June to August. This is the UAE calendar, not a report from a farm.' },
+      { key: 'producer', on: !!(p && p.season === 'summer'), text: p && p.season === 'summer' ? 'The producer lists this product for the summer harvest. Price and quantity are confirmed only at harvest.' : 'No producer lists this product for the summer right now.' },
+      { key: 'interest', on: !!(pl && pl.status !== 'withdrawn'), text: !c.pledgeId ? 'No interest registered. This capsule is only on your phone; producers do not see it.' : !pl ? 'Your interest was not found in the current data.' : pl.status === 'withdrawn' ? 'You withdrew your interest.' : pl.status === 'converted' ? 'Your interest became a reservation.' : 'You registered non-binding interest. It is not an order.' },
+      { key: 'reservation', on: rs.length > 0, text: rs.length ? 'You have a reservation for this product on this phone.' : 'No reservation yet. Nothing is reserved for you.' },
+      { key: 'purchase', on: false, text: 'No purchase. Liwa365 takes no payment; you pay the producer only at pickup.' }
+    ];
+  }
+  function capsuleIcs(c, product, url, now, ar) {
+    const start = new Date(c.opensOn), end = new Date(start.getTime() + 1800e3);
+    const name = product ? product.name : (ar ? 'رطب ليوا' : 'Liwa rutab');
+    const base = String(url || '').split('#')[0];
+    const sum = ar ? `افتح كبسولة ليوا الزمنية: ${name}` : `Open your Liwa Time Capsule: ${name}`;
+    const desc = ar ? `ختمت ملاحظة في ليوا365 لموسم الرطب (${cityIn(c.city, true)}). الملاحظة محفوظة على هذا الهاتف فقط؛ افتح ليوا365 في المتصفح نفسه لقراءتها. هذا ليس طلبًا ولا يضمن توفر المنتج. ${base}`
+      : `You sealed a note in Liwa365 for the rutab season (${c.city}). The note stays on this phone only; open Liwa365 in the same browser to read it. This is not an order and availability is not guaranteed. ${base}`;
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Liwa365//Time capsule//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      `UID:capsule-${String(c.id).slice(0, 8)}-${start.getUTCFullYear()}@liwa365`, `DTSTAMP:${icsStamp(now || new Date())}`, `DTSTART:${icsStamp(start)}`, `DTEND:${icsStamp(end)}`,
+      `SUMMARY:${ICS_ESC(sum)}`, `DESCRIPTION:${ICS_ESC(desc)}`, `URL:${base}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${ICS_ESC(sum)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    return ics;
+  }
+
+  const api = { CAPSULE_MAX, CAPSULE_MSG, makeCapsule, capsuleState, capsuleLadder, capsuleIcs, publicRunUrl, hasPickupDetails, followUp, checkRunReminder, pickupReminder, CUTOFF_DAYS, orderCutoff, cutoffState, seasonStart, seasonReminder, keepLink, parseKeep, inAppBrowser, pickupState, GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
   if (typeof module !== 'undefined') module.exports = api; else root.LJ = api;
 })(typeof window !== 'undefined' ? window : globalThis);

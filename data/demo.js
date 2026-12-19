@@ -30,7 +30,8 @@ const LIWA_DEMO = {
       // Fictional: the producer says they already drive to Abu Dhabi that weekend (used by the Smart Rescue demo).
       journeyConfirmed: true, journeyExtra: 62, journeyCapacity: 12, journeyNote: 'Fictional example: producer already drives to Abu Dhabi that weekend' },
     { id: 'demo-aan', city: 'Al Ain', pickup: 'Al Jimi pickup point (fictional)', date: '2027-01-23', time: '16:00', oneWayKm: 290, costPerKm: 0.6, otherFixed: 100, handling: 2, safetyPct: 10, noShowPct: 10, producerTravelling: false, detourKm: 0, courierPerOrder: 35, status: 'collecting' },
-    { id: 'demo-dxb', city: 'Dubai', pickup: 'Al Barsha pickup point (fictional)', date: '2027-01-30', time: '18:00', oneWayKm: 340, costPerKm: 0.6, otherFixed: 100, handling: 2, safetyPct: 10, noShowPct: 10, producerTravelling: true, detourKm: 15, courierPerOrder: 35, status: 'collecting' }
+    { id: 'demo-dxb', city: 'Dubai', pickup: 'Al Barsha pickup point (fictional)', date: '2027-01-30', time: '18:00', oneWayKm: 340, costPerKm: 0.6, otherFixed: 100, handling: 2, safetyPct: 10, noShowPct: 10, producerTravelling: true, detourKm: 15, courierPerOrder: 35, status: 'collecting',
+      journeyConfirmed: true, journeyCapacity: 10, journeyDate: '2027-01-30', journeyCool: true, journeyPublic: true, journeyNote: 'Fictional example: the farm already drives to Dubai that day for a family visit' }
   ],
   reservations: [
     ['demo-auh', { 'demo-khalas': 2, 'demo-honey': 1 }], ['demo-auh', { 'demo-khalas': 1, 'demo-dibs': 1 }], ['demo-auh', { 'demo-honey': 2 }],

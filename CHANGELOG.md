@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 (19 Dec 2026) · Innovation: The Missing Piece, Invisible Passenger, Liwa Time Capsule, with/without my box, What if?
+No change to how money is calculated: all three use the existing break-even engine (`js/finance.js`).
+
+- **The Missing Piece** (`LF.missingPiece`): for a run that is short, searches single products (1–6) and pairs (1–3 each) from up to 12 of the cheapest in-stock products of that run, re-checks every candidate with `compareFulfilment`, keeps only minimal ones (removing any one item would miss the target), ranks by extra spend, then fewest items, then more makers taking part, and shows at most three (each with a different product set). Respects stock still free, 20 per product and 30 items per reservation. When added to an existing reservation it counts as the same order (one handling fee). Honest "no small addition closes the gap" state; hidden when the run is at its target or closed, and in the shared pilot without the organiser PIN. Preview shows the van's new position without changing anything. Run page box and both receipts (demo).
+- **Invisible Passenger** (`LF.journeyCheck`): new journey fields (departure date, cool transport, "visitors may see one line"). Producer console card comparing A dedicated / B existing journey (incremental cost) / C courier / D wait, with cost difference, space used, gap, what blocks it, what is still to confirm and the next step. "The journey is no longer happening" (two taps) removes it and re-checks the run with a dedicated trip. Journey is blocked when the run has more orders than its space, when it leaves after the pickup date, or when fresh products need cool transport it does not have. Visitors see one neutral line only when the organiser allows it. SQL: `supabase/migration-v1.2-invisible-passenger.sql` (new private columns, `public_journey_hints()` returns run ids only); also in `schema.sql`.
+- **Liwa Time Capsule**: optional private note when registering summer interest, or sealed on its own. Stored only in this browser (`liwa365_capsule_<mode>`), never uploaded; opens on 1 July 09:00 UAE or early on request; a clay-jar seal animation (off with reduced motion); calendar reminder with no note, reference or token; delete in two taps; at most five per browser.
+- **With / without my box** (`LF.contribution`): My Box shows the run with and without one reservation; kinds made_it / already / closer / none, so a box is never credited for a trip that was already paid for. Only before the producer's decision, and not in the shared pilot without the PIN.
+- **What if?** (`LF.simulate`): producer simulator on copies (extra similar orders 0–20, price −20% to +20%, cost per km, safety margin, fulfilment option), clamped inputs, "Simulation only", Reset; closed by default with the extra assumptions folded away.
+- Arabic for everything new. Tests: `tests/v12.test.js` (16 unit), `tests/v13-innovation-acceptance.mjs` (21 browser), 6 new SQL checks; v13 added to the GitHub workflow.
+- Cache version 1.2.0.
+
 ## 1.1.1 (19 Dec 2026) · Visual upgrade, part 2: desert hero, van and gate, skylines, Trip Receipt
 Only artwork and animation changed. The van's position still comes only from the same journey numbers as before.
 

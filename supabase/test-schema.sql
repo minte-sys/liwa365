@@ -153,4 +153,13 @@ select log_visit('producer-1'); select log_visit('producer-1'); select log_visit
 select pg_temp.check('v0.5 visit counts are not readable publicly', pg_temp.raises('select * from visit_counts'));
 select pg_temp.check('v0.5 organiser sees aggregate visit count only', (organiser_data('test-only-pin-7Hq2')->'visits'->0->>'n')::int = 2);
 select pg_temp.check('v0.5 direct insert into visit counts blocked', pg_temp.raises($$insert into visit_counts (producer_id, n) values ('producer-1', 999)$$));
+-- 13. v1.2 Invisible Passenger
+select pg_temp.check('v1.2 organiser saves journey date, cool transport and public hint', organiser_save_run('test-only-pin-7Hq2', '{"id":"run-rescue","one_way_km":230,"cost_per_km":0.6,"other_fixed":100,"handling":2,"safety_pct":10,"no_show_pct":10,"detour_km":12,"journey_confirmed":true,"journey_extra":40,"journey_capacity":12,"journey_note":"test","journey_date":"2027-01-15","journey_cool":true,"journey_public":true}') = 'saved');
+select pg_temp.check('v1.2 organiser reads them back', (organiser_data('test-only-pin-7Hq2')->'runs') @> '[{"id":"run-rescue","journey_date":"2027-01-15","journey_cool":true,"journey_public":true}]');
+select pg_temp.check('v1.2 journey date, cool and public flag are private columns', pg_temp.raises('select journey_date from runs') and pg_temp.raises('select journey_public from runs'));
+select pg_temp.check('v1.2 public hint lists only the run id', (select count(*) from public_journey_hints() h where h = 'run-rescue') = 1);
+select pg_temp.check('v1.2 withdrawing the journey removes the public hint and the journey option', organiser_save_run('test-only-pin-7Hq2', '{"id":"run-rescue","one_way_km":230,"cost_per_km":0.6,"other_fixed":100,"handling":2,"safety_pct":10,"no_show_pct":10,"detour_km":12,"journey_confirmed":false,"journey_public":true}') = 'saved');
+select pg_temp.check('v1.2 ... the public hint is gone and the run is not on the journey', (select count(*) from public_journey_hints() h where h = 'run-rescue') = 0 and (select fulfilment from runs where id = 'run-rescue') <> 'journey');
+select pg_temp.check('v1.2 a NEW run keeps its journey date and cool transport from the first save', organiser_save_run('test-only-pin-7Hq2', '{"id":"run-v12-new","city":"Dubai","pickup":"Test point","run_date":"2027-02-20","one_way_km":340,"cost_per_km":0.6,"other_fixed":100,"handling":2,"safety_pct":10,"no_show_pct":10,"detour_km":10,"journey_confirmed":true,"journey_capacity":5,"journey_date":"2027-02-19","journey_cool":false,"journey_public":true}') = 'created'
+  and (organiser_data('test-only-pin-7Hq2')->'runs') @> '[{"id":"run-v12-new","journey_date":"2027-02-19","journey_cool":false,"journey_public":true}]');
 reset role;
