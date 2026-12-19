@@ -394,9 +394,9 @@
       ${keepTools(m)}
       <div class="run-actions"><a class="btn primary small" id="waShare" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share reservation via WhatsApp</a>
       <button type="button" class="btn ghost small" data-share="${esc(run.id)}">${Art.icon('i-share')} Invite others to this run</button>
-      <button type="button" class="btn ghost small" id="icsBtn">${Art.icon('i-cal')} Add tentative calendar entry</button></div>`;
+      ${checkBtn(run, 'icsBtn')}</div>
+      <p class="fine">No pickup date goes in your calendar yet: the run is tentative until the producer approves it and you reconfirm. Liwa365 sends no messages.</p>`;
     $('waShare').addEventListener('click', () => mine.update(id, { sharedAt: new Date().toISOString() }));
-    $('icsBtn').addEventListener('click', () => download(`liwa-run-${run.id}-tentative.ics`, LF.ics(run, run.status === 'scheduled'), 'text/calendar'));
     placeRoutes();
   }
 
@@ -628,7 +628,8 @@
         ${tripMakerHtml(d.id)}
         ${keepTools(m)}
         <p class="muted">Find it again in <b>My Box</b> on this phone, where you can also cancel it, or type the reference under “Find my reservation”. Nothing is sent to you automatically, so keep the reference.</p>
-        <div class="run-actions"><button type="button" class="btn primary small" data-sub="mine">Open My Box</button><button type="button" class="btn ghost small" data-run="${esc(d.runId)}">View the run</button></div></div>`;
+        <div class="run-actions"><button type="button" class="btn primary small" data-sub="mine">Open My Box</button><button type="button" class="btn ghost small" data-run="${esc(d.runId)}">View the run</button>${dRun ? checkBtn(dRun) : ''}</div>
+        <p class="fine">No pickup date goes in your calendar yet: the run is tentative until the producer approves it and you reconfirm. Liwa365 sends no messages.</p></div>`;
     } else if (run) {
       const j = LJ.journeyState(run, analyse(run)), total = Math.round(productQty * p.price * 100) / 100;
       const pickupKnown = run.pickup && !run.proposed;
@@ -744,6 +745,7 @@
       return `<li class="mine${canRe ? ' attention' : ''}">${Art.productArt('gift')}<div><b class="code">${esc(LJ.refOf(m.id))}</b> · Liwa → ${esc(run ? run.city : '?')}${run ? ', ' + fmtDay(run.date) : ''}${n ? ` · ${n} item${n === 1 ? '' : 's'}` : ''}
         <br><span class="fine">Your reservation: ${esc(label)}${m.sharedAt ? ' · WhatsApp share opened' : ''} · Run: ${esc(run ? LF.STAGE_TEXT[rs] : 'unknown')}</span>
         ${j && st !== 'cancelled' ? `<div class="mini" aria-hidden="true"><i style="width:${j.pct}%"></i></div><span class="fine">${j.pct}% of the estimated target · ${esc(j.label)}</span>` : ''}
+        ${stayHtml(m, r, run)}
         ${canRe ? `<p class="callout">The producer has reviewed this run. Please reconfirm if you still want your box, or cancel.</p><button type="button" class="btn primary small" data-reconfirm="${esc(m.id)}">Reconfirm: I still want this</button>` : ''}
         ${canCancel ? (confirmCancel === m.id ? `<div class="confirm-row" role="group" aria-label="Cancel this reservation?"><p><b>Cancel this reservation?</b> The producer will no longer count it.</p><button type="button" class="btn danger small" data-cancel-yes="${esc(m.id)}">Yes, cancel</button><button type="button" class="btn ghost small" data-cancel-no="${esc(m.id)}">Keep it</button></div>`
           : `<button type="button" class="btn ghost small" data-cancel="${esc(m.id)}">Cancel</button>`) : ''}
@@ -753,6 +755,38 @@
     }).join('') : `<li class="empty-state">${Art.icon('i-box')}<p><b>Your box is empty.</b></p><p class="muted">Reservations and harvest interest made on this phone appear here.</p><button type="button" class="btn primary small" data-sub="runs">Find a run</button></li>`;
   }
   function keepDetails(m) { return m.tok ? `<details class="keepd"${IN_APP ? ' open' : ''}><summary>Copy reference or open in another browser</summary>${keepTools(m)}</details>` : ''; }
+  /* v1.0.2 "Stay connected": one next step per reservation, and at most one calendar button.
+   * Before the order deadline: a "check this run" alert. Pickup entry only when scheduled with a real date, time and place. */
+  const siteUrl = () => location.origin + location.pathname;
+  const lang = () => (window.LiwaLang ? window.LiwaLang.site() : 'en');
+  function checkBtn(run, idAttr) {
+    const f = LJ.followUp(null, run, today()); if (!f || f.key !== 'check') return '';
+    return `<button type="button" class="btn ghost small" ${idAttr ? `id="${idAttr}" ` : ''}data-cal-check="${esc(run.id)}">${Art.icon('i-cal')} Remind me to check this run</button>`;
+  }
+  const NEXT = {
+    check: f => `Next: orders close on ${fmtDay(f.date)}. Come back that evening to see if the run reached its target.`,
+    wait: () => 'Next: nothing to do now. Check back here. Liwa365 sends no messages.',
+    reconfirm: () => 'Next: reconfirm below, or cancel.',
+    pickup: f => `Next: collect your box on ${fmtDay(f.date)} · ${f.time}.`,
+    wait_details: () => 'Next: the organiser is setting the exact time and place. Check back here.',
+    ask_org: () => 'Next: you did not reconfirm, so your box may not be packed. Ask the organiser.'
+  };
+  function stayHtml(m, r, run) {
+    const f = LJ.followUp(r || { status: 'submitted' }, run, today()); if (!f) return '';
+    const btn = f.key === 'check' ? checkBtn(run) : f.key === 'pickup' ? `<button type="button" class="btn ghost small" data-cal-pickup="${esc(m.id)}">${Art.icon('i-cal')} Add pickup to my calendar</button>` : '';
+    return `<div class="stay" data-next="${f.key}"><p class="stay-next">${esc(NEXT[f.key](f))}</p>${btn}</div>`;
+  }
+  function calCheck(runId) {
+    const run = db.runs.find(x => x.id === runId); const c = run && LJ.checkRunReminder(run, siteUrl(), lang(), today()); if (!c) return;
+    download(c.file, c.ics, 'text/calendar'); toast('Calendar reminder saved. Open the file to add it to your calendar.');
+  }
+  function calPickup(mid) {
+    const m = mine.all().find(x => x.id === mid); if (!m) return;
+    const r = db.reservations.find(x => x.id === mid), run = db.runs.find(x => x.id === m.runId);
+    const its = m.items && Object.keys(m.items).length ? m.items : (r && r.items) || {};
+    const c = run && LJ.pickupReminder(run, r, LJ.boxSummary(its, db.products).lines, siteUrl(), lang(), today()); if (!c) return;
+    download(c.file, c.ics, 'text/calendar'); toast('Pickup saved to a calendar file. Open it to add it to your calendar.');
+  }
   /** REKO-style pickup card: where, when, what to collect, and is it confirmed? */
   function pickupCard(m, r, run) {
     if (!run) return '';
@@ -1380,7 +1414,9 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
     $('fairShare').addEventListener('change', e => { const id = e.target.dataset.manual; if (!id) return; manualShares[id] = e.target.value === '' ? null : Number(e.target.value); const r = curRun(); if (r) { renderFairShare(r); const el = $('ms-' + id); if (el) el.focus(); } });
     document.querySelector('.ptabs').addEventListener('keydown', e => { const i = PTABS.indexOf(ptab); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = PTABS[(i + (e.key === 'ArrowRight' ? 1 : PTABS.length - 1)) % PTABS.length]; showPTab(n); $('pt-' + n).focus(); e.preventDefault(); } });
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-run],[data-add],[data-cancel],[data-cancel-yes],[data-cancel-no],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product],[data-copyref],[data-copykeep],[data-tmadd],[data-tmno],[data-keepview],[data-remind-ics],[data-remind-wa]'); if (!t) return;
+      const t = e.target.closest('[data-cal-check],[data-cal-pickup],[data-run],[data-add],[data-cancel],[data-cancel-yes],[data-cancel-no],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product],[data-copyref],[data-copykeep],[data-tmadd],[data-tmno],[data-keepview],[data-remind-ics],[data-remind-wa]'); if (!t) return;
+      if (t.dataset.calCheck) return calCheck(t.dataset.calCheck);
+      if (t.dataset.calPickup) return calPickup(t.dataset.calPickup);
       if (t.dataset.remindIcs !== undefined) return remind('ics', t.dataset.remindIcs);
       if (t.dataset.remindWa !== undefined) return remind('wa', t.dataset.remindWa);
       if (t.dataset.copyref) return copyText(t.dataset.copyref, 'Reference copied.');

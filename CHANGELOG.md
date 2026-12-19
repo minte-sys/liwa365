@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.2 (19 Dec 2026) · Arabic everywhere, Stay connected, clearer README
+**Arabic localisation (priority 1)**
+- The producer console (Overview, Intelligence, Finance, Operations, Harvest), pilot setup, form labels, validation and error messages, and the late run stages (ready for approval, scheduled, completed) are now in Arabic. About 230 more sentences, many as templates that fill in numbers and city names (`js/i18n-site.js`, `TPL`). The on-screen note that said parts stay in English is updated.
+- Negative amounts read "‎-405.4 درهم" with the minus kept beside the number. English source fix: "an existing producer journey".
+- New `tests/v11-l10n-acceptance.mjs`: in Arabic, walks every visitor screen and every producer tab in all seven run stages, in Demo and Pilot setup mode, and fails on any visible English outside a short allowlist (brand and technical names). It checks that each run really stays in the stage being checked (an earlier sweep did not, which hid 27 English sentences). Also: right-to-left, no sideways scroll, and switching Arabic → English → Arabic keeps the screen, city, open run and My Box.
+- `docs/arabic-localisation-report.md`: what was found, what changed, what stays in Latin letters, what a native speaker must check.
+
+**Stay connected (priority 2)**
+- My Box shows **one next step** for each reservation, following the run: check the run before orders close → reconfirm → collect (or "ask the organiser" / "nothing to do now").
+- **Remind me to check this run**: a calendar file for 18:00 UAE time on the day orders close, marked tentative, saying it is not a pickup. On the receipt, on the product page and in My Box.
+- **Add pickup to my calendar**: only when the run is scheduled, you reconfirmed, and it has a real date, time and pickup point. Converted from UAE time; alert 2 hours before; what to collect and "pay on pickup".
+- Calendar files are written in the language you are using and contain only the public run link: never the reference, the secret key or the private link. "Liwa365 sends no messages" is said wherever a reminder is offered.
+- The old "Add tentative calendar entry" button on the receipt is replaced: a pickup date no longer goes into a calendar before the run is scheduled.
+- New `js/journey.js` functions `followUp`, `checkRunReminder`, `pickupReminder`, `publicRunUrl`; `tests/v102.test.js` (6) checks the next steps and that the files are valid, in UAE time, and private.
+
+**README (priority 9)**
+- Rewritten in the order a reviewer reads it: one line, live link, demo video, problem, solution, 60-second walkthrough, Trip Receipt, changes since Milestone 3, real-user evidence (said / observed / inferred / changed / retested / not verified), comparison, economics, architecture, privacy, testing, limitations, next pilot, AI tools, licence. Version history moved here. The stale "interviews planned for 15 Dec" line is replaced by an honest "not yet interviewed".
+- New blank form for a second test round: `docs/user-testing-round2.md`.
+- Files load with `?v=1.0.2`; service worker cache `liwa365-v1.0.2`. No database change.
+
 ## 1.0.1 (18 Dec 2026) · Test run on GitHub, fresh files, Arabic headline
 - The GitHub test workflow now replaces `config.js` with the blank template on GitHub's test computer before any test runs (never committed). Before, it used the repository's live `config.js`, so the browser tests ran against the live pilot database and 6 failed.
 - Every app file in `index.html` is loaded with a version (`?v=1.0.1`), so after an upload a phone or browser can't mix new pages with old cached files (this is why the live Arabic page showed the English headline and the old layout). Service worker cache renamed to `liwa365-v1.0.1`.
@@ -196,3 +216,108 @@ Same business rules, new experience. `js/finance.js`, `js/data.js`, `supabase/` 
 
 ## 0.1.0 — 9 Dec 2026 (first Check-in 2 draft)
 - Single-page "Liwa Runs" prototype with threshold progress bars, pledges and WhatsApp confirmation.
+
+---
+
+## Archive: older README sections (moved here in 1.0.2)
+Kept for the record. They describe earlier versions; the current description is in README.md.
+
+#### What's new in v1.0.0
+- New homepage that leads with the visitor's job: "Tasted it in Liwa? Pick it up in your city.", with the city choices right under it.
+- The Trip Receipt (above).
+- The Arabic demo is finished: fictional makers, products and pickup points have Arabic names in Arabic, and the summer button says what it does: "سجّل اهتمامك برطب الصيف" (register interest), not "reserve".
+- Installable app (web manifest, icons) with offline viewing: the app opens without signal and shows the last loaded runs with a dated notice; reserving still needs internet.
+- WhatsApp and social share preview (title, description and picture).
+- Printable A6 stall card in Arabic and English with the product's QR code ([sample PDF](docs/print/liwa365-a6-card-demo-honey.pdf)).
+- [Privacy and pilot terms](https://minte-sys.github.io/liwa365/#privacy) page in Arabic and English that matches what the app really stores.
+- Organiser "Pilot numbers": real counts from the data and a reservations CSV with no names or phone numbers. Demo numbers are labelled "do not quote".
+- Tests run automatically on GitHub on every upload (badge above). Lighthouse on a local copy: performance 95–96, accessibility 100, best practices 100, SEO 100.
+
+### 0. Demo path: "I tasted this in Liwa. I want it again in my city." (v0.7)
+A festival stall shows a QR card for **one product**. Scanning it opens that product, and the visitor can reserve just that item for pickup in their city.
+
+**Try it (Demo mode: fictional producers and prices, clearly labelled)**
+- English: https://minte-sys.github.io/liwa365/?src=qr&lang=en#product=demo-honey
+- Arabic (default): https://minte-sys.github.io/liwa365/?src=qr#product=demo-honey
+- Other demo products: `demo-khalas`, `demo-stuffed`, `demo-dibs`, `demo-sadu`; summer harvest (interest only): `demo-rutab2`, `demo-rutab5`.
+
+**What the visitor sees:** the product, its maker, pack size and price, then one main button: **Reserve for pickup** when a run accepts reservations, or **Register interest** when none does (or for next summer's harvest). Before tapping Reserve they see the total, the pickup city, the pickup place (or "Location not yet confirmed"), the date and the run's real status, with "Not a payment" and "Not a pickup confirmation". After reserving they get an 8-character reference and are told to find it in **My Box**, where they can cancel.
+
+**The producer payoff (same demo):** tap **Producers**. The sample run "Liwa → Abu Dhabi" (fictional) shows the new order in Overview and in the Operations packing list. On the Intelligence tab, **Smart Rescue** compares the dedicated trip, the producer's existing journey (a fictional, entered option) and waiting, using only entered costs. Reaching the target never confirms delivery on its own: the producer reviews, customers reconfirm and the organiser approves.
+
+**Pilot (shared database, TEST data):** in Pilot mode, go to Producers → Operations → Festival QR cards and pick a product. The card's link has the form `https://minte-sys.github.io/liwa365/?src=qr&mode=pilot#product=<product id>`. Phone A scans it and reserves; phone B (organiser, PIN) sees it under Operations → Packing list.
+
+**New in v0.8 (17 Dec): "the box that makes the trip possible" (Demo only)**
+1. Open https://minte-sys.github.io/liwa365/?src=qr&lang=en#product=demo-khalas
+2. Under "Pickup city", choose **Liwa → Dubai** and tap **Reserve for pickup** (1 box of Khalas dates).
+3. The receipt shows one optional suggestion: *This honey could make the trip possible*, as a Trip Receipt with two versions side by side: "Dates only: AED 45 · Dubai run at 79%" and "Dates + Sidr honey: AED 135 · Dubai run at 100%", plus the two makers whose routes meet at the Dubai pickup point. Both totals are shown **before** anything changes.
+4. Tap **Add Sidr honey to my box** (or **Keep my dates only**, which is just as big). The same reference now holds both items, and the van moves to the gate: "Target reached. Awaiting producer review." It still says the pickup isn't confirmed until the organiser approves it, and that nothing is paid today.
+
+The suggestion uses the same calculation as Smart Rescue, so the producer screen and the visitor screen agree. It only appears when one in-stock item from a different maker really closes the gap. It disappears once the run reaches its target, on Abu Dhabi (one item is not enough there), after "Keep my dates only", and always in Pilot mode, where reservations cannot be changed this way. The makers, numbers and van are fictional.
+
+**Also new in v0.8: keep your reservation when you switch browser.** A link opened from Telegram, Instagram or WhatsApp opens in that app's own browser, which keeps its own My Box. After reserving, **Copy your reference** copies the 8-character code. **Copy private link for Safari or Chrome** copies a link that adds the reservation to My Box in the other browser, with the same right to reconfirm or cancel (the link holds the reservation's secret key, so the app tells people to keep it to themselves). In My Box, **Find my reservation** accepts either the reference (status and pickup card, view only) or the private link (full control). Each reservation in My Box now has a **pickup card**: where, when, what to collect, and whether it is confirmed yet. Before and after reserving, the app says: "Reserve now. No payment today. If the run goes ahead, you'll be asked to reconfirm."
+
+**15 Dec real-phone checklist** (tick each one on a real phone; none of this has been tried on a real phone yet)
+1. Phone A, private/incognito tab: scan the Pilot QR card. The product opens (not the home page), in Arabic. Tap "English" and it stays on the same product.
+2. Without help, the tester can say the price, the pickup city and place (or that it is not confirmed yet), and that nothing is paid now.
+3. Tap **Reserve for pickup**. A reference appears. Write it down.
+4. My Box shows the same reference. "Find my reservation" finds it.
+5. Phone B: Pilot → Producers → PIN → Operations: the item is in the packing list.
+6. Phone A: Cancel in My Box. Phone B: reload; the order is gone from the packing list.
+7. A product link with a wrong ID shows "This product is not available here" and nothing is reserved.
+8. Read-aloud and the helper are optional: the steps above must work without them (`?assistant=off` to hide the helper).
+
+### 4b. The visitor experience (13 Dec redesign)
+| Screen | What it does | Where the data comes from |
+|---|---|---|
+| **Discover** | "Tasted it in Liwa? Pick it up in your city." with the city choices right under it (v1.0; was "A little piece of Liwa, wherever you are."). How a shared run works, upcoming runs, the harvest season, the producers | Runs, producers and products from the data layer |
+| **Runs: Unlock the Liwa Journey** | A van on an illustrated road from Liwa to the city. It moves as reservations cover the trip, then stops at a **gate**: reaching 100 % is not a delivery promise | `LF.analyseRun` progress; lifecycle status for the gate and city |
+| **Build your Liwa Box** | An illustrated box fills as you choose products from several producers; shows items, distinct producers and the estimate | Product catalogue; total from `LF.orderFigures`; producers = distinct producer IDs |
+| **Receipt** | Code, items, producers supported, *potential* value, the run's new progress, share and invite | The saved reservation and the recalculated run |
+| **Harvest: From Palm to Home** | A palm through five seasons, today's calendar stage, your pledges with references | Calendar month (general, labelled as such); pledges |
+| **My Box** | Your reservations and pledges, reconfirm or cancel, look up any reference | This phone's saved tokens; public status |
+
+Producers use a separate console (header button) that leads with the decision: **is this run viable, and what has to happen before it can proceed?** Design rules: [docs/design-system.md](docs/design-system.md). Screenshots: [docs/screenshots/](docs/screenshots/).
+
+### 4c. v0.5: from a calculator to a decision tool
+| Feature | What it does | Honest limits |
+|---|---|---|
+| **Liwa Intelligence** (producer Overview + Intelligence tabs) | Ranks what is worth doing next: which runs are ready, which can be rescued, which cities ask for what, seasonal runs. Every card shows why, the assumptions and what is missing | Fixed, written rules ([docs/algorithms.md](docs/algorithms.md)); no AI |
+| **Smart Rescue** | Compares a dedicated trip, an existing producer journey, a courier and waiting, with revenue, costs, fulfilment, safety margin and what is left. One tap switches; after reconfirmation a switch sends the run back to review and everyone reconfirms | Only options someone entered; courier needs addresses outside the app |
+| **Fair Share** (private) | Splits the shared cost equally, by contribution, quantity, weight or a manual agreement; totals reconcile to the fils; negatives highlighted | No method is "fair" by default; producers agree |
+| **What should Liwa bring to your city?** | Visitors register anonymous interest by city and category without a run; producers see totals and can propose a run | Interest is not a reservation |
+| **Pack, Seal & Join** | After the reservation is really saved: the box is sealed with the reference and producer count, the van moves, the gate milestone explains approval is still needed | Skippable, reduced-motion safe |
+| **Arabic, English, Hindi** (v0.6.0) | The site opens in Arabic (right to left); one tap on "English" switches it; `?lang=en` for reviewers. Ask Liwa and read-aloud also speak Hindi | Fixed wording, no machine translation; names stay as entered; parts of the producer analysis still English ([docs/languages.md](docs/languages.md)) |
+| **Ask Liwa + Listen** (v0.5.1) | A rule-based helper answers from the app's own data (runs, prices, your reservation, harvest) and phones read pages aloud; optional voice typing | No AI service; never shows costs; easy off switch ([docs/assistant.md](docs/assistant.md)) |
+| **Producer profiles, QR cards, Living Oasis** | Festival QR card → profile → save the producer; palms grow with real participation | Demo profiles are fictional; no update feed yet |
+
+Fictional demo story (all numbers invented): Abu Dhabi has 6 reservations; a dedicated trip needs AED 413.6 but they contribute 285.3. Smart Rescue shows the producer's confirmed journey costs 80 and leaves 205.3 after fulfilment, so the run can go ahead if the producer switches, reviews and customers reconfirm.
+
+### 7. Status of each part
+| Status | What |
+|---|---|
+| **Implemented and tested** (automated tests, 10 Dec) | Demo mode with fictional data and banner; separate Pilot mode; anonymous reservations with codes; safe retry after a lost network response; one active reservation per run per phone; cancel and reconfirm from the same phone; harvest interest with duplicate blocking; break-even with two no-show scenarios, validation and negative-margin handling; courier comparison (only when a quote is entered); lifecycle gates with automatic re-check; packing list (submitted vs reconfirmed) and CSV; harvest ladder; pilot setup forms |
+| **Implemented and tested on local PostgreSQL only** | Shared-database rules: hidden costs, writes only through functions, money rules and re-check in SQL with row locks, PIN lockout |
+| **Implemented, not tested** | Real phones (layout tested in headless Chrome at 320–1280 px only); refresh between two real devices; screen readers |
+| **Needs external configuration** | A Supabase project (owner creates it; steps in [docs/supabase-setup.md](docs/supabase-setup.md)); GitHub Pages switched on |
+| **Needs a partnership** | A real producer's products, costs and go/no-go; real visitors |
+| **Implemented and tested (v0.5, 13 Dec)** | Fulfilment options, Smart Rescue and switch rules, Fair Share, Intelligence, city wishes and proposed runs, Pack-Seal-Join, profiles, QR cards, Oasis, onboarding |
+| **Planned** | Arabic interface, rate limiting, per-producer accounts, producer update feed |
+
+See [docs/PLAN.md](docs/PLAN.md).
+
+### Test runs listed in the README up to 1.0.1
+Run on 13 Dec 2026 (Node 22, headless Chrome 158, PostgreSQL 16):
+- `node --test tests/finance.test.js tests/journey.test.js tests/rescue.test.js` → 52 passed, 0 failed.
+- `node tests/browser-acceptance.mjs` (original suite) → 29 passed, 0 failed, 1 not run (needs a real Supabase project).
+- `node tests/redesign-acceptance.mjs` (journey, box, harvest, receipt, privacy, layout) → 27 passed, 0 failed.
+- `node tests/v05-acceptance.mjs` (Intelligence, Smart Rescue, Fair Share, wishes, proposed runs, seal success and failure, reduced motion, profiles, QR decoding, Oasis, onboarding, privacy, 320–1280 px) → 32 passed, 0 failed.
+- `node tests/assist-acceptance.mjs` (helper and audio) → 17 passed, 0 failed.
+- `node tests/p0-acceptance.mjs` (v0.7 stall QR → product → one-item reservation → My Box → cancel, closed and missing runs, English and Arabic, plus the v0.7.1 UI checks and the v0.7.2 no-translate check; run 15 Dec) → 24 passed, 0 failed.
+- `node tests/p0-two-device.mjs` (two browser profiles against the real `supabase/schema.sql` on LOCAL PostgreSQL 16 through `tests/pg-rest-shim.mjs`, a test-only stand-in for Supabase's REST API; not the real Supabase project; run 14 Dec) → 9 passed, 0 failed.
+- `node tests/lang-acceptance.mjs` (Arabic default, English switch, Hindi helper, voices, privacy in three languages; run 14 Dec) → 17 passed, 0 failed.
+- `supabase/test-schema.sql` on local PostgreSQL 16 → 85 passed, 0 failed (not a real Supabase project).
+- **17 Dec, v1.0.0, all suites re-run:** see [docs/testing.md](docs/testing.md) §3l for the exact numbers (unit, nine browser suites including `tests/v10-acceptance.mjs`, the two-phone test and 85 SQL checks).
+- **17 Dec, v0.8.1, all suites re-run:** `node --test tests/finance.test.js tests/journey.test.js tests/rescue.test.js tests/v08.test.js` → 64 passed; browser suites (original, redesign, v0.5, assist, languages, P0, `tests/v08-acceptance.mjs`, P0 two-device) → 180 passed, 0 failed, 1 not run (needs the real Supabase project).
+Details: [docs/testing.md](docs/testing.md). Two-phone test plan: [docs/two-phone-test.md](docs/two-phone-test.md).
+

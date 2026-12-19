@@ -239,6 +239,59 @@
     return { start, ics, whatsapp: 'https://wa.me/?text=' + encodeURIComponent(text), text };
   }
 
-  const api = { CUTOFF_DAYS, orderCutoff, cutoffState, seasonStart, seasonReminder, keepLink, parseKeep, inAppBrowser, pickupState, GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
+  /* ---------------- "Stay connected" (v1.0.2) ----------------
+   * Liwa365 sends no messages. What it can do is tell the visitor the one next step for each reservation, and let
+   * them save that step as a calendar alert on their own phone:
+   *   - before the order deadline: "check this run" on the evening orders close (not a pickup, nothing confirmed);
+   *   - only when the run is scheduled, the visitor reconfirmed, and it has a real date, time and pickup point:
+   *     the pickup itself, in UAE time.
+   * The files hold no reference, token or private link: only the public run link (#run=<id>). */
+  const CITY_AR = { 'Abu Dhabi': 'أبوظبي', 'Al Ain': 'العين', 'Dubai': 'دبي', 'Sharjah / Northern Emirates': 'الشارقة / الإمارات الشمالية', 'Ruwais / Madinat Zayed': 'الرويس / مدينة زايد' };
+  const cityIn = (c, ar) => (ar && CITY_AR[c]) || c;
+  const ICS_ESC = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\r?\n/g, '\\n');
+  const icsStamp = x => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  /** Public run link only: anything after '#' (for example a private #keep= link) is dropped. */
+  function publicRunUrl(base, run) { return String(base || '').split('#')[0] + '#run=' + encodeURIComponent(run.id); }
+  function hasPickupDetails(run) { return !!(run && /^\d{4}-\d{2}-\d{2}$/.test(run.date || '') && /^\d{2}:\d{2}$/.test(run.time || '') && String(run.pickup || '').trim() && !run.proposed); }
+  /** The one next step for a reservation. key: check | wait | reconfirm | pickup | wait_details | ask_org | null */
+  function followUp(res, run, now) {
+    now = now || new Date();
+    const st = res ? res.status : 'submitted', rs = run ? run.status : null;
+    if (!run || st === 'cancelled' || rs === 'cancelled' || rs === 'completed') return null;
+    if (rs === 'scheduled') return st !== 'reconfirmed' ? { key: 'ask_org' } : (hasPickupDetails(run) ? { key: 'pickup', date: run.date, time: run.time } : { key: 'wait_details' });
+    if (rs === 'reconfirmation') return { key: st === 'reconfirmed' ? 'wait' : 'reconfirm' };
+    if (rs === 'approved') return { key: st === 'reconfirmed' ? 'wait_details' : 'ask_org' };
+    const c = orderCutoff(run);
+    if (c && now < new Date(c + 'T18:00:00+04:00')) return { key: 'check', date: c };
+    return { key: 'wait' };
+  }
+  function calFile(o) {
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Liwa365//Stay connected//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+      `UID:${o.uid}@liwa365`, `DTSTAMP:${icsStamp(o.now || new Date())}`, `DTSTART:${icsStamp(o.start)}`, `DTEND:${icsStamp(o.end)}`,
+      `STATUS:${o.status}`, `SUMMARY:${ICS_ESC(o.summary)}`, o.location ? `LOCATION:${ICS_ESC(o.location)}` : null,
+      `DESCRIPTION:${ICS_ESC(o.description)}`, `URL:${o.url}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${ICS_ESC(o.summary)}`, `TRIGGER:${o.alarm}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  }
+  /** Calendar alert at 18:00 UAE on the day orders close. Not a pickup; nothing is confirmed. */
+  function checkRunReminder(run, baseUrl, lang, now) {
+    const c = orderCutoff(run); if (!c) return null;
+    const start = new Date(c + 'T18:00:00+04:00'), end = new Date(start.getTime() + 900e3), url = publicRunUrl(baseUrl, run), ar = lang === 'ar';
+    const summary = ar ? `تحقّق من رحلة ليوا إلى ${cityIn(run.city, true)}` : `Check the Liwa Run to ${run.city}`;
+    const description = ar ? `تذكير حفظته من ليوا365. تُغلق الطلبات اليوم الساعة 23:59 بتوقيت الإمارات. هذا ليس موعد استلام ولم يُؤكَّد شيء بعد: افتح الرابط لترى إن وصلت الرحلة إلى هدفها. ليوا365 لا ترسل رسائل. ${url}`
+      : `Reminder you saved from Liwa365. Orders close today at 23:59 UAE time. This is not a pickup and nothing is confirmed yet: open the link to see if the run reached its target. Liwa365 sends no messages. ${url}`;
+    return { start, file: `liwa-run-${run.id}-check.ics`, ics: calFile({ uid: `check-${run.id}`, start, end, status: 'TENTATIVE', summary, description, url, alarm: 'PT0M', now }) };
+  }
+  /** Pickup entry. Only for a scheduled run with a real date, time and pickup point, and only if the visitor reconfirmed. */
+  function pickupReminder(run, res, lines, baseUrl, lang, now) {
+    const f = followUp(res, run, now); if (!f || f.key !== 'pickup') return null;
+    const start = new Date(`${run.date}T${run.time}:00+04:00`), end = new Date(start.getTime() + 3600e3), url = publicRunUrl(baseUrl, run), ar = lang === 'ar';
+    const what = (lines || []).map(l => `${l.qty} × ${l.name}`).join(', ');
+    const summary = ar ? `استلام صندوق ليوا · ${cityIn(run.city, true)}` : `Collect your Liwa box · ${run.city}`;
+    const description = ar ? `الرحلة مجدولة وقد أكّدت حجزك. ${what ? 'ما ستستلمه: ' + what + '. ' : ''}الدفع عند الاستلام. ${url}`
+      : `The run is scheduled and you reconfirmed. ${what ? 'To collect: ' + what + '. ' : ''}Pay on pickup. ${url}`;
+    return { start, file: `liwa-run-${run.id}-pickup.ics`, ics: calFile({ uid: `pickup-${run.id}`, start, end, status: 'CONFIRMED', summary, location: run.pickup, description, url, alarm: '-PT2H', now }) };
+  }
+
+  const api = { publicRunUrl, hasPickupDetails, followUp, checkRunReminder, pickupReminder, CUTOFF_DAYS, orderCutoff, cutoffState, seasonStart, seasonReminder, keepLink, parseKeep, inAppBrowser, pickupState, GATE, APPROACHING, journeyState, nextStepText, productKind, boxSummary, HARVEST_STAGES, harvestStageIndex, pledgeStatusText, shareText, refOf, findByRef };
   if (typeof module !== 'undefined') module.exports = api; else root.LJ = api;
 })(typeof window !== 'undefined' ? window : globalThis);

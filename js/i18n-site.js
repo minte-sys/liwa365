@@ -302,14 +302,203 @@
     'Kept as it is. Nothing was added.': 'بقي كما هو. لم يُضَف شيء.', 'Keep my box as it is': 'أبقِ صندوقي كما هو'
   });
 
+
+  /* v1.0.2 producer console in Arabic: sentences with live numbers use templates ('#' = a number, '@' = a city),
+   * filled in order (#1, #2, ...). Same figures as the English; only the words change. */
+  const TPL = {
+    "A dedicated trip needs AED # but the # orders are expected to contribute AED # (AED # short).": "الرحلة المخصصة تحتاج #1 درهم، والطلبات (#2) يُتوقع أن تساهم بـ #3 درهم (ينقص #4 درهم).",
+    "An existing producer journey needs AED # but the # orders are expected to contribute AED # (AED # short).": "الرحلة القائمة للمنتج تحتاج #1 درهم، والطلبات (#2) يُتوقع أن تساهم بـ #3 درهم (ينقص #4 درهم).",
+    "A courier needs AED # but the # orders are expected to contribute AED # (AED # short).": "شركة التوصيل تحتاج #1 درهم، والطلبات (#2) يُتوقع أن تساهم بـ #3 درهم (ينقص #4 درهم).",
+    "Not as planned, but a confirmed alternative works. Existing producer journey: fulfilment AED #, leaving AED # after fulfilment, which meets its #% safety margin.": "ليست كما خُطط لها، لكن يوجد بديل مؤكد ينجح. الرحلة القائمة للمنتج: تكلفة التوصيل #1 درهم، ويتبقى #2 درهم بعد التوصيل، وهذا يحقق هامش الأمان #3%.",
+    "Not as planned, but a confirmed alternative works. Courier: fulfilment AED #, leaving AED # after fulfilment, which meets its #% safety margin.": "ليست كما خُطط لها، لكن يوجد بديل مؤكد ينجح. شركة التوصيل: تكلفة التوصيل #1 درهم، ويتبقى #2 درهم بعد التوصيل، وهذا يحقق هامش الأمان #3%.",
+    "Existing producer journey: fulfilment AED #, leaving AED # after fulfilment, which meets its #% safety margin.": "الرحلة القائمة للمنتج: تكلفة التوصيل #1 درهم، ويتبقى #2 درهم بعد التوصيل، وهذا يحقق هامش الأمان #3%.",
+    "Courier: fulfilment AED #, leaving AED # after fulfilment, which meets its #% safety margin.": "شركة التوصيل: تكلفة التوصيل #1 درهم، ويتبقى #2 درهم بعد التوصيل، وهذا يحقق هامش الأمان #3%.",
+    "Dedicated trip: fulfilment AED #, leaving AED # after fulfilment, which meets its #% safety margin.": "الرحلة المخصصة: تكلفة التوصيل #1 درهم، ويتبقى #2 درهم بعد التوصيل، وهذا يحقق هامش الأمان #3%.",
+    "# more recommendations on the": "#1 توصيات أخرى في",
+    "# more recommendation on the": "توصية أخرى في",
+    "AED # of contribution still needed, about # more similar orders. Do not promise delivery.": "ما زالت هناك حاجة إلى #1 درهم من المساهمة، أي نحو #2 طلبات مشابهة إضافية. لا تَعِد بالتوصيل بعد.",
+    "#% of the break-even target (all active orders, scenario A). The marker is #%.": "#1% من هدف التعادل (كل الطلبات النشطة، السيناريو أ). العلامة عند #2%.",
+    "@aria-label: Contribution AED #; fulfilment AED #; safety AED #": "المساهمة #1 درهم؛ التوصيل #2 درهم؛ هامش الأمان #3 درهم",
+    "Contribution AED #; fulfilment AED #; safety AED #": "المساهمة #1 درهم؛ التوصيل #2 درهم؛ هامش الأمان #3 درهم",
+    "Safety margin (#%)": "هامش الأمان (#1%)",
+    "Needs a driver and vehicle for the full round trip (about # km).": "تحتاج سائقًا وسيارة للرحلة كاملة ذهابًا وإيابًا (نحو #1 كم).",
+    "Space for about # orders.": "تتسع لنحو #1 طلبات.",
+    "Door delivery needs each customer's address. Liwa# does not collect addresses, so customers share them with the producer directly.": "التوصيل إلى الباب يحتاج عنوان كل عميل. ليوا365 لا تجمع العناوين، لذلك يشاركها العملاء مع المنتج مباشرة.",
+    "About # more similar orders for the current option. Visitors may lose interest while waiting; do not promise a date.": "نحو #1 طلبات مشابهة إضافية للخيار الحالي. قد يفقد الزوار اهتمامهم أثناء الانتظار؛ لا تَعِد بموعد.",
+    "Assumptions (#)": "الافتراضات (#1)",
+    "Missing information (#)": "معلومات ناقصة (#1)",
+    "no-shows #%": "عدم الحضور للاستلام #1%",
+    "safety margin #%": "هامش الأمان #1%",
+    "vehicle cost AED #/km": "تكلفة السيارة #1 درهم/كم",
+    "# boxes of interest in summer produce for @.": "#1 صناديق من الاهتمام بمنتجات الصيف في @1.",
+    "# box of interest in summer produce for @.": "صندوق واحد من الاهتمام بمنتجات الصيف في @1.",
+    "At #% conversion this does not yet cover a dedicated trip (AED # vs AED #).": "بنسبة تحويل #1% لا يغطي هذا رحلة مخصصة بعد (#2 درهم مقابل #3 درهم).",
+    "At #% conversion this could cover a dedicated trip (AED # vs AED #).": "بنسبة تحويل #1% قد يغطي هذا رحلة مخصصة (#2 درهم مقابل #3 درهم).",
+    "#% of interest becomes real orders (your assumption)": "#1% من الاهتمام يتحول إلى طلبات فعلية (افتراضك)",
+    "approximate distance # km one way": "مسافة تقريبية #1 كم في اتجاه واحد",
+    "Open interest in @: dates (#), honey (#), date syrup (dibs) (#) boxes. Interest is not an order.": "اهتمام مفتوح في @1: تمور (#1)، عسل (#2)، دبس التمر (#3) صناديق. الاهتمام ليس طلبًا.",
+    "At #% conversion that is about # order and AED # contribution against a AED # dedicated-trip target.": "بنسبة تحويل #1% يعني ذلك نحو طلب واحد (#2) ومساهمة #3 درهم مقابل هدف رحلة مخصصة #4 درهم.",
+    "At #% conversion that is about # orders and AED # contribution against a AED # dedicated-trip target.": "بنسبة تحويل #1% يعني ذلك نحو #2 طلبات ومساهمة #3 درهم مقابل هدف رحلة مخصصة #4 درهم.",
+    "# orders: #% of the AED # target for a dedicated trip. About # more similar orders needed.": "#1 طلبات: #2% من هدف #3 درهم لرحلة مخصصة. نحتاج نحو #4 طلبات مشابهة إضافية.",
+    "# order: #% of the AED # target for a dedicated trip. About # more similar orders needed.": "طلب واحد (#1): #2% من هدف #3 درهم لرحلة مخصصة. نحتاج نحو #4 طلبات مشابهة إضافية.",
+    "as soon as possible #, any time #, spring #": "في أقرب وقت #1، في أي وقت #2، الربيع #3",
+    "any time #": "في أي وقت #1",
+    "as soon as possible #": "في أقرب وقت #1",
+    "spring #": "الربيع #1",
+    "summer harvest #": "حصاد الصيف #1",
+    "Expected collected revenue (#% no-shows)": "الإيرادات المتوقع تحصيلها (#1% لا يحضرون للاستلام)",
+    "Fulfilment cost (dedicated trip: # km × AED # + AED #)": "تكلفة التوصيل (رحلة مخصصة: #1 كم × #2 درهم + #3 درهم)",
+    "Fulfilment cost (existing journey: detour # km × AED # + AED #)": "تكلفة التوصيل (رحلة قائمة: انحراف #1 كم × #2 درهم + #3 درهم)",
+    "Reconfirmed orders: # · expected contribution (B)": "الطلبات المعاد تأكيدها: #1 · المساهمة المتوقعة (ب)",
+    "(dedicated trip AED # plus handling for orders expected to be collected).": "(رحلة مخصصة #1 درهم، مع تكلفة المناولة للطلبات المتوقع استلامها).",
+    "(existing producer journey AED # plus handling for orders expected to be collected).": "(رحلة قائمة للمنتج #1 درهم، مع تكلفة المناولة للطلبات المتوقع استلامها).",
+    "(courier AED # plus handling for orders expected to be collected).": "(شركة توصيل #1 درهم، مع تكلفة المناولة للطلبات المتوقع استلامها).",
+    "Allocated total AED # = shared cost AED # (rounded to the fils, remainder given to the largest fractions).": "المجموع الموزَّع #1 درهم = التكلفة المشتركة #2 درهم (مقرّبة إلى الفلس، ويذهب الباقي إلى أكبر الكسور).",
+    "A printable A# card for each product on a producer's stall. The QR code opens that product's page. Only total scans per day are counted, never who scanned.": "بطاقة A6 قابلة للطباعة لكل منتج على بسطة المنتج. رمز QR يفتح صفحة ذلك المنتج. يُحسب فقط مجموع مرات المسح يوميًا، ولا يُعرف أبدًا من قام بالمسح.",
+    "#. Non-binding interest (summer pledges)": "#1. اهتمام غير مُلزِم (تعهدات الصيف)",
+    "#. Planning estimate at #% conversion (assumption)": "#1. تقدير للتخطيط بنسبة تحويل #2% (افتراض)",
+    "#. Reconfirmed orders (all runs)": "#1. طلبات أُعيد تأكيدها (كل الرحلات)",
+    "#. Approved or scheduled runs": "#1. رحلات معتمدة أو مجدولة",
+    "#. Completed runs": "#1. رحلات مكتملة",
+    "# boxes": "#1 صناديق",
+    "# box": "صندوق واحد",
+    "# boxes (#)": "#1 صناديق (#2)",
+    "# box (#)": "صندوق واحد (#2)",
+    "Only step # is real activity, and payment happens outside the app, so completed sales are not recorded here. Interest and estimates are not revenue.": "الخطوة #1 وحدها نشاط فعلي، والدفع يتم خارج التطبيق، لذلك لا تُسجَّل المبيعات المكتملة هنا. الاهتمام والتقديرات ليست إيرادات.",
+    "(at #% conversion, approximate distances):": "(بنسبة تحويل #1%، ومسافات تقريبية):",
+    "@: about # orders, estimated contribution AED # vs trip target AED # → not enough interest yet": "@1: نحو #1 طلبات، مساهمة تقديرية #2 درهم مقابل هدف الرحلة #3 درهم ← الاهتمام غير كافٍ بعد",
+    "@: about # orders, estimated contribution AED # vs trip target AED # → could cover a trip": "@1: نحو #1 طلبات، مساهمة تقديرية #2 درهم مقابل هدف الرحلة #3 درهم ← قد يغطي رحلة"
+    };
+  Object.assign(EXACT, {
+    "Compare and switch to existing producer journey": "قارن وانتقل إلى الرحلة القائمة للمنتج",
+    "Compare and switch to courier": "قارن وانتقل إلى شركة التوصيل",
+    "Compare and switch to dedicated trip": "قارن وانتقل إلى الرحلة المخصصة",
+    "Intelligence tab": "تبويب التحليل الذكي",
+    "Next stage: Awaiting producer review.": "المرحلة التالية: بانتظار مراجعة المنتج.",
+    "Ready when you are (Operations tab).": "جاهز متى شئت (تبويب العمليات).",
+    "Reserved = active reservations. Interest = boxes of non-binding interest (harvest pledges and city wishes).": "محجوز = حجوزات نشطة. اهتمام = صناديق من الاهتمام غير المُلزِم (تعهدات الحصاد ورغبات المدن).",
+    "Compares only the options entered or confirmed for this run. Revenue is not profit; every figure is an estimate from the costs entered.": "يقارن فقط الخيارات المُدخلة أو المؤكدة لهذه الرحلة. الإيرادات ليست ربحًا؛ وكل رقم تقدير مبني على التكاليف المُدخلة.",
+    "The current option does not cover its target. Existing producer journey does, with its safety margin.": "الخيار الحالي لا يغطي هدفه. الرحلة القائمة للمنتج تغطيه مع هامش الأمان.",
+    "The current option does not cover its target. Courier does, with its safety margin.": "الخيار الحالي لا يغطي هدفه. شركة التوصيل تغطيه مع هامش الأمان.",
+    "The current option does not cover its target. Dedicated trip does, with its safety margin.": "الخيار الحالي لا يغطي هدفه. الرحلة المخصصة تغطيه مع هامش الأمان.",
+    "fulfilment": "التوصيل",
+    "safety margin": "هامش الأمان",
+    "left after both": "المتبقي بعد الاثنين",
+    "shortfall": "العجز",
+    "Current · Short of its target": "الحالي · أقل من هدفه",
+    "Current · Covers its target": "الحالي · يغطي هدفه",
+    "Short of its target": "أقل من هدفه",
+    "Covers its target": "يغطي هدفه",
+    "Expected revenue": "الإيرادات المتوقعة",
+    "Production, packaging, handling": "الإنتاج والتغليف والمناولة",
+    "Contribution before fulfilment": "المساهمة قبل التوصيل",
+    "Fulfilment cost": "تكلفة التوصيل",
+    "Left after fulfilment": "المتبقي بعد التوصيل",
+    "Fulfilment cost per collected order": "تكلفة التوصيل لكل طلب يُستلم",
+    "More similar orders needed": "طلبات مشابهة إضافية مطلوبة",
+    "none": "لا شيء",
+    "not possible": "غير ممكن",
+    "Switch to existing producer journey": "انتقل إلى الرحلة القائمة للمنتج",
+    "Switch to courier": "انتقل إلى شركة التوصيل",
+    "Switch to dedicated trip": "انتقل إلى الرحلة المخصصة",
+    "No cost now": "لا تكلفة الآن",
+    "Options appear only when they have been entered for this run: an existing journey only when the producer confirms it, a courier only with a real quote. Courier cost assumes every active order is shipped.": "تظهر الخيارات فقط عند إدخالها لهذه الرحلة: الرحلة القائمة فقط عندما يؤكدها المنتج، وشركة التوصيل فقط مع عرض سعر حقيقي. تكلفة شركة التوصيل تفترض شحن كل طلب نشط.",
+    "fulfilment by dedicated trip": "التوصيل برحلة مخصصة",
+    "fulfilment by existing producer journey": "التوصيل برحلة قائمة للمنتج",
+    "fulfilment by courier": "التوصيل عبر شركة توصيل",
+    "Harvest size and prices are unknown until June: reconfirm with customers then.": "حجم الحصاد والأسعار غير معروفة حتى يونيو: أعد التأكيد مع العملاء حينها.",
+    "Open harvest planning": "افتح تخطيط الحصاد",
+    "Watch this demand": "راقب هذا الطلب",
+    "Compare other options": "قارن خيارات أخرى",
+    "No other fulfilment option has been entered, so a rescue cannot be checked.": "لم يُدخَل خيار توصيل آخر، لذلك لا يمكن التحقق من إنقاذ الرحلة.",
+    "No existing journey entered. Add one only if you or another producer already drives to this city.": "لم تُدخَل رحلة قائمة. أضف واحدة فقط إذا كنت أنت أو منتج آخر تذهبون بالسيارة إلى هذه المدينة أصلًا.",
+    "Enter a journey or courier quote": "أدخل رحلة أو عرض سعر شركة توصيل",
+    "Interest from “What should Liwa bring to your city?”. Interest is not a reservation and nobody has paid.": "اهتمام من \"ماذا تُحضر ليوا إلى مدينتك؟\". الاهتمام ليس حجزًا ولم يدفع أحد شيئًا.",
+    "A proposed run starts collecting real reservations. It still needs producer review, customer reconfirmation and approval. Interest does not become a reservation automatically.": "الرحلة المقترحة تبدأ بجمع حجوزات حقيقية. وما زالت تحتاج مراجعة المنتج وإعادة تأكيد العملاء والموافقة. الاهتمام لا يتحول إلى حجز تلقائيًا.",
+    "Contribution = price − production cost − packaging − handling, after expected no-shows. Revenue is not profit.": "المساهمة = السعر − تكلفة الإنتاج − التغليف − المناولة، بعد احتساب من يُتوقع ألا يحضروا. الإيرادات ليست ربحًا.",
+    "Not at break-even yet. Keep collecting interest; do not promise delivery.": "لم تبلغ نقطة التعادل بعد. استمر في جمع الاهتمام؛ ولا تَعِد بالتوصيل.",
+    "Active reservations (submitted + reconfirmed)": "الحجوزات النشطة (المُرسلة + المعاد تأكيدها)",
+    "Sales revenue if every order is collected (not profit)": "إيرادات المبيعات إذا استُلم كل طلب (ليست ربحًا)",
+    "Variable costs (production, packaging, handling)": "التكاليف المتغيرة (الإنتاج، التغليف، المناولة)",
+    "Contribution margin (revenue − variable costs)": "هامش المساهمة (الإيرادات − التكاليف المتغيرة)",
+    "Expected contribution, A: drop-outs cancel before preparation": "المساهمة المتوقعة، أ: المنسحبون يلغون قبل التحضير",
+    "Expected contribution, B: no-shows after preparation (conservative)": "المساهمة المتوقعة، ب: عدم الحضور بعد التحضير (تقدير متحفظ)",
+    "Break-even target (fulfilment cost + safety margin)": "هدف التعادل (تكلفة التوصيل + هامش الأمان)",
+    "Still needed to reach the target (scenario A)": "المتبقي لبلوغ الهدف (السيناريو أ)",
+    "Expected contribution per order (current orders)": "المساهمة المتوقعة لكل طلب (الطلبات الحالية)",
+    "Minimum viable similar orders (A)": "أقل عدد من الطلبات المشابهة لتنجح الرحلة (أ)",
+    "Estimated net contribution after fulfilment (A; not guaranteed profit)": "صافي المساهمة التقديري بعد التوصيل (أ؛ ليس ربحًا مضمونًا)",
+    "Fulfilment cost per order expected to be collected": "تكلفة التوصيل لكل طلب يُتوقع استلامه",
+    "Courier quote per order (entered)": "عرض سعر شركة التوصيل لكل طلب (مُدخل)",
+    "Scenario A is used to decide whether to ask customers to reconfirm. Approval and scheduling use scenario B with reconfirmed orders only. These are estimates from the costs entered; they are not guaranteed profit. The cost is not split between producers automatically: agree a split under Fair Share before approving.": "يُستخدم السيناريو أ لتقرير ما إذا كان يُطلب من العملاء إعادة التأكيد. أما الموافقة والجدولة فتستخدمان السيناريو ب مع الطلبات المعاد تأكيدها فقط. هذه تقديرات من التكاليف المُدخلة، وليست ربحًا مضمونًا. لا تُقسَم التكلفة بين المنتجين تلقائيًا: اتفقوا على التقسيم في \"القسمة العادلة\" قبل الموافقة.",
+    "Distances are approximate road distances from Liwa; check them before relying on the result. Example figures in demo mode are invented.": "المسافات تقريبية بالطريق من ليوا؛ تحقق منها قبل الاعتماد على النتيجة. الأرقام في الوضع التجريبي مُختلَقة كمثال.",
+    "Private to producers and the organiser. No method is fair by default: agree one before approving. Shared cost = fulfilment plus handling for orders expected to be collected.": "خاص بالمنتجين والمنظم. لا توجد طريقة عادلة تلقائيًا: اتفقوا على طريقة قبل الموافقة. التكلفة المشتركة = التوصيل مع المناولة للطلبات المتوقع استلامها.",
+    "Shared cost to divide:": "التكلفة المشتركة المطلوب تقسيمها:",
+    "Figures use expected no-shows (scenario A).": "الأرقام تحتسب عدم الحضور المتوقع (السيناريو أ).",
+    "Submitted and reconfirmed reservations only (cancelled ones are left out).": "الحجوزات المُرسلة والمعاد تأكيدها فقط (الملغاة مستبعدة).",
+    "Prepare only the “reconfirmed” quantities. “Submitted” is demand that has not been reconfirmed yet.": "حضّر فقط الكميات \"المعاد تأكيدها\". \"المُرسَل\" طلب لم يُعَد تأكيده بعد.",
+    "Each card opens that product's page. Scans counted: only in the shared pilot (this device does not count visits).": "كل بطاقة تفتح صفحة ذلك المنتج. احتساب المسح: فقط في التجربة المشتركة (هذا الجهاز لا يحسب الزيارات).",
+    "Purchase interest, not sales. Use a cautious conversion rate: in December nobody knows July prices, yields or who will still want a box.": "اهتمام بالشراء، وليس مبيعات. استخدم نسبة تحويل حذرة: في ديسمبر لا أحد يعرف أسعار يوليو أو حجم المحصول أو من سيظل يريد صندوقًا.",
+    "Planning estimate": "تقدير للتخطيط",
+    "Value at today's estimated price": "القيمة بالسعر التقديري اليوم",
+    "Possible summer runs": "رحلات صيفية محتملة",
+    "December interest does not become July revenue automatically. Harvest size, product availability, prices, food-safety packaging, no-shows, courier options and trips the producer already plans all change the picture. Reconfirm in June before planning any run.": "اهتمام ديسمبر لا يتحول تلقائيًا إلى إيرادات في يوليو. حجم الحصاد وتوفر المنتج والأسعار وتغليف سلامة الغذاء وعدم الحضور وخيارات شركات التوصيل والرحلات التي يخطط لها المنتج أصلًا كلها تغيّر الصورة. أعد التأكيد في يونيو قبل التخطيط لأي رحلة.",
+    "No entered option covers its target. Enter a confirmed journey or a courier quote to compare more options.": "لا يوجد خيار مُدخل يغطي هدفه. أدخل رحلة مؤكدة أو عرض سعر شركة توصيل لمقارنة خيارات أكثر.",
+    "Not entered": "غير مُدخل",
+    "Enter this option": "أدخل هذا الخيار",
+    "more orders do not help: each loses money": "مزيد من الطلبات لا يفيد: كل طلب يخسر مالًا",
+    "Depends on the existing journey happening as planned.": "يعتمد على أن تتم الرحلة القائمة كما هو مخطط.",
+    "No separate costs entered for the journey, so the run's other fixed costs are used.": "لم تُدخَل تكاليف منفصلة للرحلة، لذلك تُستخدم التكاليف الثابتة الأخرى للرحلة."
+    });
+  Object.assign(TPL, {"AED # of contribution still needed, about # more similar order. Do not promise delivery.": "ما زالت هناك حاجة إلى #1 درهم من المساهمة، أي نحو طلب مشابه إضافي (#2). لا تَعِد بالتوصيل بعد.", "About # more similar order for the current option. Visitors may lose interest while waiting; do not promise a date.": "نحو طلب مشابه إضافي (#1) للخيار الحالي. قد يفقد الزوار اهتمامهم أثناء الانتظار؛ لا تَعِد بموعد.", "# boxes of open interest for @ in \"What should Liwa bring?\". Those visitors have not reserved yet.": "#1 صناديق من الاهتمام المفتوح في @1 ضمن \"ماذا تُحضر ليوا؟\". هؤلاء الزوار لم يحجزوا بعد.", "# box of open interest for @ in \"What should Liwa bring?\". Those visitors have not reserved yet.": "صندوق واحد من الاهتمام المفتوح في @1 ضمن \"ماذا تُحضر ليوا؟\". هؤلاء الزوار لم يحجزوا بعد.", "Liwa to @: #% of the estimated target reached. Completed.": "ليوا إلى @1: تم بلوغ #1% من الهدف التقديري. اكتملت.", "Possibly later: it depends on the harvest and reconfirmation. At #% conversion this does not yet cover a dedicated trip (AED # vs AED #).": "ربما لاحقًا: يعتمد ذلك على الحصاد وإعادة التأكيد. بنسبة تحويل #1% لا يغطي هذا رحلة مخصصة بعد (#2 درهم مقابل #3 درهم).", "Possibly later: it depends on the harvest and reconfirmation. At #% conversion this could cover a dedicated trip (AED # vs AED #).": "ربما لاحقًا: يعتمد ذلك على الحصاد وإعادة التأكيد. بنسبة تحويل #1% قد يغطي هذا رحلة مخصصة (#2 درهم مقابل #3 درهم)."});
+  Object.assign(EXACT, {"Close to the target": "قريبة من الهدف", "Invite more customers": "ادعُ مزيدًا من العملاء", "No option covers its target yet. Waiting for more demand is the honest choice.": "لا يوجد خيار يغطي هدفه بعد. انتظار مزيد من الطلب هو الخيار الصادق.", "Next stage: Customers asked to reconfirm.": "المرحلة التالية: طُلب من العملاء إعادة التأكيد.", "Next stage: Approved by the organiser.": "المرحلة التالية: وافق المنظم.", "Next stage: Scheduled for delivery.": "المرحلة التالية: مجدولة للتوصيل.", "Next stage: Completed.": "المرحلة التالية: اكتملت.", "Estimated break-even has not been reached.": "لم تُبلغ نقطة التعادل التقديرية بعد.", "I (producer) confirm these products will be available in these quantities": "أنا (المنتج) أؤكد توفر هذه المنتجات بهذه الكميات", "Cancellations or cost changes mean the estimate no longer reaches break-even. Returned to producer review.": "بسبب إلغاءات أو تغير في التكاليف لم يعد التقدير يبلغ نقطة التعادل. أُعيدت الرحلة إلى مراجعة المنتج.", "Orders no longer cover the trip. Returned to producer review.": "لم تعد الطلبات تغطي الرحلة. أُعيدت إلى مراجعة المنتج.", "Run completed": "اكتملت الرحلة", "Run cancelled": "أُلغيت الرحلة", "No further decisions for this run.": "لا قرارات أخرى لهذه الرحلة.", "Waiting for the first producer": "بانتظار أول منتج", "An empty oasis waiting for its first producer": "واحة فارغة تنتظر أول منتج", "This link may be from demo mode, or the producer has left the pilot.": "قد يكون هذا الرابط من الوضع التجريبي، أو أن المنتج غادر التجربة.", "Setup progress": "تقدم الإعداد"});
+  Object.assign(EXACT, Object.fromEntries(Object.entries({"A reservation is a request, not a purchase. A run only goes ahead if enough people join, the producer approves and confirms stock, you reconfirm, and the organiser approves.": "الحجز طلب وليس شراءً. لا تتم الرحلة إلا إذا انضم عدد كافٍ من الناس، ووافق المنتج وأكد توفر الكميات، وأعدتَ أنت التأكيد، ووافق المنظم.", "Add a producer first.": "أضف منتجًا أولًا.", "Add another producer": "أضف منتجًا آخر", "Add run": "أضف رحلة", "Allow pop-ups to print the card.": "اسمح بالنوافذ المنبثقة لطباعة البطاقة.", "An illustration of activity in this app: no real trees are planted.": "رسم يوضح النشاط في هذا التطبيق: لا تُزرع أشجار حقيقية.", "Cancelled before preparation (costs avoided)": "أُلغي قبل التحضير (لا تكاليف)", "Check your internet connection and try again.": "تحقق من اتصالك بالإنترنت وحاول مرة أخرى.", "Choose a date in the future.": "اختر تاريخًا في المستقبل.", "Choose a date.": "اختر تاريخًا.", "Choose a product or a category.": "اختر منتجًا أو فئة.", "Choose a proposed date.": "اختر تاريخًا مقترحًا.", "Copy this link:": "انسخ هذا الرابط:", "Copy this:": "انسخ هذا:", "Costs and availability": "التكاليف والتوفر", "Costs stay private to producers and the organiser. Visitors only see the price.": "تبقى التكاليف خاصة بالمنتجين والمنظم. الزوار يرون السعر فقط.", "Costs, margins and packing lists are private. They are only sent by the database after the organiser PIN is checked.": "التكاليف والهوامش وقوائم التعبئة خاصة. لا ترسلها قاعدة البيانات إلا بعد التحقق من رمز المنظم.", "Could not load data:": "تعذّر تحميل البيانات:", "Create a run under Operations → Pilot setup, or propose one from visitor demand on the Intelligence tab.": "أنشئ رحلة من العمليات ← إعداد التجربة، أو اقترح واحدة من طلب الزوار في تبويب التحليل الذكي.", "Create or join a run": "أنشئ رحلة أو انضم إليها", "Demand could support a run": "الطلب قد يكفي لرحلة", "Demo interest is fictional.": "الاهتمام في الوضع التجريبي خيالي.", "Demo: producers and participants are fictional.": "تجريبي: المنتجون والمشاركون خياليون.", "Driver, vehicle, cool storage and pickup point are arranged": "تم ترتيب السائق والسيارة والتبريد ونقطة الاستلام", "Courier booking, packaging and customer addresses are arranged": "تم ترتيب حجز شركة التوصيل والتغليف وعناوين العملاء", "The existing journey is confirmed, with space, cool storage and the pickup point arranged": "الرحلة القائمة مؤكدة، مع ترتيب المساحة والتبريد ونقطة الاستلام", "Enter a pickup point.": "أدخل نقطة الاستلام.", "Enter a product name.": "أدخل اسم المنتج.", "Enter the producer's name.": "أدخل اسم المنتج (البائع).", "Explore demand": "استكشف الطلب", "First product": "المنتج الأول", "Fulfilment updated.": "تم تحديث طريقة التوصيل.", "Keep collecting interest": "واصل جمع الاهتمام", "Main category": "الفئة الرئيسية", "Missing information": "معلومات ناقصة", "No action needed.": "لا حاجة لأي إجراء.", "No active orders yet, so there is nothing to split.": "لا توجد طلبات نشطة بعد، فلا شيء لتقسيمه.", "No producers have joined this pilot yet.": "لم ينضم أي منتج إلى هذه التجربة بعد.", "No recommendation": "لا توصية", "No runs yet": "لا توجد رحلات بعد", "No-show after preparation (costs already paid)": "عدم حضور بعد التحضير (التكاليف دُفعت)", "No: prices do not cover costs.": "لا: الأسعار لا تغطي التكاليف.", "Not as planned, but a confirmed alternative works.": "ليست كما خُطط لها، لكن يوجد بديل مؤكد ينجح.", "Not confirmed. The run only happens if the producer approves it and you reconfirm.": "غير مؤكدة. لا تتم الرحلة إلا إذا وافق عليها المنتج وأعدتَ أنت التأكيد.", "Not unlocked.": "غير مفتوح.", "Not viable: each order loses money": "غير مجدية: كل طلب يخسر مالًا", "Not yet.": "ليس بعد.", "One-way km": "كم في اتجاه واحد", "Only available in demo mode.": "متاح في الوضع التجريبي فقط.", "Open Intelligence": "افتح التحليل الذكي", "Organiser PIN": "رمز المنظم", "Packaging per item (AED)": "التغليف لكل قطعة (درهم)", "Packed weight (g, optional)": "الوزن بعد التعبئة (غرام، اختياري)", "Pickup point is required.": "نقطة الاستلام مطلوبة.", "Pilot data on this device deleted.": "حُذفت بيانات التجربة من هذا الجهاز.", "Pilot on this device only. To share across phones, set up Supabase (docs/supabase-setup.md).": "تجربة على هذا الجهاز فقط. لمشاركتها بين الهواتف، أعدّ Supabase ‏(docs/supabase-setup.md).", "Pilot on this device only. To share across phones, set up Supabase (docs/supabase-setup.md). Add only real details, with the producer's permission. Unfinished entries are kept on this device so you can resume.": "تجربة على هذا الجهاز فقط. لمشاركتها بين الهواتف، أعدّ Supabase ‏(docs/supabase-setup.md). أضف تفاصيل حقيقية فقط، وبإذن المنتج. تُحفظ الإدخالات غير المكتملة على هذا الجهاز لتكمل لاحقًا.", "Pilot terms": "شروط التجربة", "Possibly later: it depends on the harvest and reconfirmation.": "ربما لاحقًا: يعتمد ذلك على الحصاد وإعادة التأكيد.", "Price to customers (AED)": "السعر للعملاء (درهم)", "Prices do not cover costs": "الأسعار لا تغطي التكاليف", "Producer or business name": "اسم المنتج أو النشاط التجاري", "Producer profile": "ملف المنتج", "Producer saved.": "حُفظ المنتج.", "Product saved.": "حُفظ المنتَج.", "Production cost per item (AED)": "تكلفة الإنتاج لكل قطعة (درهم)", "Proposed date: not confirmed.": "التاريخ المقترح: غير مؤكد.", "Proposed run created. Share it so visitors can reserve.": "أُنشئت الرحلة المقترحة. شاركها ليتمكن الزوار من الحجز.", "Read-aloud uses your phone's own voices. Nothing is sent by Liwa365.": "القراءة بصوت عالٍ تستخدم أصوات هاتفك. ليوا365 لا ترسل شيئًا.", "Ready for approval": "جاهزة للموافقة", "Ready for review": "جاهزة للمراجعة", "Ready to schedule": "جاهزة للجدولة", "Reconfirmed orders do not cover the trip yet": "الطلبات المعاد تأكيدها لا تغطي الرحلة بعد", "Run added. Check its costs on the Finance tab.": "أُضيفت الرحلة. راجع تكاليفها في تبويب المالية.", "Run details are missing.": "تفاصيل الرحلة ناقصة.", "Runs, dates and pickup points can change or be cancelled. If a run is cancelled, nothing is owed by anyone.": "قد تتغير الرحلات والمواعيد ونقاط الاستلام أو تُلغى. إذا أُلغيت رحلة، فلا يدين أحد بشيء.", "Save producer": "احفظ المنتج", "Save product": "احفظ المنتَج", "Saved. The selected option was removed, so the run uses a dedicated trip again.": "تم الحفظ. أُزيل الخيار المحدد، فعادت الرحلة إلى رحلة مخصصة.", "Scan to reserve for pickup in your city. No payment today.": "امسح الرمز واحجز للاستلام في مدينتك. لا دفع اليوم.", "Scan to reserve for pickup. Nothing to pay now.": "امسح الرمز واحجز للاستلام. لا شيء تدفعه الآن.", "Scheduled pickup. Pay on pickup.": "استلام مجدول. الدفع عند الاستلام.", "Seasons (from the producer):": "المواسم (من المنتج):", "Seasons (optional, e.g. \"Rutab in July\")": "المواسم (اختياري، مثل \"رطب في يوليو\")", "See what visitors asked Liwa to bring and which cities look promising on the Intelligence tab.": "اطّلع في تبويب التحليل الذكي على ما طلبه الزوار وعلى المدن الواعدة.", "Shared pilot (unlocked).": "التجربة المشتركة (مفتوحة).", "Shared pilot data cannot be reset from the app.": "لا يمكن إعادة ضبط بيانات التجربة المشتركة من التطبيق.", "Start with the guided setup under Operations.": "ابدأ بالإعداد الموجَّه في العمليات.", "Tap again to cancel the run": "اضغط مرة أخرى لإلغاء الرحلة", "Tap again to delete all pilot data on this device": "اضغط مرة أخرى لحذف كل بيانات التجربة من هذا الجهاز", "Tap again: back to review, reconfirmations reset": "اضغط مرة أخرى: عودة إلى المراجعة وإلغاء إعادات التأكيد", "The estimated target is reached, but this is not a confirmed delivery yet.": "تم بلوغ الهدف التقديري، لكن هذا ليس توصيلًا مؤكدًا بعد.", "Their story, in their own words (optional)": "قصتهم بكلماتهم (اختياري)", "This browser could not save data (storage full or blocked).": "تعذّر على هذا المتصفح حفظ البيانات (المساحة ممتلئة أو محظورة).", "This browser could not save the reservation key (storage full or blocked). Nothing was sent.": "تعذّر على هذا المتصفح حفظ مفتاح الحجز (المساحة ممتلئة أو محظورة). لم يُرسل شيء.", "This browser is blocking storage (private mode?). Data may not be saved.": "هذا المتصفح يمنع الحفظ (وضع التصفح الخاص؟). قد لا تُحفظ البيانات.", "This interest ID is already used.": "رقم هذا الاهتمام مستخدم مسبقًا.", "This pledge ID is already used.": "رقم هذا التعهد مستخدم مسبقًا.", "This reservation ID is already used.": "رقم هذا الحجز مستخدم مسبقًا.", "This product is picked in summer, so it cannot be reserved yet. Register interest so the producer sees demand before the harvest.": "هذا المنتج يُجنى في الصيف، لذلك لا يمكن حجزه بعد. سجّل اهتمامك ليرى المنتج الطلب قبل الحصاد.", "This run is closed.": "هذه الرحلة مغلقة.", "Tick the confirmation under Operations → Lifecycle.": "ضع علامة التأكيد في العمليات ← مراحل الرحلة.", "Unknown product.": "منتج غير معروف.", "Unknown run.": "رحلة غير معروفة.", "Unknown summer product.": "منتج صيفي غير معروف.", "Unlock producer view": "افتح عرض المنتج", "Unlock the producer view with the organiser PIN first.": "افتح عرض المنتج برمز المنظم أولًا.", "Viable on reconfirmed orders": "مجدية بالطلبات المعاد تأكيدها", "Waiting for reconfirmations": "بانتظار إعادة التأكيد", "Weight uses each product's packed weight as entered.": "الوزن يعتمد على وزن كل منتج بعد التعبئة كما أُدخل.", "Wrong organiser PIN, or locked for 15 minutes after 5 wrong attempts.": "رمز المنظم خاطئ، أو القفل مفعّل 15 دقيقة بعد 5 محاولات خاطئة.", "Yes, on the current estimate.": "نعم، وفق التقدير الحالي.", "You can cancel at any time before the run is completed, from My Box.": "يمكنك الإلغاء في أي وقت قبل اكتمال الرحلة، من صندوقي.", "You pay the producer directly at pickup, and only if the run goes ahead. Prices are set by each producer.": "تدفع للمنتج مباشرة عند الاستلام، وفقط إذا تمت الرحلة. كل منتج يحدد أسعاره.", "Your last submission may not have reached the database. Tap “Retry submission”: it reuses the same reservation code, so nothing is added twice.": "ربما لم يصل آخر إرسال إلى قاعدة البيانات. اضغط \"أعد الإرسال\": يُستخدم رقم الحجز نفسه، فلا يُضاف شيء مرتين.", "Getting started": "البداية", "Set up your first producer": "أعدّ أول منتج", "Five short steps: profile, first product, costs and availability, explore demand, then create or join a run. Your progress is saved on this device.": "خمس خطوات قصيرة: الملف، أول منتج، التكاليف والتوفر، استكشاف الطلب، ثم إنشاء رحلة أو الانضمام إليها. يُحفظ تقدمك على هذا الجهاز.", "Start the guided setup": "ابدأ الإعداد الموجَّه", "No city has runs or interest yet.": "لا توجد رحلات أو اهتمام في أي مدينة بعد.", "No recommendations yet: there are no active runs or visitor interest.": "لا توصيات بعد: لا توجد رحلات نشطة أو اهتمام من الزوار.", "No visitor has asked for anything yet.": "لم يطلب أي زائر شيئًا بعد.", "Add a producer and a product first.": "أضف منتجًا ومنتَجًا أولًا.", "Place (e.g. Liwa, Mezaira'a)": "المكان (مثل ليوا، مزيرعة)", "Available": "متوفر", "Time": "الوقت", "To join a run another producer already has, add your products and tell the organiser; the box lets visitors mix producers on the same run.": "للانضمام إلى رحلة لمنتج آخر، أضف منتجاتك وأخبر المنظم؛ فالصندوق يتيح للزوار الجمع بين منتجين في الرحلة نفسها.", "Delete all pilot data on this device": "احذف كل بيانات التجربة من هذا الجهاز", "No harvest interest yet.": "لا يوجد اهتمام بالحصاد بعد.", "PRODUCER": "منتِج", "PRODUCERS": "منتجون", "Calendar reminder saved. Open the file to add it to your calendar.": "حُفظ تذكير التقويم. افتح الملف لإضافته إلى تقويمك.", "Copying is blocked here. The text is selected: press and hold, then Copy.": "النسخ محظور هنا. النص محدد: اضغط مطولًا ثم اختر نسخ.", "Demo data reset.": "أُعيد ضبط البيانات التجريبية.", "Link copied.": "تم نسخ الرابط.", "Run cancelled.": "أُلغيت الرحلة.", "Trip costs saved.": "حُفظت تكاليف الرحلة.", "Added to My Box (view only).": "أُضيف إلى صندوقي (للعرض فقط).", "Already received. Nothing was added twice.": "تم الاستلام مسبقًا. لم يُضَف شيء مرتين.", "That change is not possible at this stage. Nothing was changed.": "هذا التغيير غير ممكن في هذه المرحلة. لم يتغير شيء.", "This suggestion no longer applies. Nothing was changed.": "هذا الاقتراح لم يعد ينطبق. لم يتغير شيء."}).filter(([k]) => !(k in EXACT))));
+  const CITY_RE = new RegExp(Object.keys(CITY).sort((a, b) => b.length - a.length).map(c => c.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|'), 'g');
+  Object.assign(EXACT, { // v1.0.2 Stay connected
+    'Remind me to check this run': 'ذكّرني بمراجعة هذه الرحلة',
+    'Add pickup to my calendar': 'أضف موعد الاستلام إلى تقويمي',
+    'No pickup date goes in your calendar yet: the run is tentative until the producer approves it and you reconfirm. Liwa365 sends no messages.': 'لن يُضاف موعد استلام إلى تقويمك بعد: الرحلة مبدئية حتى يوافق المنتج وتؤكّد حجزك. ليوا365 لا ترسل رسائل.',
+    'Next: nothing to do now. Check back here. Liwa365 sends no messages.': 'الخطوة التالية: لا شيء مطلوب الآن. عُد إلى هنا لاحقًا. ليوا365 لا ترسل رسائل.',
+    'Next: reconfirm below, or cancel.': 'الخطوة التالية: أكّد حجزك أدناه، أو ألغِه.',
+    'Next: the organiser is setting the exact time and place. Check back here.': 'الخطوة التالية: المنظّم يحدّد الوقت والمكان بالضبط. عُد إلى هنا لاحقًا.',
+    'Next: you did not reconfirm, so your box may not be packed. Ask the organiser.': 'الخطوة التالية: لم تؤكّد حجزك، لذلك قد لا يُجهَّز صندوقك. اسأل المنظّم.',
+    'Pickup saved to a calendar file. Open it to add it to your calendar.': 'تم حفظ موعد الاستلام في ملف تقويم. افتحه لإضافته إلى تقويمك.'
+  });
+
+  Object.assign(EXACT, {"Ready to schedule": "جاهزة للجدولة", "Ready for approval": "جاهزة للموافقة", "Ready for review": "جاهزة للمراجعة", "Prices do not cover costs": "الأسعار لا تغطي التكاليف", "Waiting for reconfirmations": "بانتظار تأكيد الحجوزات", "Demand could support a run": "قد يكفي الطلب لتسيير رحلة", "Compare other options": "قارن خيارات أخرى", "Keep collecting interest": "استمر في جمع الاهتمام", "Scheduled": "مجدولة", "Review approval": "راجع الموافقة", "Arrange and schedule": "رتّب وجدول", "Open packing list": "افتح قائمة التجهيز", "The current option covers its target. No change needed.": "الخيار الحالي يغطي هدفه. لا حاجة إلى تغيير.", "This run is past producer review. Switching changes the terms customers agreed to, so it goes back to producer review and every reconfirmation is reset.": "تجاوزت هذه الرحلة مرحلة مراجعة المنتج. التبديل يغيّر الشروط التي وافق عليها العملاء، لذلك تعود الرحلة إلى مراجعة المنتج وتُلغى كل التأكيدات.", "The estimate reaches break-even and the pooled trip costs less per collected order than the courier quote entered. Ready for producer review. This is an estimate, not guaranteed profit.": "التقدير يبلغ نقطة التعادل، والرحلة المشتركة أقل تكلفة لكل طلب مُستلَم من عرض سعر شركة التوصيل المُدخَل. جاهزة لمراجعة المنتج. هذا تقدير وليس ربحًا مضمونًا.", "a run may be possible; reconfirm demand in June": "قد تكون الرحلة ممكنة؛ أعد تأكيد الطلب في يونيو", "not enough interest yet": "الاهتمام غير كافٍ بعد", "Arrange driver, vehicle, cool storage and pickup point, then schedule.": "رتّب السائق والمركبة والتخزين المبرّد ونقطة الاستلام، ثم جدول الرحلة.", "Demo data can never schedule a real delivery. Switch to pilot mode.": "البيانات التجريبية لا يمكنها أبدًا جدولة توصيل حقيقي. انتقل إلى الوضع المباشر.", "Demo runs can never be scheduled.": "لا يمكن أبدًا جدولة الرحلات التجريبية.", "Demo data cannot be completed.": "لا يمكن إكمال البيانات التجريبية.", "Scheduled by the organiser. Prepare the reconfirmed quantities on the packing list.": "جدولها المنظّم. جهّز الكميات المؤكَّدة الموجودة في قائمة التجهيز.", "Yes, on the current estimate.": "نعم، حسب التقدير الحالي.", "Not yet.": "ليس بعد."});
+  Object.assign(TPL, {"# of # orders reconfirmed. Expected contribution AED # covers the AED # target in the conservative case.": "تم تأكيد #1 من #2 طلبات. المساهمة المتوقعة #3 درهم تغطي الهدف #4 درهم في الحالة المتحفظة.", "# reconfirmed of # active orders. Expected contribution if no-shows happen after preparation: AED # of AED # needed.": "#1 مؤكَّدة من #2 طلبات نشطة. المساهمة المتوقعة إذا تغيّب بعض العملاء بعد التجهيز: #3 درهم من #4 درهم مطلوبة.", "Reconfirmed: # of # active orders · expected contribution if no-shows happen after preparation AED # of AED # needed.": "المؤكَّدة: #1 من #2 طلبات نشطة · المساهمة المتوقعة إذا تغيّب بعض العملاء بعد التجهيز #3 درهم من #4 درهم مطلوبة.", "#% of the break-even target (reconfirmed orders, conservative scenario B). The marker is #%.": "#1% من هدف نقطة التعادل (الطلبات المؤكَّدة، السيناريو المتحفظ ب). المؤشر عند #2%.", "At #% conversion a July run could cover a dedicated trip (AED # vs AED #).": "بنسبة تحويل #1% قد تغطي رحلة يوليو رحلةً مخصصة (#2 درهم مقابل #3 درهم).", "@: about # orders, estimated contribution AED # vs trip target AED # →": "@1: نحو #1 طلبات، مساهمة تقديرية #2 درهم مقابل هدف الرحلة #3 درهم ←", "@: about # order, estimated contribution AED # vs trip target AED # →": "@1: نحو طلب واحد (#1)، مساهمة تقديرية #2 درهم مقابل هدف الرحلة #3 درهم ←", "# reconfirmed orders cover the AED # target even if no-shows happen after preparation (expected AED #).": "#1 طلبات مؤكَّدة تغطي الهدف #2 درهم حتى لو تغيّب بعض العملاء بعد التجهيز (المتوقع #3 درهم).", "# reconfirmed order cover the AED # target even if no-shows happen after preparation (expected AED #).": "#1 طلب مؤكَّد يغطي الهدف #2 درهم حتى لو تغيّب بعض العملاء بعد التجهيز (المتوقع #3 درهم).", "# of # order reconfirmed. Expected contribution AED # covers the AED # target in the conservative case.": "تم تأكيد #1 من #2 طلب. المساهمة المتوقعة #3 درهم تغطي الهدف #4 درهم في الحالة المتحفظة."});
+
+  function tpl(s, attr) {
+    const nums = [], cities = [];
+    let k = s.replace(CITY_RE, m => { cities.push(m); return '@'; }).replace(/\d+(?:[.,]\d+)*/g, m => { nums.push(m); return '#'; });
+    const t = TPL[k] || (attr ? TPL['@aria-label: ' + k] : null); if (t == null) return null;
+    return t.replace(/#(\d+)/g, (m, i) => nums[i - 1] != null ? nums[i - 1] : m).replace(/@(\d+)/g, (m, i) => cities[i - 1] != null ? city(cities[i - 1]) : m);
+  }
+
   const PATTERNS = [
+    [/^([^\d][^·]*?) · (Ready to schedule|Ready for approval|Ready for review|Prices do not cover costs|Waiting for reconfirmations|Demand could support a run|Close to the target|Compare other options|Keep collecting interest|Scheduled)$/, m => `${city(m[1])} · ${EXACT[m[2]]}`],
+    [/^Propose a run to (.+)$/, m => `اقترح رحلة إلى ${city(m[1])}`],
+    [/^(Yes, on the current estimate\.|Not yet\.|Not as planned, but a confirmed alternative works\.|No: prices do not cover costs\.|Possibly later: it depends on the harvest and reconfirmation\.) (.+)$/, m => { const a = tr(m[1]), b2 = tr(m[2]); return a != null && b2 != null ? `${a} ${b2}` : null; }],
+    [/^Next: orders close on ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4})\. Come back that evening to see if the run reached its target\.$/, m => `الخطوة التالية: تُغلق الطلبات ${dates(m[1])}. عُد في ذلك المساء لترى إن وصلت الرحلة إلى هدفها.`],
+    [/^Next: collect your box on ((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} \w{3} \d{4}) · (\d\d:\d\d)\.$/, m => `الخطوة التالية: استلم صندوقك ${dates(m[1])} · ${m[2]}.`],
+    [/^(\d+)\. (Producer profile|First product|Costs and availability|Explore demand|Create or join a run)$/, m => `${m[1]}. ${EXACT[m[2]]}`],
+    [/^(\d+)–(\d+)\. Add a product with its costs$/, m => `${m[1]}–${m[2]}. أضف منتجًا مع تكاليفه`],
+    [/^Product name and size \(e\.g\. "Khalas dates, (\d+) kg"\)$/, m => `اسم المنتج وحجمه (مثل "تمر خلاص، ${m[1]} كغ")`],
+    [/^Could not load data: (.+)$/, m => `تعذّر تحميل البيانات: ${m[1]}`],
+    [/^Database (read|write) failed \((.+)$/, m => `فشلت ${m[1] === 'read' ? 'القراءة من' : 'الكتابة في'} قاعدة البيانات (${m[2]}`],
+    [/^Current · (.+)$/, m => (EXACT[m[1]] ? `الحالي · ${EXACT[m[1]]}` : null)],
+    [/^(\d+) orders?: (\d+)% of the (AED [\d.,]+) target for an? (dedicated trip|existing producer journey|courier)\.(?: About (\d+) more similar orders? needed\.)?$/, m => `${m[1]} ${m[1] === '1' ? 'طلب' : 'طلبات'}: ${m[2]}% من هدف ${m[3]} لـ${{ 'dedicated trip': 'رحلة مخصصة', 'existing producer journey': 'رحلة قائمة للمنتج', courier: 'شركة توصيل' }[m[4]]}.${m[5] ? ` نحتاج نحو ${m[5]} ${m[5] === '1' ? 'طلب مشابه إضافي' : 'طلبات مشابهة إضافية'}.` : ''}`],
+    [/^Open interest in ([^:]+): (.+) boxes?\. Interest is not an order\.$/, m => { const W = { dates: 'تمور', honey: 'عسل', 'date syrup (dibs)': 'دبس التمر', crafts: 'حِرف', rutab: 'رطب', other: 'أخرى' }; const parts = m[2].split(', ').map(x => { const q = /^(.+) \((\d+)\)$/.exec(x); return q && W[q[1]] ? `${W[q[1]]} (${q[2]})` : null; }); return parts.every(Boolean) ? `اهتمام مفتوح في ${city(m[1])}: ${parts.join('، ')} صناديق. الاهتمام ليس طلبًا.` : null; }],
+    [/^With this split, (.+) would carry more cost than their products contribute\. Discuss before approving; another method or a manual agreement may suit better\.$/, m => `بهذا التقسيم، سيتحمّل ${m[1].split(' and ').join(' و')} تكلفة أكبر مما تساهم به منتجاتهم. ناقشوا ذلك قبل الموافقة؛ فقد تناسبكم طريقة أخرى أو اتفاق يدوي.`],
+    [/^With this split, (.+) would carry more cost than its products contribute\. Discuss before approving; another method or a manual agreement may suit better\.$/, m => `بهذا التقسيم، سيتحمّل ${m[1]} تكلفة أكبر مما تساهم به منتجاته. ناقشوا ذلك قبل الموافقة؛ فقد تناسبكم طريقة أخرى أو اتفاق يدوي.`],
+    [/^Depends on the existing journey: (.+)$/, m => `يعتمد على الرحلة القائمة: ${m[1]}`],
     [/^Keep my (.+) only$/, m => { const k = Object.keys(TRCAT).find(x => x.toLowerCase() === m[1]); return k ? `أكتفي ب${TRCAT[k]} فقط` : null; }],
     [/^Add (.+) to my box$/, m => (/[\u0600-\u06FF]/.test(m[1]) ? `أضف ${m[1]} إلى صندوقي` : null)],
     [/^(Dates|Date syrup|Honey|Sadu craft|Rutab|Your box) only$/, m => `${TRCAT[m[1]]} فقط`],
     [/^(Dates|Date syrup|Honey|Sadu craft|Rutab|Your box) \+ (.+)$/, m => `${TRCAT[m[1]]} + ${m[2]}`],
     [/^(.+) run at (\d+)%$/, m => (CITY[m[1]] ? `رحلة ${CITY[m[1]]} عند ${m[2]}%` : null)],
     [/^No connection to the shared database\. Showing what this phone last loaded \((\d{1,2}) (\w{3}),? (\d\d:\d\d), UAE time\)\. Reserving, cancelling and reconfirming need internet\.$/, m => `لا يوجد اتصال بقاعدة البيانات المشتركة. نعرض آخر ما حمّله هذا الهاتف (${m[1]} ${MON[m[2]] || m[2]}، ${m[3]} بتوقيت الإمارات). الحجز والإلغاء وإعادة التأكيد تحتاج إلى الإنترنت.`],
-    [/^AED ([\d.,]+)$/, m => `${m[1]} درهم`],
+    [/^AED (-?[\d.,]+)$/, m => `${m[1][0] === '-' ? '\u2066' + m[1] + '\u2069' : m[1]} درهم`],
     [/^· (.+)$/, m => (isDemo() && DEMO_EXACT[m[1]] ? '· ' + DEMO_EXACT[m[1]] : (EXACT[m[1]] ? '· ' + EXACT[m[1]] : null))],
     [/^Orders close in (\d+) days$/, m => `تُغلق الطلبات بعد ${m[1]} ${+m[1] <= 10 ? 'أيام' : 'يومًا'}`],
     [/^Orders close (\d+) days before the run, so producers have time to pick, pack and confirm stock\.$/, m => `تُغلق الطلبات قبل الرحلة بـ ${m[1]} أيام، ليتسع للمنتجين وقت القطف والتعبئة وتأكيد المخزون.`],
@@ -334,7 +523,7 @@
     [/^No producers have joined this pilot yet\. (Demo: producers and participants are fictional\. )?An illustration of activity in this app: no real trees are planted\.$/, () => 'لم ينضم أي منتج إلى هذه التجربة بعد. رسم توضيحي للنشاط في هذا التطبيق: لا تُزرع أشجار حقيقية.'],
     [/^About (\d+) more similar orders? would reach the estimated target\. Then the producer reviews it\.$/, m => `نحتاج إلى نحو ${m[1]} من الطلبات المماثلة الإضافية لبلوغ الهدف التقديري. بعدها يراجع المنتج الرحلة.`],
     [/^Run Liwa to (.+)$/, m => `رحلة ليوا إلى ${city(m[1])}`],
-    [/^Liwa to (.+?): (\d+)% of the estimated target reached\. (.+?)\. (Not a confirmed delivery\.|.*)$/, m => `ليوا إلى ${city(m[1])}: تم بلوغ ${m[2]}% من الهدف التقديري. ${st(m[3])}. ${m[4] === 'Not a confirmed delivery.' ? 'ليس توصيلًا مؤكدًا.' : m[4]}`],
+    [/^Liwa to (.+?): (\d+)% of the estimated target reached\. (.+?)\.(?: (Not a confirmed delivery\.|.*))?$/, m => `ليوا إلى ${city(m[1])}: تم بلوغ ${m[2]}% من الهدف التقديري. ${st(m[3])}.${m[4] == null ? '' : ' ' + (m[4] === 'Not a confirmed delivery.' ? 'ليس توصيلًا مؤكدًا.' : m[4])}`],
     [/^(AED [\d.,]+) · available for this run$/, m => `${m[1]} · متاح لهذه الرحلة`],
     [/^(AED [\d.,]+) · run closed to new reservations$/, m => `${m[1]} · الرحلة مغلقة أمام الحجوزات الجديدة`],
     [/^Fewer (.+)$/, m => `أقل: ${m[1]}`, 'attr'], [/^More (.+)$/, m => `أكثر: ${m[1]}`, 'attr'], [/^Quantity of (.+)$/, m => `الكمية: ${m[1]}`, 'attr'],
@@ -409,6 +598,7 @@
     'Fresh rutab, 2 kg (July harvest)': 'رطب طازج، 2 كغ (حصاد يوليو)', 'Fresh rutab, 5 kg (July harvest)': 'رطب طازج، 5 كغ (حصاد يوليو)',
     'Khalifa City pickup point (fictional)': 'نقطة استلام مدينة خليفة (خيالية)', 'Al Jimi pickup point (fictional)': 'نقطة استلام الجيمي (خيالية)',
     'Al Barsha pickup point (fictional)': 'نقطة استلام البرشاء (خيالية)',
+    "Liwa, Mezaira'a": 'ليوا، مزيرعة', 'Liwa, Hameem': 'ليوا، حميم',
     'Khalas dates': 'تمر خلاص', 'Almond-stuffed dates': 'تمر محشو باللوز', 'Dibs (date syrup)': 'دبس التمر', 'Sidr honey': 'عسل السدر', 'Fresh rutab': 'رطب طازج',
     'Fictional example: producer already drives to Abu Dhabi that weekend': 'مثال خيالي: المنتج يذهب إلى أبوظبي بسيارته في عطلة نهاية الأسبوع نفسها'
   };
@@ -432,9 +622,10 @@
     let out = EXACT[core];
     let c = core;
     if (out == null && isDemo()) { out = DEMO_EXACT[core]; if (out == null) { c = demoSub(core); if (c !== core) out = EXACT[c]; } }
+    if (out == null) out = tpl(c, attr);
     if (out == null) for (const [re, f, only] of PATTERNS) { if (only === 'attr' && !attr) continue; const m = re.exec(c); if (m) { out = f(m); if (out != null) break; } }
     if (out == null && c !== core) out = c;
-    if (out != null) out = out.replace(/AED ?([\d][\d.,]*)/g, '$1 درهم');
+    if (out != null) out = out.replace(/AED ?(-?\d[\d.,]*)/g, (m, n) => `${n[0] === '-' ? '\u2066' + n + '\u2069' : n} درهم`);
     return out == null ? null : mm[1] + out + mm[3];
   }
 
@@ -503,7 +694,7 @@
     top.insertBefore(b, top.firstChild);
     const pc = document.getElementById('v-producer');
     if (pc) { const p = document.createElement('p'); p.id = 'langNoteProd'; p.className = 'fine lang-note'; p.lang = 'ar'; p.setAttribute('data-noi18n', '');
-      p.textContent = 'العناوين والأزرار في لوحة المنتج بالعربية؛ أما جمل التحليل التفصيلية ونموذج إعداد التجربة فما زالت بالإنجليزية في هذه النسخة.'; pc.insertBefore(p, pc.firstChild); }
+      p.textContent = 'لوحة المنتج بالعربية، والأرقام نفسها كما في الإنجليزية. أسماء المنتجين والمنتجات تظهر كما أدخلها أصحابها.'; pc.insertBefore(p, pc.firstChild); }
   }
   addSwitch(); all();
   document.documentElement.classList.remove('i18n-pending');

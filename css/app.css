@@ -584,3 +584,7 @@ html[dir=rtl] .tr-lines{transform:scaleX(-1)}
   [dir=rtl] .hero2 .hero-art-wrap{left:0;right:auto}
   [dir=rtl] .hero2 .hero-copy{background:linear-gradient(to left,var(--ivory) 70%,rgba(248,243,233,0))}
 }
+/* v1.0.2 Stay connected: one next step per reservation */
+.stay{margin:8px 0;padding:8px 10px;border-inline-start:3px solid var(--gold,#C9A24A);background:var(--paper);border-radius:var(--r-sm)}
+.stay-next{margin:0 0 6px;font-weight:600}
+.stay .btn{margin:0}

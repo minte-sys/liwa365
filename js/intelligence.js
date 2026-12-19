@@ -69,7 +69,7 @@
       }
       const wishes = F.demandPlan(db.pledges.filter(p => p.kind === 'wish' && p.city === run.city && p.window !== 'summer'), db.products, 100).reduce((t, r) => t + r.boxes, 0);
       const kind = a.additionalOrders != null && a.additionalOrders <= 3 ? 'close' : missingOpts.length ? 'missing_info' : 'wait';
-      const why = [`${a.orders} orders: ${Math.floor(a.progress * 100 + 1e-9)}% of the ${aed(a.target)} target for a ${mode}.` + (a.additionalOrders != null ? ` About ${a.additionalOrders} more similar order${a.additionalOrders === 1 ? '' : 's'} needed.` : '')];
+      const why = [`${a.orders} orders: ${Math.floor(a.progress * 100 + 1e-9)}% of the ${aed(a.target)} target for ${/^[aeiou]/i.test(mode) ? 'an' : 'a'} ${mode}.` + (a.additionalOrders != null ? ` About ${a.additionalOrders} more similar order${a.additionalOrders === 1 ? '' : 's'} needed.` : '')];
       if (wishes) why.push(`${wishes} box${wishes === 1 ? '' : 'es'} of open interest for ${run.city} in "What should Liwa bring?". Those visitors have not reserved yet.`);
       if (kind === 'missing_info') why.push('No other fulfilment option has been entered, so a rescue cannot be checked.');
       recs.push(rec(kind, run.city, Object.assign(ctx, { why, missing: missingOpts, action: kind === 'missing_info' ? { label: 'Enter a journey or courier quote', kind: 'open_finance', runId: run.id } : { label: 'Invite more customers', kind: 'share', runId: run.id } })));
