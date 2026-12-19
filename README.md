@@ -1,7 +1,7 @@
 # Liwa365 — Liwa Runs
 
 [![tests](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml/badge.svg)](https://github.com/minte-sys/liwa365/actions/workflows/tests.yml)
-![version](https://img.shields.io/badge/version-1.0.3-214E3B)
+![version](https://img.shields.io/badge/version-1.1.1-214E3B)
 ![languages](https://img.shields.io/badge/languages-Arabic%20%7C%20English-C5A059)
 ![licence](https://img.shields.io/badge/licence-MIT-555)
 
@@ -80,6 +80,8 @@ On 15 Dec two friends tested the live pilot on their own iPhones ([record](docs/
 | The tests must run on GitHub too | Automatic tests on every upload (blank config, so tests never touch the live pilot), files loaded with a version so old cached files can't mix in, Arabic headline direction fixed, test waits made steady for slower computers | v1.0.1 |
 | A reservation can feel like it disappears after you close the page | **Stay connected:** My Box shows one next step per reservation (check the run → reconfirm → collect); "Remind me to check this run" saves a calendar alert for the evening orders close; "Add pickup to my calendar" appears only when the run is scheduled with a real date, time and place (UAE time). No reference or private link goes into the files, and no messages are sent | v1.0.2 |
 | The app opens in Arabic, so Arabic must be complete | The producer console, pilot setup, error messages and late run stages are now Arabic too; a new automated test walks every screen in every run stage and fails on leftover English ([report](docs/arabic-localisation-report.md)) | v1.0.2 |
+
+Not from the testers, my own decision before the deadline: **v1.1 visual upgrade** (artwork and animation only, no change to money, reservations or data): richer product illustrations, a 2.5D Liwa Box that fills and seals, a golden-hour Liwa hero, a van that follows the road to a traditional gate that stays closed until the producer reviews, city skylines, a Trip Receipt picture where two makers' tracks meet, and a downloadable "From Liwa, with love." postcard with no reservation code in it. Optional painted-image slots and prompts: [art/products/README.md](art/products/README.md).
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 

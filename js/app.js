@@ -161,6 +161,8 @@
         <button type="button" class="linkbtn" data-producer="${esc(pr.id)}">Meet the producer</button></div></div>`;
     }).join('') : `<div class="empty-state">${Art.icon('i-store')}<p><b>No producers yet.</b></p><p class="muted">In pilot mode, producers are added in the producer console, only with their permission.</p></div>`;
   }
+  /** v1.1: the large editorial product illustration (js/art-products.js), or the small icon if that file is missing. */
+  const bigArt = (kind, size) => (window.LiwaProductArt ? window.LiwaProductArt.productHero(kind, { size, label: size === 'hero' }) : Art.productArt(kind));
   const today = () => (window.__lwToday ? new Date(window.__lwToday) : new Date());
 
   /* ---------------- visitor: runs (Unlock the Liwa Journey) ---------------- */
@@ -293,7 +295,7 @@
     const now = db.products.filter(p => p.season === 'now');
     const byProducer = db.producers.filter(pr => now.some(p => p.producerId === pr.id));
     $('prodList').innerHTML = byProducer.map(pr => `<div class="pgroup"><div class="pgroup-h">${Art.monogram(pr.name)}<div><b>${esc(pr.name)}</b><span class="fine">${esc(pr.place || '')}</span></div></div>` +
-      now.filter(p => p.producerId === pr.id).map(p => `<div class="item${cart[p.id] ? ' in' : ''}" id="row_${esc(p.id)}">${Art.productArt(LJ.productKind(p.name))}<div class="nm">${esc(p.name)}<small>${aed(p.price)} · ${open ? 'available for this run' : 'run closed to new reservations'}</small></div>
+      now.filter(p => p.producerId === pr.id).map(p => `<div class="item${cart[p.id] ? ' in' : ''}" id="row_${esc(p.id)}">${bigArt(LJ.productKind(p.name), 'card')}<div class="nm">${esc(p.name)}<small>${aed(p.price)} · ${open ? 'available for this run' : 'run closed to new reservations'}</small></div>
         <div class="ctr"><button type="button" data-add="${esc(p.id)}:-1" aria-label="Fewer ${esc(p.name)}" ${open ? '' : 'disabled'}>−</button><output id="c_${esc(p.id)}" aria-label="Quantity of ${esc(p.name)}">${cart[p.id] || 0}</output><button type="button" data-add="${esc(p.id)}:1" aria-label="More ${esc(p.name)}" ${open ? '' : 'disabled'}>+</button></div></div>`).join('') + '</div>').join('')
       || '<p class="muted">No products on this run yet.</p>';
     renderTotal();
@@ -301,11 +303,15 @@
     if (!open) block('resBlock', ['This run is no longer taking new reservations.']);
     placeRoutes();
   }
-  let prevItems = 0, prevQty = {};
+  let prevItems = 0, prevQty = {}, lastAdd = null;
   function renderTotal() {
     const s = LJ.boxSummary(cart, db.products.filter(p => p.season === 'now'));
     const names = {}; s.producerIds.forEach(pid => { names[pid] = producerName(pid); });
-    $('boxArt').innerHTML = Art.box(s, prevQty, { names }); prevQty = Object.assign({}, cart); prevItems = s.items;
+    // v1.1: the 2.5D Liwa Box (js/box.js); the old flat box stays as the fallback if that file is missing
+    const B = window.LiwaBox, el = $('boxArt'), before = B ? B.positions(el) : null, chg = lastAdd; lastAdd = null;
+    el.innerHTML = B ? B.render(s, { names, prevQty }) : Art.box(s, prevQty, { names });
+    if (B) B.animateChange(el, before, chg && chg.d > 0 && (prevQty[chg.id] || 0) === 0 ? { added: chg.id, fromEl: chg.el } : null);
+    prevQty = Object.assign({}, cart); prevItems = s.items;
     const sticky = $('boxSticky'); if (sticky) { sticky.hidden = !s.items; sticky.innerHTML = `<span><b>${s.items}</b> item${s.items === 1 ? '' : 's'} · <b>${s.producers}</b> producer${s.producers === 1 ? '' : 's'} · <b>${aed(s.total)}</b></span><button type="button" class="btn primary small" data-gores="1">Review &amp; submit</button>`; }
     $('boxStats').innerHTML = `<div><b>${s.items}</b><span>item${s.items === 1 ? '' : 's'}</span></div><div><b id="boxProducers">${s.producers}</b><span>producer${s.producers === 1 ? '' : 's'}</span></div><div><b>${aed(s.total)}</b><span>estimate</span></div>`;
     $('total').textContent = aed(s.total);
@@ -394,10 +400,22 @@
       ${keepTools(m)}
       <div class="run-actions"><a class="btn primary small" id="waShare" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share reservation via WhatsApp</a>
       <button type="button" class="btn ghost small" data-share="${esc(run.id)}">${Art.icon('i-share')} Invite others to this run</button>
-      ${checkBtn(run, 'icsBtn')}</div>
+      ${checkBtn(run, 'icsBtn')}${window.LiwaPostcard ? `<button type="button" class="btn ghost small" data-postcard="${esc(id)}">Make a postcard</button>` : ''}</div>
+      <div class="postcard-wrap" id="pcWrap" hidden></div>
       <p class="fine">No pickup date goes in your calendar yet: the run is tentative until the producer approves it and you reconfirm. Liwa365 sends no messages.</p>`;
     $('waShare').addEventListener('click', () => mine.update(id, { sharedAt: new Date().toISOString() }));
     placeRoutes();
+  }
+
+  /** v1.1 Living Postcard: city, products, makers and the honest run status only (never the code, token or private link). */
+  function showPostcard(resId) {
+    const m = mine.all().find(x => x.id === resId), run = m && db.runs.find(r => r.id === m.runId), w = $('pcWrap'); if (!m || !run || !w) return;
+    const sum = LJ.boxSummary(m.items || {}, db.products.filter(p => p.season === 'now')), j = LJ.journeyState(run, analyse(run));
+    const svg = window.LiwaPostcard.svg({ city: run.city, pct: j.pct, products: sum.lines.map(l => `${l.qty} × ${l.name}`), makers: sum.producerIds.map(producerName) });
+    w._svg = svg; w.hidden = false;
+    w.innerHTML = `<div class="postcard">${svg}</div><p class="fine">Your postcard shows no reservation code or private link. It is a keepsake, not a confirmation.</p>
+      <button type="button" class="btn primary small" data-pcsave>Save picture</button>`;
+    w.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   }
 
   /* ---------------- "The box that makes the trip possible" (demo runs only) ---------------- */
@@ -419,8 +437,22 @@
       return `<div class="tr-maker ${cls}"><span class="tr-who">${esc(who)}</span><b>${esc(pr.name)}</b>${pr.place ? `<span class="fine">${esc(pr.place)}</span>` : ''}<span class="tr-what">${esc(what)}</span></div>`; };
     return `<div class="tr-meet">
       <div class="tr-makers">${card(mineP.producerId, 'Your maker', mineP.what, 'a')}${card(addP.producerId, 'Another Liwa maker', shortName(addP), 'b' + (added ? '' : ' pending'))}</div>
-      <svg class="tr-lines" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true"><path d="M75,0 C75,30 150,22 150,44"/><path class="${added ? '' : 'dash'}" d="M225,0 C225,30 150,22 150,44"/><circle cx="150" cy="47" r="6"/></svg>
+      ${trMergeArt(added)}
       <p class="tr-pin"><span class="tr-who">One pickup point</span><b>${esc(run.city)}</b><span class="fine">${esc(run.pickup || '')}</span></p></div>`;
+  }
+  /** v1.1: two farm tracks meet on one road to one pickup point (illustration; the second track is dashed until added). */
+  function trMergeArt(added) {
+    const S = window.LiwaScene, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const A = 'M70,4 C70,34 112,36 150,58', B = 'M230,4 C230,34 188,36 150,58', M = 'M150,58 L150,80';
+    const palms = S ? [[54, 22, 20, 3], [84, 20, 15, 4], [246, 22, 20, 6], [216, 20, 15, 7]].map(([x, y, h, sd]) => S.palm(x, y, h, { seed: sd, flat: '#7E8A5E' })).join('') : '';
+    const parcel = (d, delay) => still ? '' : `<g class="tr-parcel"><rect x="-4" y="-3.4" width="8" height="6.8" rx="1" fill="#C89B63" stroke="#8C5E2E" stroke-width=".7"/><path d="M0,-3.4 v6.8" stroke="#214E3B" stroke-width="1.3"/><animateMotion dur="1.6s" begin="${delay}s" fill="freeze" path="${d} L150,80" keyTimes="0;1" keyPoints="0;1" calcMode="spline" keySplines=".4 0 .2 1"/></g>`;
+    return `<svg class="tr-merge${added ? ' added' : ''}" viewBox="0 0 300 92" aria-hidden="true" focusable="false">
+      <path d="M0,40 C60,30 110,44 150,40 S250,30 300,40 V92 H0 Z" fill="#F1D3A2" opacity=".55"/>${palms}
+      <path class="tr-bed" d="${A}"/><path class="tr-bed" d="${B}"/><path class="tr-bed" d="${M}"/>
+      <path class="tr-a" pathLength="1" d="${A}"/><path class="tr-b${added ? ' grow' : ' dash'}" pathLength="1" d="${B}"/><path class="tr-m" pathLength="1" d="${M}"/>
+      ${parcel(A, 0.2)}${added ? parcel(B, 0.5) : ''}
+      <g transform="translate(150 84)"><path d="M0,6 C-6,-1 -7,-4 -7,-7 a7,7 0 0 1 14,0 c0,3 -1,6 -7,13 Z" transform="translate(0 -8)" fill="#214E3B"/><use href="#star8" x="-4" y="-19" width="8" height="8" style="color:#C5A059"/></g>
+    </svg>`;
   }
   function trCompare(run, t, mineLabel, added) {
     const col = (title, total, pct, cls) => `<div class="tr-col ${cls}"><span class="tr-t">${esc(title)}</span><b class="tr-aed">${aed(total)}</b>
@@ -478,16 +510,18 @@
   }
 
   /* ---------------- Pack, Seal & Join (only after the reservation was saved) ---------------- */
-  let sealTimer = null;
+  let sealTimer = null, sealFinish = null;
   function playSeal(code, sum, run, jBefore, jNow) {
     const ov = $('sealOv'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const unlocked = jBefore.pct < 100 && jNow.pct >= 100;
-    $('sealArt').innerHTML = Art.sealedBox(code, sum.producers);
+    const B = window.LiwaBox, names = {}; sum.producerIds.forEach(pid => { names[pid] = producerName(pid); });
+    $('sealArt').innerHTML = B ? B.sealed(code, sum.producers, sum, { names }) : Art.sealedBox(code, sum.producers);
+    if (B) { if (sealFinish) sealFinish(); sealFinish = B.playSeal($('sealArt')); }
     $('sealTitle').textContent = 'Your box is sealed';
     $('sealStep').textContent = `Pack · Seal · Join · reference ${code}`;
     $('sealJoin').innerHTML = `<p><b>${sum.items} item${sum.items === 1 ? '' : 's'} from ${sum.producers} producer${sum.producers === 1 ? '' : 's'}</b>, saved as reservation <b class="code">${esc(code)}</b>.</p>
       ${Art.route(run, jNow, { key: 'seal-' + run.id, from: jBefore.markerT })}
-      <p class="join-msg">Your reservation has brought Liwa a little closer to your city.</p><button type="button" class="speak" data-speak-seal="${unlocked ? 1 : 0}" data-code="${esc(code)}" data-speak="${esc(`Your box is sealed. Reservation ${code.split('').join(' ')}. Your reservation has brought Liwa a little closer to your city. ${unlocked ? 'The estimated target is reached, but this is not a confirmed delivery yet.' : ''}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button>
+      <p class="join-msg">Your reservation has brought Liwa a little closer to your city.</p><p class="fine seal-honest">The sealed box means your reservation is saved. Nothing has been packed, paid for or sent.</p><button type="button" class="speak" data-speak-seal="${unlocked ? 1 : 0}" data-code="${esc(code)}" data-speak="${esc(`Your box is sealed. Reservation ${code.split('').join(' ')}. Your reservation has brought Liwa a little closer to your city. ${unlocked ? 'The estimated target is reached, but this is not a confirmed delivery yet.' : ''}`)}" aria-label="Listen">${Art.icon('i-sound')}<span>Listen</span></button>
       <p class="fine">${jBefore.pct}% → ${jNow.pct}% of the estimated target.</p>
       ${unlocked ? `<p class="milestone"><b>The estimated target is reached.</b> This is not a confirmed delivery yet: the producer must review and confirm stock, then everyone reconfirms and the organiser approves.</p>` : ''}`;
     ov.hidden = false; ov.classList.toggle('still', reduce); ov.classList.remove('done'); void ov.offsetWidth; ov.classList.add('play');
@@ -495,7 +529,7 @@
     placeRoutes();
     clearTimeout(sealTimer); if (!unlocked) sealTimer = setTimeout(closeSeal, reduce ? 6000 : 7000);
   }
-  function closeSeal() { clearTimeout(sealTimer); const ov = $('sealOv'); if (ov.hidden) return; ov.hidden = true; ov.classList.remove('play'); const rd = $('resDone'); if (rd && !rd.hidden) { rd.setAttribute('tabindex', '-1'); rd.focus(); } }
+  function closeSeal() { clearTimeout(sealTimer); if (sealFinish) { sealFinish(); sealFinish = null; } const ov = $('sealOv'); if (ov.hidden) return; ov.hidden = true; ov.classList.remove('play'); const rd = $('resDone'); if (rd && !rd.hidden) { rd.setAttribute('tabindex', '-1'); rd.focus(); } }
 
   /* ---------------- visitor: "What should Liwa bring to your city?" ---------------- */
   let wishCat = null, wishCity = null;
@@ -555,9 +589,9 @@
       <div class="run-actions"><button type="button" class="btn ${saved ? 'ghost' : 'primary'} small" data-save-producer="${esc(id)}" aria-pressed="${saved}">${saved ? 'Saved on this phone' : 'Save this producer'}</button>
         <button type="button" class="btn ghost small" data-copy="${esc(profileUrl(id, 'link'))}">${Art.icon('i-link')} Copy link</button></div>
       <p class="fine">Saving keeps the producer on this phone only. Liwa365 does not send messages.</p></article>
-      <div class="card"><h3>Available now</h3>${nowP.length ? `<ul class="catalog">${nowP.map(p => `<li>${Art.productArt(LJ.productKind(p.name))}<span><button type="button" class="linkbtn" data-product="${esc(p.id)}">${esc(p.name)}</button></span><b>${aed(p.price)}</b></li>`).join('')}</ul>` : '<p class="muted">Nothing listed for now.</p>'}
+      <div class="card"><h3>Available now</h3>${nowP.length ? `<ul class="catalog">${nowP.map(p => `<li>${bigArt(LJ.productKind(p.name), 'card')}<span><button type="button" class="linkbtn" data-product="${esc(p.id)}">${esc(p.name)}</button></span><b>${aed(p.price)}</b></li>`).join('')}</ul>` : '<p class="muted">Nothing listed for now.</p>'}
         ${runs.length && nowP.length ? `<p class="muted">Add these to a shared box on an open run:</p><div class="run-actions">${runs.map(r => `<button type="button" class="btn ghost small" data-run="${esc(r.id)}">Liwa → ${esc(r.city)}${r.proposed ? ' (proposed)' : ''}</button>`).join('')}</div>` : ''}</div>
-      ${sumP.length ? `<div class="card"><h3>Next harvest</h3><ul class="catalog">${sumP.map(p => `<li>${Art.productArt('rutab')}<span><button type="button" class="linkbtn" data-product="${esc(p.id)}">${esc(p.name)}</button></span><b>estimated ${aed(p.price)}</b></li>`).join('')}</ul><p class="fine">Estimated prices, confirmed at harvest.</p><button type="button" class="btn date small" data-sub="pledge">Follow the harvest</button></div>` : ''}
+      ${sumP.length ? `<div class="card"><h3>Next harvest</h3><ul class="catalog">${sumP.map(p => `<li>${bigArt('rutab', 'card')}<span><button type="button" class="linkbtn" data-product="${esc(p.id)}">${esc(p.name)}</button></span><b>estimated ${aed(p.price)}</b></li>`).join('')}</ul><p class="fine">Estimated prices, confirmed at harvest.</p><button type="button" class="btn date small" data-sub="pledge">Follow the harvest</button></div>` : ''}
       <div class="card"><h3>Live in a city without a run?</h3><p class="muted">Tell Liwa what you would like from ${esc(pr.name)}.</p><button type="button" class="btn ghost small" data-sub="wish" data-wcat-set="${esc(pr.category || '')}">What should Liwa bring to your city?</button></div>
       ${mode === 'demo' ? '<p class="fine center">Demo: this producer, story and prices are fictional.</p>' : ''}`;
   }
@@ -606,7 +640,7 @@
     const okUrl = u => typeof u === 'string' && /^https:\/\//.test(u);
     const photo = okUrl(p.photoUrl) ? { src: p.photoUrl, cap: 'Photo of this product from the maker' } : okUrl(pr.photoUrl) ? { src: pr.photoUrl, cap: `Photo from ${pr.name}` } : null;
     const media = photo ? `<figure class="prod-media photo"><img src="${esc(photo.src)}" alt="${esc(p.name)}" loading="eager"><figcaption class="fine">${esc(photo.cap)}</figcaption></figure>`
-      : `<figure class="prod-media art">${Art.productArt(LJ.productKind(p.name))}<figcaption class="fine">Illustration, not a photo of the product</figcaption></figure>`;
+      : `<figure class="prod-media art">${bigArt(LJ.productKind(p.name), 'hero')}<figcaption class="fine">Illustration, not a photo of the product</figcaption></figure>`;
     const pickupRow = summer ? '<span>Summer harvest: register interest now</span>' : run ? `<span>${esc(run.city)}</span> · <span>${fmtDay(run.date)}</span>` : '<span>No run open right now</span>';
     const facts = `<dl class="pfacts">
         <div><dt>Pack</dt><dd><b>${packSize(p)}</b></dd></div>
@@ -1414,7 +1448,7 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
     $('fairShare').addEventListener('change', e => { const id = e.target.dataset.manual; if (!id) return; manualShares[id] = e.target.value === '' ? null : Number(e.target.value); const r = curRun(); if (r) { renderFairShare(r); const el = $('ms-' + id); if (el) el.focus(); } });
     document.querySelector('.ptabs').addEventListener('keydown', e => { const i = PTABS.indexOf(ptab); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = PTABS[(i + (e.key === 'ArrowRight' ? 1 : PTABS.length - 1)) % PTABS.length]; showPTab(n); $('pt-' + n).focus(); e.preventDefault(); } });
     document.addEventListener('click', e => {
-      const t = e.target.closest('[data-cal-check],[data-cal-pickup],[data-run],[data-add],[data-cancel],[data-cancel-yes],[data-cancel-no],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product],[data-copyref],[data-copykeep],[data-tmadd],[data-tmno],[data-keepview],[data-remind-ics],[data-remind-wa]'); if (!t) return;
+      const t = e.target.closest('[data-postcard],[data-pcsave],[data-cal-check],[data-cal-pickup],[data-run],[data-add],[data-cancel],[data-cancel-yes],[data-cancel-no],[data-reconfirm],[data-withdraw],[data-sub],[data-share],[data-stage],[data-ptab],[data-recact],[data-switch],[data-share-method],[data-producer],[data-copy],[data-save-producer],[data-city],[data-wcat],[data-gores],[data-product],[data-copyref],[data-copykeep],[data-tmadd],[data-tmno],[data-keepview],[data-remind-ics],[data-remind-wa]'); if (!t) return;
       if (t.dataset.calCheck) return calCheck(t.dataset.calCheck);
       if (t.dataset.calPickup) return calPickup(t.dataset.calPickup);
       if (t.dataset.remindIcs !== undefined) return remind('ics', t.dataset.remindIcs);
@@ -1430,6 +1464,8 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
       if (t.dataset.saveProducer) { const on = mine.toggleSaved(t.dataset.saveProducer); toast(on ? 'Saved on this phone.' : 'Removed from saved producers.'); renderProfile(t.dataset.saveProducer); renderHarvestJourney(); return; }
       if (t.dataset.city) { LiwaData.safeStore.set(CITY_KEY, t.dataset.city); wishCity = null; renderCityPick(); placeRoutes(); return; }
       if (t.dataset.wcat) { wishCat = wishCat === t.dataset.wcat ? null : t.dataset.wcat; $('wCats').classList.remove('invalid'); renderWish(); return; }
+      if (t.dataset.postcard) { showPostcard(t.dataset.postcard); return; }
+      if (t.dataset.pcsave != null) { const w = $('pcWrap'); if (w && w._svg) window.LiwaPostcard.save(w._svg); return; }
       if (t.dataset.gores) { $('btnReserve').scrollIntoView({ block: 'center' }); $('btnReserve').focus(); return; }
       if (t.dataset.wcity) wishCity = t.dataset.wcity;
       if (t.dataset.wcatSet !== undefined && LF.CATEGORIES[t.dataset.wcatSet]) wishCat = t.dataset.wcatSet;
@@ -1441,7 +1477,7 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
       if (t.dataset.share) shareRun(t.dataset.share);
       if (t.dataset.stage) { previewStage = +t.dataset.stage; renderHarvestJourney(); }
       if (t.dataset.run) openRun(t.dataset.run, t.dataset.withProduct ? { [t.dataset.withProduct]: +t.dataset.withQty || 1 } : undefined);
-      if (t.dataset.add) { const [id, d] = t.dataset.add.split(':'); addToCart(id, +d); }
+      if (t.dataset.add) { const [id, d] = t.dataset.add.split(':'); const row = $('row_' + id); lastAdd = { id, d: +d, el: row && row.querySelector('.pa-hero, .pa') }; addToCart(id, +d); }
       if (t.dataset.cancel) { confirmCancel = t.dataset.cancel; renderMine(); const k = document.querySelector(`[data-cancel-no="${CSS.escape(confirmCancel)}"]`); if (k) k.focus(); }
       if (t.dataset.cancelNo) { const id = t.dataset.cancelNo; confirmCancel = null; renderMine(); const c = document.querySelector(`[data-cancel="${CSS.escape(id)}"]`); if (c) c.focus(); }
       if (t.dataset.cancelYes) { confirmCancel = null; act('cancel', t.dataset.cancelYes); }
@@ -1449,10 +1485,12 @@ ${mode === 'demo' ? '<p class="demo">DEMO · fictional product · تجريبي</
       if (t.dataset.withdraw) act('withdraw', t.dataset.withdraw);
     });
   }
-  if (window.LiwaLang) window.LiwaLang.on(() => { if (curPanel === 'product' && !busy) renderProduct(); }); // links on the product page carry the current language
+  if (window.LiwaLang) window.LiwaLang.on(() => { if (curPanel === 'product' && !busy) renderProduct();
+    // v1.1: the drawings paint a few words (Liwa, the gate sign, the box) in the site language, so redraw them
+    if (!busy) { renderDiscover(); renderRuns(); if (openRunId) renderRunDetail(); if (receiptId && !$('resDone').hidden) renderReceipt(); placeRoutes(); } }); // links on the product page carry the current language
   window.__lw = { a6CardDoc: id => a6CardDoc(prodOf(id)), pilotNumbers: () => pilotNumbers(), sub, openRun, openProducer, openProduct, productUrl, get mine() { return mine; }, get db() { return db; }, get mode() { return mode; }, get api() { return api; }, setMode, reload, analyse: id => analyse(db.runs.find(r => r.id === id)), journey: id => { const r = db.runs.find(x => x.id === id); return LJ.journeyState(r, analyse(r)); }, get cart() { return cart; } };
   document.body.insertAdjacentHTML('afterbegin', Art.SYMBOLS);
-  $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = Art.hero();
+  $('logoSlot').innerHTML = Art.logo(); $('heroArt').innerHTML = window.LiwaScene ? window.LiwaScene.hero() : Art.hero();
   bind(); go('visitor'); sub('discover');
   setMode(mode).then(async () => { // shared invite link: #run=<id>
     if (location.hash === '#privacy') go('privacy');

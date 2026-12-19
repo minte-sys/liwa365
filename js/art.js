@@ -75,9 +75,51 @@
    * which measures the real path, so the van always sits exactly on the road.
    */
   function route(run, j, opts = {}) {
-    const id = nid('rt'), big = !!opts.big;
-    const contour = [0, 1, 2].map(i => `<path d="M-10,${150 + i * 10} C80,${128 + i * 10} 160,${168 + i * 8} 370,${138 + i * 10}" stroke="${C.dune3}" stroke-width="1" fill="none" opacity="${0.35 - i * 0.08}"/>`).join('');
+    const id = nid('rt'), big = !!opts.big, S = root.LiwaScene;
     const label = `Liwa to ${run.city}: ${j.pct}% of the estimated target reached. ${j.label}.${j.confirmedDelivery ? '' : ' Not a confirmed delivery.'}`;
+    const ar = root.LiwaLang && root.LiwaLang.site && root.LiwaLang.site() === 'ar';
+    const waiting = j.pct >= 100 && !j.gateOpen;
+    const cityName = esc(run.city.replace(' / Northern Emirates', '').replace('Ruwais / ', ''));
+    if (!S) return routeV0(run, j, opts, id, big, label);
+    // v1.1: golden-hour dunes, a detailed palm grove at Liwa, a city skyline, a traditional gate and the Liwa365 van
+    const contour = [0, 1, 2].map(i => `<path d="M-10,${150 + i * 10} C80,${128 + i * 10} 160,${168 + i * 8} 370,${138 + i * 10}" stroke="#B9824F" stroke-width=".7" fill="none" opacity="${0.3 - i * 0.07}"/>`).join('');
+    const door = sx => `<g class="gd" transform="translate(${sx * 9} 0) scale(${j.gateOpen ? 0.22 : 1} 1) translate(${-sx * 9} 0)"><rect x="${sx < 0 ? -9 : 0}" y="-17" width="9" height="25" fill="#8A5A2E" stroke="#5A3417" stroke-width=".6"/><path d="M${sx < 0 ? -9 : 0},-8 h9 M${sx < 0 ? -9 : 0},0 h9" stroke="#5A3417" stroke-width=".5"/>${[-12, -4, 4].map(y => `<circle cx="${sx * 4.5}" cy="${y}" r=".6" fill="#E2C07A"/>`).join('')}</g>`;
+    const gate = `<g class="rt-gate${j.gateOpen ? ' open' : ''}">
+        <path d="M-17,8 V-14 h3 v-2.4 h2.4 v2.4 h2.6 V8 Z M17,8 V-14 h-3 v-2.4 h-2.4 v2.4 h-2.6 V8 Z" fill="#E2BE8A" stroke="#A8743F" stroke-width=".7"/>
+        <path d="M-9,8 V-6 Q-9,-15 0,-17 Q9,-15 9,-6 V8 Z" fill="#3A2A18" opacity=".85"/>
+        <path d="M-10.5,-6 Q-10.5,-16.5 0,-19 Q10.5,-16.5 10.5,-6" fill="none" stroke="#C5A059" stroke-width="1.6"/>
+        <g clip-path="url(#${id}arch)">${door(-1)}${door(1)}</g>
+        ${j.gateOpen ? `<circle cx="0" cy="-22.5" r="4.2" fill="${C.palm}"/><path d="M-2,-22.5 l1.5,1.6 l2.7,-3.2" stroke="#fff" stroke-width="1.3" fill="none"/>`
+          : `<g transform="translate(0 -1)"><rect x="-2.2" y="-1.4" width="4.4" height="3.6" rx=".6" fill="#C5A059"/><path d="M-1.3,-1.4 v-1.3 a1.3,1.3 0 0 1 2.6,0 v1.3" stroke="#C5A059" stroke-width=".9" fill="none"/></g>`}
+        ${waiting ? `<g transform="translate(0 30)"><rect x="-42" y="-6" width="84" height="12" rx="6" fill="#FFF8EA" stroke="#C5A059" stroke-width=".7"/><text y="2.6" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-size="6.6" font-weight="800" fill="#6B3A1E">${ar ? 'بانتظار مراجعة المنتج' : 'Awaiting producer review'}</text></g>` : ''}
+      </g>`;
+    return `<svg class="route r2${big ? ' big' : ''}" viewBox="0 0 360 178" role="img" aria-label="${esc(label)}" data-key="${esc(opts.key || run.id)}" data-t="${j.markerT}"${opts.from != null ? ` data-from="${opts.from}"` : ''} data-gate="${j.gateOpen ? 1 : 0}" preserveAspectRatio="xMidYMid meet">
+      <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF1DE"/><stop offset=".6" stop-color="#F7DDB0"/><stop offset="1" stop-color="#F1C98E"/></linearGradient>
+        <radialGradient id="${id}sun" cx="300" cy="70" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF3D0" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3D0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEC48C"/><stop offset="1" stop-color="#E2AE70"/></linearGradient>
+        <clipPath id="${id}arch"><path d="M-9,8 V-6 Q-9,-15 0,-17 Q9,-15 9,-6 V8 Z"/></clipPath>${S.palmDefs(id)}</defs>
+      <rect width="360" height="178" fill="url(#${id}g)"/><rect width="360" height="178" fill="url(#${id}sun)"/>
+      <path d="M-10,112 C60,98 120,110 190,100 S300,92 370,104 V190 H-10Z" fill="#EBC28C" opacity=".55"/>
+      <path d="M-10,140 C60,112 120,132 190,118 S300,104 370,122 V190 H-10Z" fill="url(#${id}d)"/>
+      <g class="rt-city" transform="translate(318,112)"><g transform="translate(0 6) scale(.8)">${S.skyline(run.city, j.cityLit)}</g></g>
+      <path d="M150,124 C170,118 196,116 214,118 C196,124 172,126 150,124 Z" fill="#D49A5E" opacity=".5"/>
+      ${contour}
+      <ellipse cx="44" cy="141" rx="40" ry="7" fill="#9FC2AE" opacity=".8"/><ellipse cx="44" cy="140" rx="28" ry="3.6" fill="#CFE3D6" opacity=".7"/>
+      ${S.palm(30, 141, 64, { seed: 5, id, lean: -8, fruit: 'rutab', fronds: 11 })}${S.palm(56, 143, 50, { seed: 8, id, lean: 10, fronds: 10 })}${S.palm(12, 145, 38, { seed: 2, id, lean: 4, fronds: 9 })}
+      <text x="40" y="166" text-anchor="middle" class="rt-lbl">${ar ? 'ليوا' : 'Liwa'}</text>
+      <text x="318" y="166" text-anchor="middle" class="rt-lbl">${cityName}</text>
+      <path d="${ROUTE_D}" stroke="#C99B62" stroke-width="13" stroke-linecap="round" fill="none" opacity=".6"/>
+      <path d="${ROUTE_D}" stroke="#E9D3AC" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="${ROUTE_D}" stroke="#FFF8EA" stroke-width="1" stroke-dasharray="5 6" fill="none" opacity=".9"/>
+      <path class="rt-locked" d="${ROUTE_D}" stroke="${C.gold}" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round" fill="none"/>
+      <path class="rt-prog" d="${ROUTE_D}" stroke="${C.palm}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".9"/>
+      ${gate}
+      <g class="rt-dust" opacity="0">${[0, 1, 2].map(i => `<circle cx="${-20 - i * 5}" cy="${8 - i}" r="${2 + i}" fill="#F3D2A0" opacity="${0.6 - i * 0.15}"/>`).join('')}</g>
+      <g class="rt-van"><g class="rt-van-in" transform="scale(.82)">${S.van({ id: id + 'v' })}</g><g transform="translate(0,-15)"><rect x="-17" y="-9" width="34" height="17" rx="8.5" fill="${C.palm}"/><text x="0" y="3.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="Manrope,system-ui,sans-serif" class="van-pct">${esc(j.pct + '%')}</text><path d="M-3,8 l3,4 l3,-4z" fill="${C.palm}"/></g></g>
+    </svg>`;
+  }
+  function routeV0(run, j, opts, id, big, label) {
+    const contour = [0, 1, 2].map(i => `<path d="M-10,${150 + i * 10} C80,${128 + i * 10} 160,${168 + i * 8} 370,${138 + i * 10}" stroke="${C.dune3}" stroke-width="1" fill="none" opacity="${0.35 - i * 0.08}"/>`).join('');
     return `<svg class="route${big ? ' big' : ''}" viewBox="0 0 360 178" role="img" aria-label="${esc(label)}" data-key="${esc(opts.key || run.id)}" data-t="${j.markerT}"${opts.from != null ? ` data-from="${opts.from}"` : ''} data-gate="${j.gateOpen ? 1 : 0}" preserveAspectRatio="xMidYMid meet">
       <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.ivory}"/><stop offset="1" stop-color="${C.sand}"/></linearGradient></defs>
       <rect width="360" height="178" fill="url(#${id}g)"/>
@@ -109,18 +151,28 @@
   function placeRoute1(svg, key) {
     const path = svg.querySelector('.rt-prog'); if (!path || !path.getTotalLength) return;
     const L = path.getTotalLength(), T = Math.max(0, Math.min(1, Number(svg.dataset.t) || 0));
-    const gate = svg.querySelector('.rt-gate'), gp = path.getPointAtLength(L * (root.LJ ? root.LJ.GATE : 0.8));
+    const gate = svg.querySelector('.rt-gate'), gp = path.getPointAtLength(L * Math.min(1, (root.LJ ? root.LJ.GATE : 0.8) + (svg.classList.contains('r2') ? 0.14 : 0))); // v1.1: the gate stands just ahead, so a van waiting at it stays visible
     gate.setAttribute('transform', `translate(${gp.x},${gp.y - 6})`);
     const locked = svg.querySelector('.rt-locked');
     locked.style.strokeDasharray = `2 5`; locked.style.opacity = svg.dataset.gate === '1' ? '0' : '1';
     path.style.strokeDasharray = `${L} ${L}`;
-    const vanEl = svg.querySelector('.rt-van');
-    const set = t => { const p = path.getPointAtLength(L * t); vanEl.setAttribute('transform', `translate(${p.x},${p.y - 9})`); path.style.strokeDashoffset = String(L * (1 - t)); };
+    const vanEl = svg.querySelector('.rt-van'), inner = svg.querySelector('.rt-van-in'), wheels = inner ? [...inner.querySelectorAll('.wh')] : [], body = inner && inner.querySelector('.van-body'), dust = svg.querySelector('.rt-dust');
+    // v1.1: the van follows the road's direction, its wheels turn with the distance covered (r 4.6 at scale .82) and the body rides a little
+    const set = (t, moving) => {
+      const p = path.getPointAtLength(L * t); vanEl.setAttribute('transform', `translate(${p.x},${p.y - 9})`); path.style.strokeDashoffset = String(L * (1 - t));
+      if (!inner) return;
+      const q = path.getPointAtLength(Math.min(L, L * t + 2)), o = path.getPointAtLength(Math.max(0, L * t - 2));
+      const ang = Math.max(-28, Math.min(28, Math.atan2(q.y - o.y, q.x - o.x) * 180 / Math.PI)), dist = L * t;
+      inner.setAttribute('transform', `translate(0 3) rotate(${ang.toFixed(1)}) scale(.82)`);
+      const spin = (dist / (4.6 * 0.82)) * 180 / Math.PI; wheels.forEach((w, i) => { w.style.transformOrigin = '0px 0px'; w.setAttribute('transform', `rotate(${spin.toFixed(1)} ${i ? 12 : -11} 9)`); });
+      if (body) body.setAttribute('transform', moving ? `translate(0 ${(Math.sin(dist * 0.9) * 0.5).toFixed(2)})` : '');
+      if (dust) { dust.setAttribute('transform', `translate(${p.x},${p.y - 6}) rotate(${ang.toFixed(1)})`); dust.setAttribute('opacity', moving ? '1' : '0'); }
+    };
     const from = svg.dataset.from != null && svg.dataset.from !== '' ? Number(svg.dataset.from) : key in lastT ? lastT[key] : 0; lastT[key] = T; svg.removeAttribute('data-from');
     if (reduceMotion() || Math.abs(from - T) < 0.002) return set(T);
-    const t0 = performance.now(), dur = 900;
-    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); set(from + (T - from) * e); if (k < 1) requestAnimationFrame(step); };
-    set(from); requestAnimationFrame(step);
+    const t0 = performance.now(), dur = Math.min(1800, 700 + Math.abs(T - from) * 2200);
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; set(from + (T - from) * e, k < 1); if (k < 1) requestAnimationFrame(step); };
+    set(from, true); requestAnimationFrame(step);
   }
 
   /* ---------- product illustrations ---------- */

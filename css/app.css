@@ -592,3 +592,53 @@ html[dir=rtl] .tr-lines{transform:scaleX(-1)}
 .tag .tag-name{unicode-bidi:isolate}.tag .tag-season::before{content:" · "}
 .cutoff{display:block}.cutoff .ic{display:inline-block;vertical-align:-3px;margin-inline-end:6px}
 .cutoff .cut-date::before{content:" · "}
+/* v1.1 editorial product illustrations (js/art-products.js) */
+.pa-hero{position:relative;display:block;overflow:hidden;aspect-ratio:4/3;background:#F1E6D2}
+.pa-hero > svg,.pa-hero > img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.prod-media.art{padding:0;align-items:stretch}.prod-media.art .pa-hero{width:100%;border-radius:var(--r-sm) var(--r-sm) 0 0}
+.prod-media.art figcaption{padding:6px 10px 8px;align-self:center}
+.pa-card{width:64px;flex:none;border-radius:10px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 1px 3px rgba(60,36,14,.18)}
+ul.catalog .pa-card{width:64px}
+/* v1.1 Liwa Box (js/box.js) */
+.liwabox.lb2{max-width:420px;margin:0 auto}
+.lb2 .tok-in{transform-box:fill-box;transform-origin:50% 100%}
+.lb2 .tok-in.new{animation:none}
+.fly-ghost{will-change:transform;filter:drop-shadow(0 10px 10px rgba(58,34,14,.25));border-radius:10px}
+.sealbox.lb2{max-width:min(300px,38vh)}
+.lb2 .seal-in,.lb2 .reflabel{transform-box:fill-box;transform-origin:50% 50%}
+@media (prefers-reduced-motion: reduce){.fly-ghost{display:none}}
+/* v1.1 golden-hour hero and scenery motion (all off with reduced motion) */
+.hero3 .sw{transform-box:view-box;animation:frond 6s ease-in-out infinite alternate}
+@keyframes frond{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+.hero3 .mote{animation:mote 9s linear infinite}
+@keyframes mote{from{transform:translate(0,0)}to{transform:translate(-60px,-8px)}}
+.hero3 .sand-blow{animation:sandblow 7s ease-in-out infinite}
+@keyframes sandblow{0%,55%{opacity:0;transform:translateX(0)}70%{opacity:.5}100%{opacity:0;transform:translateX(-26px)}}
+.hero3 .hv-in{animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-.6px)}}
+.hero3 .wh{transform-box:view-box;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero3 .dust circle{animation:dust 1.8s ease-out infinite}
+@keyframes dust{from{transform:translate(0,0) scale(.6);opacity:.55}to{transform:translate(-14px,6px) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero3 .sw,.hero3 .mote,.hero3 .sand-blow,.hero3 .hv-in,.hero3 .wh,.hero3 .dust circle{animation:none}.hero3 .sand-blow,.hero3 .dust{display:none}}
+/* v1.1 journey: the destination appears softly; dust only while the van moves */
+.route.r2 .rt-city{animation:cityin .7s ease-out both}
+@keyframes cityin{from{opacity:0;transform:translate(318px,118px)}to{opacity:1;transform:translate(318px,112px)}}
+.route.r2 .rt-dust{transition:opacity .4s}
+@media (prefers-reduced-motion:reduce){.route.r2 .rt-city{animation:none}.route.r2 .rt-dust{display:none}}
+/* v1.1 Trip Receipt: two farm tracks merging into one road */
+.tr-merge{display:block;width:100%;height:auto;max-width:360px;margin:0 auto;aspect-ratio:300/92;overflow:visible}
+html[dir=rtl] .tr-merge{transform:scaleX(-1)}
+.tr-merge path.tr-bed,.tr-merge path.tr-a,.tr-merge path.tr-b,.tr-merge path.tr-m{fill:none}.tr-merge path.tr-a,.tr-merge path.tr-m,.tr-merge path.tr-b{stroke:var(--palm)}
+.tr-merge path.tr-bed{stroke:#E6CFA6;stroke-width:7;stroke-linecap:round;vector-effect:none}
+.tr-merge path.tr-a,.tr-merge path.tr-b,.tr-merge path.tr-m{stroke-width:3;stroke-linecap:round;vector-effect:none}
+.tr-merge path.tr-b.dash{stroke:var(--gold);stroke-dasharray:.05 .04}
+.tr-merge path.tr-b.grow{stroke-dasharray:1 1;stroke-dashoffset:1;animation:trgrow 1.1s .3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes trgrow{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.tr-merge path.tr-b.grow{animation:none;stroke-dashoffset:0}}
+/* v1.1 Living Postcard */
+.postcard-wrap{margin:12px 0}
+.postcard{border-radius:6px;overflow:hidden;box-shadow:0 10px 24px -12px rgba(60,40,20,.45);animation:pcin .5s ease-out both}
+.postcard svg{display:block;width:100%;height:auto}
+@keyframes pcin{from{opacity:0;transform:translateY(8px) rotate(-1deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.postcard{animation:none}}

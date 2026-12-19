@@ -76,6 +76,7 @@
     'Living Oasis': 'الواحة الحية', 'Every producer, a palm': 'لكل منتج نخلة', 'Living Oasis: one palm per producer': 'الواحة الحية: نخلة لكل منتج',
     "Each palm grows with real participation in this app: reservations that include the producer's products and interest registered for them. Tap a palm to meet the producer.": 'تنمو كل نخلة بالمشاركة الحقيقية في هذا التطبيق: الحجوزات التي تتضمن منتجات المنتج والاهتمام المسجّل لها. اضغط على نخلة لتتعرف على المنتج.',
     'How Liwa365 works, and what it does not do': 'كيف يعمل ليوا365، وما الذي لا يفعله',
+    'Illustration: a Liwa date farm at golden hour, dunes and a road leading to a distant city': 'رسم توضيحي: مزرعة نخيل في ليوا وقت الغروب، وكثبان وطريق يؤدي إلى مدينة بعيدة',
     'Illustration: palms of a Liwa oasis, dunes and a road leading to a distant city': 'رسم توضيحي: نخيل واحة في ليوا وكثبان وطريق يؤدي إلى مدينة بعيدة',
     'No runs yet.': 'لا توجد رحلات بعد.', 'Switch to Demo to see how runs work.': 'انتقل إلى الوضع التجريبي لترى كيف تعمل الرحلات.',
     'A producer or organiser adds real runs in the producer console first.': 'يضيف المنتج أو المنظم الرحلات الحقيقية أولًا في لوحة المنتجين.',
@@ -109,7 +110,7 @@
     'The run now': 'الرحلة الآن', 'Next: the producer reviews the run. If it goes ahead you will be asked to reconfirm in “My Box”. Nothing is sent to you automatically, so keep your code.': 'التالي: يراجع المنتج الرحلة. إذا تمت سيُطلب منك إعادة التأكيد في "صندوقي". لا يُرسل إليك شيء تلقائيًا، لذا احتفظ برمزك.',
     'Share reservation via WhatsApp': 'شارك الحجز عبر واتساب', 'Invite others to this run': 'ادعُ آخرين إلى هذه الرحلة', 'Add tentative calendar entry': 'أضف موعدًا مبدئيًا إلى التقويم',
     'Pack · Seal · Join': 'اجمع · اختم · انضم', 'Your box is sealed': 'تم ختم صندوقك', 'Skip animation': 'تخطَّ الحركة', ', saved as reservation': '، محفوظ كحجز',
-    'Your reservation has brought Liwa a little closer to your city.': 'حجزك قرّب ليوا قليلًا من مدينتك.', 'The estimated target is reached.': 'تم بلوغ الهدف التقديري.',
+    'Your reservation has brought Liwa a little closer to your city.': 'حجزك قرّب ليوا قليلًا من مدينتك.', 'Make a postcard': 'اصنع بطاقة بريدية', 'Save picture': 'احفظ الصورة', 'Your postcard shows no reservation code or private link. It is a keepsake, not a confirmation.': 'لا تُظهر بطاقتك رمز الحجز ولا الرابط الخاص. إنها تذكار وليست تأكيدًا.', 'The sealed box means your reservation is saved. Nothing has been packed, paid for or sent.': 'الصندوق المختوم يعني أن حجزك محفوظ. لم يُجهَّز أو يُدفع أو يُرسل أي شيء.', 'The estimated target is reached.': 'تم بلوغ الهدف التقديري.',
     'This is not a confirmed delivery yet: the producer must review and confirm stock, then everyone reconfirms and the organiser approves.': 'هذا ليس توصيلًا مؤكدًا بعد: يجب أن يراجع المنتج ويؤكد المخزون، ثم يعيد الجميع التأكيد ويوافق المنظم.',
     /* harvest */
     'Follow next summer\'s harvest': 'تابع حصاد الصيف القادم', 'Now': 'الآن', 'Sep – Jan': 'سبتمبر – يناير', 'Feb – Apr': 'فبراير – أبريل', 'May': 'مايو', 'Jun': 'يونيو', 'Jul – Aug': 'يوليو – أغسطس',

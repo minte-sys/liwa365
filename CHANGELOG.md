@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.1.1 (19 Dec 2026) · Visual upgrade, part 2: desert hero, van and gate, skylines, Trip Receipt
+Only artwork and animation changed. The van's position still comes only from the same journey numbers as before.
+
+- New `js/scene.js`. Home hero: a Liwa date farm at golden hour with layered dunes and soft slip faces, a low sun and haze, irregular palms with leaflets, leaf-base texture and date bunches, a mud-brick house, a barasti fence and a water tank, a winding road with tyre tracks, and the Liwa365 van. Fronds sway gently, sand drifts, and the van's wheels turn and its dust trails.
+- Journey route (run cards, run page, sealing screen, Trip Receipt):
+  - Golden-hour dunes, a detailed palm grove at Liwa and a traditional gate with two towers and wooden doors.
+  - When a run reaches its estimated target, the gate stays closed with a sign that reads "Awaiting producer review". It opens only when the run is approved.
+  - The van now follows the road's direction. Its wheels turn with the distance covered and its body rides a little. Dust shows only while it moves. It moves from the previous position to the new one with smooth easing.
+- Skylines for Dubai, Abu Dhabi, Al Ain (Jebel Hafeet and a fort) and Liwa (a large dune), with a soft fade-in. They are muted until the city is reached.
+- Trip Receipt: two farm tracks with small palms merge into one road to one pickup pin. The second maker's track is dashed until you add the item; then it draws itself and two parcels travel to the pickup point.
+- Reduced motion stops all of this and shows the final picture.
+- Living Postcard (`js/postcard.js`): "Make a postcard" on the receipt draws a "From Liwa, with love." card with the golden-hour scene, the city, the products, the makers and the honest status ("not confirmed yet"). "Save picture" makes a PNG on the device. It never contains the reservation code, token, private link or any personal detail. Arabic version in Arabic mode.
+- New `tests/v12-visual-acceptance.mjs` (15 tests, added to the GitHub workflow): unique ids, box tokens after fast taps and removals, non-blocking fly-in, sealing parts and the honest line, reduced motion, hero, the van's position, direction and wheel turn, gate closed at 100% with the sign, Trip Receipt tracks, skylines, postcard privacy and PNG, Arabic words in the drawings, no sideways scroll at 320 and 1440 px.
+
+## 1.1.0 (19 Dec 2026) · Visual upgrade, part 1: product illustrations and the Liwa Box
+Only artwork and animation changed. Money rules, reservations, the database and security are untouched.
+
+**Product illustrations**
+- New `js/art-products.js`: larger, richer still-life drawings for Khalas dates (on a woven palm-leaf tray), almond-stuffed dates, a hanging rutab bunch, Sidr honey (glass jar with dipper), date syrup (bottle, cork, kraft tag), a folded Sadu band and a gift box. Used on the product page and as thumbnails in run and producer lists. Labels painted on the drawings follow the site language.
+- Optional image slots: `js/art-assets.js` + `art/products/README.md` (file names, sizes, lighting and ready-to-use image prompts). Empty by default; if an image is listed and fails, the drawing stays. The caption "Illustration, not a photo of the product" stays.
+
+**Liwa Box**
+- New `js/box.js`: a 2.5D kraft gift box (wall thickness, green interior, gold-foil mark and geometric band, divider, hinged lid, products in paper cups, ×N for quantities, one producer stamp per producer, "+N more" after six products).
+- Adding a product: a copy of its picture flies on an arc into the box and settles. Removing: the item lifts out and the others slide to their new places. Safe for fast repeated taps; nothing waits for the animation.
+- After a reservation is saved: the lid closes on its hinge, the ribbon wraps, the seal is pressed and the reference label appears (about 1.9 s). "Skip animation" and reduced-motion show the final picture at once. New line under it: "The sealed box means your reservation is saved. Nothing has been packed, paid for or sent."
+
 ## 1.0.3 (19 Dec 2026) · Pilot screens fully Arabic
 - In Arabic, the shared pilot's clearly labelled TEST rows now read in Arabic and stay labelled as test data: "منتج تجريبي أ (ليس نشاطًا حقيقيًا)", "ليوا (تجريبي)", "تمر خلاص، 1 كغ (تجريبي)", "نقطة استلام تجريبية (مقترحة، ليست حقيقية)" and the other test products. Only these exact labels are translated; a real producer's own wording is shown as typed. English mode keeps the English labels. No database change.
 - The "·" before the order-deadline date and before "summer" now stays between the two parts in Arabic (no line starting with "·").
